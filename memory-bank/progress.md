@@ -15,10 +15,13 @@ Format: `- [x] Step ID: short note (date)`
 - [x] B1: Design tokens from web-design-document.md §8 in the `@theme` block of `resources/css/app.css`: colours (`bg-primary`, `text-ink`, `border-border`, ...), light tints `*-soft` (derived with `color-mix`; Figma has no tint values), radius `rounded-control` 8px / `rounded-card` 12px; spacing stays Tailwind's default 4px scale (section 8 lists none). Compiled CSS checked for every value; `NoHardCodedColoursTest` guards views against hex colours. (2026-11-19)
 - [x] B2: Local-only `/styleguide` (route `styleguide`, `local.only` middleware) with colour swatches showing their rendered hex, typography and radius. `StyleguideTest`: 200 locally, 404 in production. (2026-11-19)
 - [x] B3: Inter (400/500/600/700) self-hosted through the Vite fonts helper, set as `font-sans`; style guide shows whether Inter loaded. (2026-11-19)
+- [x] B4: `<x-button>` (primary, secondary, danger; `href` renders a link; extra attributes/classes pass through; unknown variant throws). Styles from Figma "+ Create session" / "Calendar view". `ButtonComponentTest` passes. (2026-11-19)
+- [x] B5: `<x-form.input|select|textarea|checkbox>` class components sharing `App\View\Components\Form\FormField` (id from name, label `for`, hint, error from the validator or an `error` prop, `aria-describedby`, `aria-invalid`, old input, passwords never echoed) plus the `<x-form.field>` wrapper. `FormFieldComponentsTest` passes. (2026-11-19)
+- [x] B6: `<x-badge status="...">` backed by `App\Enums\BadgeStatus` (15 statuses) and `BadgeTone` (success/warning/danger), colours as in the Figma tables. `BadgeComponentTest` checks every status renders with a colour. All three added to `/styleguide`. (2026-11-19)
 
 ## Current step
 
-B4: Button components
+B7: Card, stat card and banner components
 
 ## Notes and blockers
 
@@ -26,6 +29,8 @@ B4: Button components
 - App now uses Laragon MySQL; tests use in-memory SQLite (phpunit.xml). The leftover `database/database.sqlite` from the scaffold is unused and git-ignored. The `mysql` client is not on PATH (use HeidiSQL or `C:\laragon\bin\mysql`).
 - Mail goes to Laragon's Mailpit; Laragon must be running for mail to be delivered.
 - Decisions (2026-11-19): no auth starter kit, auth screens are hand-built in Phase D; temporary admin credentials kept for now.
+- Figma vs. design rules (to fix in Figma, follow the rules in code): the Sign-up role placeholder says "Admin, Instructor or Swimmer" and the User management screen shows an "Admin" role chip and an admin row with Edit; the one-admin rule says sign-up offers only Instructor and User, and the admin is never listed with edit/delete. Figma has no solid danger button (only red text actions); `x-button variant="danger"` is solid red to match the other buttons.
+- Badge colours not shown in Figma were inferred: Present and Approved = green; Absent and Rejected = red.
 - Layouts are used as `<x-layouts::name>` (files in `resources/views/layouts/`).
 - Tailwind is v4: there is no `tailwind.config.js`; the "Tailwind config" for design tokens (B1) is the `@theme` block in `resources/css/app.css`.
 - Every page must include `@vite(['resources/css/app.css', 'resources/js/app.js'])`; the guest, app and wizard layouts (B10, B11, B13) will carry it. The welcome page's A4 check block is temporary.
