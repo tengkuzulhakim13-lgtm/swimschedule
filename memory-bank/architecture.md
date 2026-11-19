@@ -1,6 +1,6 @@
 # Architecture: SwimSchedule
 
-> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: starter version, nothing is built yet.
+> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Phase A (project foundation) done; no SwimSchedule schema or pages yet.
 
 ## 1. Overview
 Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report). **There is exactly one admin account.** One member account can manage many swimmers (children or self). See `web-design-document.md` for features and business rules and `tech-stack.md` for the stack.
@@ -8,7 +8,9 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 ## 2. Build status
 | Milestone | Status |
 |---|---|
-| Project scaffold, auth starter kit, `.env` | not started |
+| Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
+| Design system and layouts (Phase B) | not started |
+| Auth screens: register, verify email, reset password (Phase D) | not started |
 | Migrations and seeders for the schema below | not started |
 | Login with OTP, role middleware | not started |
 | Seeder creates the single admin account; one-admin rule enforced | not started |
@@ -168,9 +170,11 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/css/app.css` | Tailwind v4 entry; the `@theme` block holds design tokens; `[x-cloak]` rule for Alpine |
 | `resources/js/app.js` | Vite JS entry; starts Alpine.js. Feature modules are imported from here |
 | `tests/Feature/ConfigurationTest.php` | Confirms OTP expiry is 60 s, time zone is Asia/Kuala_Lumpur, admin seed keys exist |
+| `tests/Feature/HomePageSmokeTest.php` | Smoke test: the home page returns 200 OK |
 
 ## 8. Change log
 | Date | Change |
 |---|---|
+| 2026-11-19 | Phase A done (A1–A5). Laravel 13.43.0 on PHP 8.3; PHPUnit; plain Blade + Alpine.js 3.17.5 (no Livewire); Tailwind 4.3.5 via Vite (tokens will live in the `@theme` block of `resources/css/app.css`, no `tailwind.config.js`). `.env`: SwimSchedule, Asia/Kuala_Lumpur, Laragon MySQL `swimschedule`, Mailpit SMTP 127.0.0.1:1025. `config/swimschedule.php` holds the OTP expiry (60 s) and admin seed values; `config/app.php` reads `APP_TIMEZONE`. Only Laravel's default tables exist (users, cache, jobs); no schema changes yet. Table, model and route names in this file confirmed final. |
 | (one-admin update) | Added the single admin rule: one seeded admin, no way to create another. |
 | (start) | Starter architecture and schema created from the ERD, updated for several swimmers per member account. |

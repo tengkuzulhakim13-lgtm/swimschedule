@@ -10,10 +10,12 @@ Format: `- [x] Step ID: short note (date)`
 - [x] A2: AGENTS.md, CLAUDE.md and the five memory-bank files confirmed in place; `git log` showed the first commit (24e95c9 "Add project context files"). A1's Laravel files committed in the next commit. (2026-11-19)
 - [x] A3: `.env` set to SwimSchedule, Asia/Kuala_Lumpur, Laragon MySQL (`swimschedule`, root, no password), Mailpit SMTP (127.0.0.1:1025, inbox at http://127.0.0.1:8025), OTP 60 s and admin seed values; new `config/swimschedule.php` (OTP expiry, admin email/password); `config/app.php` timezone reads `APP_TIMEZONE` (default Asia/Kuala_Lumpur); `.env.example` has the same keys with placeholders. Default framework migrations run on MySQL; a test email reached Mailpit. `ConfigurationTest` passes (5 tests total). (2026-11-19)
 - [x] A4: Tailwind CSS 4.3.5 (already in the scaffold via `@tailwindcss/vite`) and Alpine.js 3.17.5 (new, started in `resources/js/app.js`) load through Vite; `[x-cloak]` rule added to `app.css`. Temporary check block on the welcome page (blue Tailwind card + Alpine show/hide button). `npm run build` succeeds; served page loads the built CSS and JS. (2026-11-19)
+- [x] A5: Pint run over the project (no style problems). Smoke test `HomePageSmokeTest` (home page returns OK) replaces the scaffold's Feature `ExampleTest`; the Unit `ExampleTest` is kept as the `tests/Unit` placeholder. (2026-11-19)
+- [x] Phase A wrap-up: full suite passes (5 tests), Pint clean, `npm run build` succeeds, `architecture.md` build status and change log updated. Waiting for review. (2026-11-19)
 
 ## Current step
 
-A5: Set up code style and the test baseline
+B1: Add design tokens (after Phase A review)
 
 ## Notes and blockers
 
