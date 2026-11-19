@@ -164,6 +164,8 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | Path | Purpose |
 |---|---|
 | `memory-bank/` | AI context: design document, tech stack, plan, progress, architecture |
+| `config/swimschedule.php` | App settings read via `config()`: `otp_expiry_seconds` (60), `admin.email`, `admin.password` (seeder only) |
+| `tests/Feature/ConfigurationTest.php` | Confirms OTP expiry is 60 s, time zone is Asia/Kuala_Lumpur, admin seed keys exist |
 
 ## 8. Change log
 | Date | Change |
