@@ -18,10 +18,13 @@ Format: `- [x] Step ID: short note (date)`
 - [x] B4: `<x-button>` (primary, secondary, danger; `href` renders a link; extra attributes/classes pass through; unknown variant throws). Styles from Figma "+ Create session" / "Calendar view". `ButtonComponentTest` passes. (2026-11-19)
 - [x] B5: `<x-form.input|select|textarea|checkbox>` class components sharing `App\View\Components\Form\FormField` (id from name, label `for`, hint, error from the validator or an `error` prop, `aria-describedby`, `aria-invalid`, old input, passwords never echoed) plus the `<x-form.field>` wrapper. `FormFieldComponentsTest` passes. (2026-11-19)
 - [x] B6: `<x-badge status="...">` backed by `App\Enums\BadgeStatus` (15 statuses) and `BadgeTone` (success/warning/danger), colours as in the Figma tables. `BadgeComponentTest` checks every status renders with a colour. All three added to `/styleguide`. (2026-11-19)
+- [x] B7: `<x-card>` (title, optional `actions` slot, `:padded="false"` for tables), `<x-stat-card>` (label, big number, teal caption) and `<x-banner type="info|warning|error">` (error uses `role="alert"`). Styles from Figma 02 Admin Dashboard, A1 User Management and A4 Class Sessions. `CardComponentsTest` passes. (2026-11-19)
+- [x] B8: `<x-table :headers empty-message>` with `<x-table.cell>`, `<x-table.actions>`, `<x-table.action>` (link or submit button, primary/danger text); shows the empty-state message, plus an optional `empty` slot for a next-step button, when the row loop renders nothing. `TableComponentTest` passes. (2026-11-19)
+- [x] B9: `<x-chip>` (active = tinted blue, link with `aria-current` or toggle button with `aria-pressed`), `<x-search-input>` (visually hidden label) and `<x-filter-bar>` (GET form, `:keep` carries chosen filters through a search, `end` slot on the right). `FilterComponentsTest` passes. All three steps added to `/styleguide`. (2026-11-19)
 
 ## Current step
 
-B7: Card, stat card and banner components
+B10: Guest layout (split screen)
 
 ## Notes and blockers
 
@@ -30,6 +33,8 @@ B7: Card, stat card and banner components
 - Mail goes to Laragon's Mailpit; Laragon must be running for mail to be delivered.
 - Decisions (2026-11-19): no auth starter kit, auth screens are hand-built in Phase D; temporary admin credentials kept for now.
 - Figma vs. design rules (to fix in Figma, follow the rules in code): the Sign-up role placeholder says "Admin, Instructor or Swimmer" and the User management screen shows an "Admin" role chip and an admin row with Edit; the one-admin rule says sign-up offers only Instructor and User, and the admin is never listed with edit/delete. Figma has no solid danger button (only red text actions); `x-button variant="danger"` is solid red to match the other buttons.
+- Figma 02 Admin Dashboard shows "Pending" as a blue badge; every other screen shows it amber. Code uses amber everywhere. The dashboard's sidebar also differs from the plan's B12 list ("Class management", "Notifications" items); B12 follows the plan.
+- Blade gotcha: a named slot closes with `</x-slot>` (never `</x-slot:name>`), and in inline test templates the closing tag needs whitespace after it, otherwise `@endslot` is glued to the next word and the slot never closes.
 - Badge colours not shown in Figma were inferred: Present and Approved = green; Absent and Rejected = red.
 - Layouts are used as `<x-layouts::name>` (files in `resources/views/layouts/`).
 - Tailwind is v4: there is no `tailwind.config.js`; the "Tailwind config" for design tokens (B1) is the `@theme` block in `resources/css/app.css`.

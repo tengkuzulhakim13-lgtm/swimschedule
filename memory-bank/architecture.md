@@ -184,13 +184,21 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/components/form/field.blade.php` | `<x-form.field>` wrapper: label above, hint and error below |
 | `app/Enums/BadgeStatus.php`, `app/Enums/BadgeTone.php` | The 15 badge statuses, their labels and colour (success / warning / danger) |
 | `resources/views/components/badge.blade.php` | `<x-badge status="...">` pill badge |
-| `tests/Feature/Components/` | Component tests: buttons, form fields, badges |
+| `resources/views/components/card.blade.php` | `<x-card>`: white panel with optional title and `actions` slot |
+| `resources/views/components/stat-card.blade.php` | `<x-stat-card>`: label, big number, caption |
+| `resources/views/components/banner.blade.php` | `<x-banner>`: info / warning / error message strip (conflicts, no instructor available, refused changes) |
+| `resources/views/components/table.blade.php`, `components/table/` | `<x-table>` with empty state; `<x-table.cell>`, `<x-table.actions>`, `<x-table.action>` |
+| `resources/views/components/chip.blade.php` | `<x-chip>`: filter chip / tab, active state |
+| `resources/views/components/search-input.blade.php` | `<x-search-input>`: search box with a screen-reader label |
+| `resources/views/components/filter-bar.blade.php` | `<x-filter-bar>`: GET form above tables holding search and chips |
+| `tests/Feature/Components/` | Component tests: buttons, form fields, badges, cards and banners, table, chips and filter bar |
 | `tests/Feature/StyleguideTest.php` | `/styleguide` is 200 locally and 404 in production |
 | `tests/Unit/NoHardCodedColoursTest.php` | Fails if any Blade view (except the scaffold `welcome`) contains a hex colour |
 
 ## 8. Change log
 | Date | Change |
 |---|---|
+| 2026-11-19 | B7–B9: card, stat card, banner, data table (empty state, row actions), chip, search input and filter bar components, all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B4–B6: button, form field (class components with a shared `FormField` base) and status badge components (`BadgeStatus` / `BadgeTone` enums), all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B1–B3: design tokens in the `@theme` block of `resources/css/app.css` (colours `primary accent ink muted page card border success warning danger`, tints `*-soft` derived with `color-mix` because the Figma file defines no tint values, radius `control` 8px / `card` 12px, Tailwind default spacing because section 8 lists none); Inter font; local-only `/styleguide`. Decisions: no auth starter kit (auth screens hand-built in Phase D); temporary admin credentials kept for now. |
 | 2026-11-19 | Phase A done (A1–A5). Laravel 13.43.0 on PHP 8.3; PHPUnit; plain Blade + Alpine.js 3.17.5 (no Livewire); Tailwind 4.3.5 via Vite (tokens will live in the `@theme` block of `resources/css/app.css`, no `tailwind.config.js`). `.env`: SwimSchedule, Asia/Kuala_Lumpur, Laragon MySQL `swimschedule`, Mailpit SMTP 127.0.0.1:1025. `config/swimschedule.php` holds the OTP expiry (60 s) and admin seed values; `config/app.php` reads `APP_TIMEZONE`. Only Laravel's default tables exist (users, cache, jobs); no schema changes yet. Table, model and route names in this file confirmed final. |

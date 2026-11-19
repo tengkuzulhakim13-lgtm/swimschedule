@@ -5,4 +5,7 @@
     @include('styleguide.sections.buttons')
     @include('styleguide.sections.forms')
     @include('styleguide.sections.badges')
+    @include('styleguide.sections.cards')
+    @include('styleguide.sections.table')
+    @include('styleguide.sections.filters')
 </x-layouts::styleguide>
