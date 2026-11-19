@@ -1,0 +1,172 @@
+# Architecture: SwimSchedule
+
+> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: starter version, nothing is built yet.
+
+## 1. Overview
+Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report). **There is exactly one admin account.** One member account can manage many swimmers (children or self). See `web-design-document.md` for features and business rules and `tech-stack.md` for the stack.
+
+## 2. Build status
+| Milestone | Status |
+|---|---|
+| Project scaffold, auth starter kit, `.env` | not started |
+| Migrations and seeders for the schema below | not started |
+| Login with OTP, role middleware | not started |
+| Seeder creates the single admin account; one-admin rule enforced | not started |
+| Admin: users, instructors, class setup | not started |
+| Admin: class sessions with conflict check | not started |
+| Instructor: availability, schedule, roster, attendance, leave | not started |
+| Member: swimmers, booking, waitlist, reschedule/cancel, payment | not started |
+| Reports, announcements, notifications | not started |
+
+## 3. Database schema
+
+Conventions: `id` is an unsigned big integer primary key; every table also has `created_at` and `updated_at` unless noted. `FK` = foreign key (index added). `UQ` = unique. Enum values are lower-case strings backed by PHP Enums. Money is `decimal(8,2)`.
+
+### users (ACCOUNT, Laravel default auth table)
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| username | string | UQ |
+| email | string | UQ |
+| email_verified_at | timestamp null | |
+| password | string | hashed |
+| phone | string null | |
+| role | enum | `admin`, `instructor`, `member`. Only one row may have `admin` (see Single admin rule) |
+| status | enum | `pending`, `active`, `inactive` (the admin approves registrations) |
+| remember_token | string null | |
+
+### login_otps
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| user_id | FK -> users | cascade on delete |
+| code_hash | string | never store the plain code |
+| expires_at | timestamp | now + `OTP_EXPIRY_SECONDS` (60) |
+| attempts | unsigned tinyint | default 0, limit attempts |
+| consumed_at | timestamp null | single use |
+
+### admins
+Exactly **one row** (the single admin), created by the seeder.
+| id PK | user_id FK UQ -> users | full_name string |
+
+### instructors
+| id PK | user_id FK UQ -> users | full_name string | bio text null | status enum (`active`, `inactive`) |
+
+### members (the "User" role profile)
+| id PK | user_id FK UQ -> users | full_name string | emergency_contact string null |
+
+### swimmers
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| member_id | FK -> members | owner; all access is scoped by this |
+| skill_level_id | FK -> skill_levels | |
+| full_name | string | |
+| date_of_birth | date | |
+
+### skill_levels
+| id PK | name string UQ | description string null |
+
+### pools
+| id PK | name string UQ | lane_count unsigned int |
+
+### packages
+| id PK | name string UQ | fee decimal(8,2) | classes_per_month unsigned int |
+
+### certifications
+| id PK | instructor_id FK | name string | issued_date date | expiry_date date |
+
+### availabilities
+| id PK | instructor_id FK | available_date date | start_time time | end_time time | quota unsigned int |
+
+### leave_requests
+| id PK | instructor_id FK | start_date date | end_date date | reason string null | status enum (`pending`, `approved`, `rejected`, `cancelled`) |
+
+### class_sessions
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| instructor_id | FK -> instructors | |
+| pool_id | FK -> pools | |
+| skill_level_id | FK -> skill_levels | |
+| created_by | FK -> admins | |
+| session_date | date | |
+| start_time / end_time | time | end must be after start |
+| capacity | unsigned int | |
+| status | enum | `scheduled`, `cancelled`, `completed` |
+
+Indexes: (`instructor_id`, `session_date`, `start_time`) and (`pool_id`, `session_date`, `start_time`) to support the conflict check.
+
+### bookings
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| swimmer_id | FK -> swimmers | |
+| class_session_id | FK -> class_sessions | |
+| package_id | FK -> packages | |
+| status | enum | `pending`, `confirmed`, `cancelled` |
+| attendance_status | enum null | `present`, `absent` |
+| progress_remark | text null | |
+| booked_at | timestamp | |
+
+UQ (`swimmer_id`, `class_session_id`).
+
+### reschedule_requests
+| id PK | booking_id FK | requested_date date | requested_time time | status enum (`pending`, `approved`, `rejected`) |
+
+### waitlist_entries
+| id PK | swimmer_id FK | class_session_id FK | position unsigned int | status enum (`waiting`, `offered`, `removed`) |
+
+UQ (`swimmer_id`, `class_session_id`).
+
+### payments
+| id PK | booking_id FK UQ | amount decimal(8,2) | method string null | status enum (`unpaid`, `pay_later`, `paid`) | paid_at timestamp null |
+
+### announcements
+| id PK | admin_id FK | title string | message text | event_date date null | audience enum (`all`, `instructors`, `members`) |
+
+### notifications
+Use Laravel's built-in database notifications table (`notifications`: uuid id, type, notifiable, data json, read_at) for the NOTIFICATION entity in the ERD.
+
+### Laravel framework tables
+`password_reset_tokens`, `sessions`, `jobs`, `failed_jobs`, `cache`, created by the default migrations.
+
+## 4. Relationships (Eloquent)
+- `User` hasOne `Admin` | `Instructor` | `Member` (by role); `User` hasMany `LoginOtp`.
+- `Member` hasMany `Swimmer`. `Swimmer` belongsTo `SkillLevel`; hasMany `Booking`, `WaitlistEntry`.
+- `Instructor` hasMany `Certification`, `Availability`, `LeaveRequest`, `ClassSession`.
+- `ClassSession` belongsTo `Instructor`, `Pool`, `SkillLevel`, `Admin` (created_by); hasMany `Booking`, `WaitlistEntry`.
+- `Booking` belongsTo `Swimmer`, `ClassSession`, `Package`; hasOne `Payment`; hasMany `RescheduleRequest`.
+- `Admin` hasMany `Announcement`, `ClassSession`.
+
+## 5. Where logic lives
+| Concern | Location |
+|---|---|
+| Conflict check (instructor, pool, time) | `app/Services/ConflictChecker.php` |
+| Booking, capacity, waitlist promotion | `app/Services/BookingService.php`, `WaitlistService.php` |
+| One-day reschedule/cancel rule | `app/Services/RescheduleService.php` |
+| OTP create/verify/expire | `app/Services/OtpService.php` |
+| Role gate | `app/Http/Middleware/EnsureRole.php` |
+| OTP gate | `app/Http/Middleware/EnsureOtpVerified.php` |
+| Ownership checks (swimmer, booking) | `app/Policies/*` |
+
+## 6. Single admin rule
+- The system has **one admin only**. The admin user and the matching `admins` row are created by `DatabaseSeeder` from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+- Sign-up and every Form Request reject `role = admin`. No route, form or API creates, promotes, demotes or deletes an admin; the admin cannot delete or deactivate their own account.
+- Database guard: a nullable generated column on `users` (for example `admin_slot`, equal to 1 when `role = 'admin'`, otherwise NULL) with a **unique index**, so a second admin row is impossible. (SQLite tests may use an app-level check instead.)
+- `admins` is kept as a profile table so the ERD and foreign keys (`class_sessions.created_by`, `announcements.admin_id`) stay the same; it always has one row.
+- Test: creating a second admin, registering as admin and deleting the admin must all fail.
+
+## 7. File purposes
+
+Add one line per new file or folder as it is created (path: what it is for). Empty until the project is scaffolded.
+
+| Path | Purpose |
+|---|---|
+| `memory-bank/` | AI context: design document, tech stack, plan, progress, architecture |
+
+## 8. Change log
+| Date | Change |
+|---|---|
+| (one-admin update) | Added the single admin rule: one seeded admin, no way to create another. |
+| (start) | Starter architecture and schema created from the ERD, updated for several swimmers per member account. |
