@@ -171,10 +171,20 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/js/app.js` | Vite JS entry; starts Alpine.js. Feature modules are imported from here |
 | `tests/Feature/ConfigurationTest.php` | Confirms OTP expiry is 60 s, time zone is Asia/Kuala_Lumpur, admin seed keys exist |
 | `tests/Feature/HomePageSmokeTest.php` | Smoke test: the home page returns 200 OK |
+| `vite.config.js` | Vite inputs (`app.css`, `app.js`, `styleguide.js`) and the self-hosted Inter font (400–700, via the laravel-vite-plugin Bunny fonts helper; `@fonts` in layouts) |
+| `app/Http/Middleware/EnsureLocalEnvironment.php` | `local.only` middleware: 404 outside the local environment (used by `/styleguide`) |
+| `app/Providers/AppServiceProvider.php` | Registers `resources/views/layouts` as the `layouts` component namespace (`<x-layouts::name>`) |
+| `resources/views/layouts/styleguide.blade.php` | Layout for the local-only style guide |
+| `resources/views/styleguide/` | Style guide page (`index`) and one partial per section in `sections/` |
+| `resources/views/components/styleguide/` | Style guide-only components: `section`, `swatch` |
+| `resources/js/styleguide.js` | Style guide only: shows each swatch's rendered hex value and whether Inter loaded |
+| `tests/Feature/StyleguideTest.php` | `/styleguide` is 200 locally and 404 in production |
+| `tests/Unit/NoHardCodedColoursTest.php` | Fails if any Blade view (except the scaffold `welcome`) contains a hex colour |
 
 ## 8. Change log
 | Date | Change |
 |---|---|
+| 2026-11-19 | B1–B3: design tokens in the `@theme` block of `resources/css/app.css` (colours `primary accent ink muted page card border success warning danger`, tints `*-soft` derived with `color-mix` because the Figma file defines no tint values, radius `control` 8px / `card` 12px, Tailwind default spacing because section 8 lists none); Inter font; local-only `/styleguide`. Decisions: no auth starter kit (auth screens hand-built in Phase D); temporary admin credentials kept for now. |
 | 2026-11-19 | Phase A done (A1–A5). Laravel 13.43.0 on PHP 8.3; PHPUnit; plain Blade + Alpine.js 3.17.5 (no Livewire); Tailwind 4.3.5 via Vite (tokens will live in the `@theme` block of `resources/css/app.css`, no `tailwind.config.js`). `.env`: SwimSchedule, Asia/Kuala_Lumpur, Laragon MySQL `swimschedule`, Mailpit SMTP 127.0.0.1:1025. `config/swimschedule.php` holds the OTP expiry (60 s) and admin seed values; `config/app.php` reads `APP_TIMEZONE`. Only Laravel's default tables exist (users, cache, jobs); no schema changes yet. Table, model and route names in this file confirmed final. |
 | (one-admin update) | Added the single admin rule: one seeded admin, no way to create another. |
 | (start) | Starter architecture and schema created from the ERD, updated for several swimmers per member account. |

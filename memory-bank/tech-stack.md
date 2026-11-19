@@ -11,7 +11,7 @@
 | Pages | **Blade** templates (server-rendered) | No separate front-end app and no API layer to build or secure. |
 | Styling | **Tailwind CSS** via Vite | Matches the Figma tokens (colours, radius, spacing) with small utility classes and reusable Blade components. |
 | Interactivity | **Alpine.js** (small, `x-data` style) | Enough for tabs, dropdowns, confirm dialogs and the booking steps. Add Livewire only if a screen needs live server updates. |
-| Auth scaffolding | Laravel's Blade starter kit (**Breeze**, or the closest Blade/Livewire starter kit your Laravel version offers) | Register, login, email verification and password reset on day one. Check the Laravel docs for the current starter kit. |
+| Auth scaffolding | **No starter kit** (decided 2026-11-19). Login, sign-up, email verification, reset password and OTP screens are built by hand in Phase D from the Figma screens, using Laravel's built-in auth, verification and password broker. | Keeps the screens matching the design and avoids starter-kit files we would rewrite anyway. |
 | OTP | **Custom, small**: `login_otps` table, hashed code, 60-second expiry, single use, throttled | The starter kit has no OTP step, so we add one after the password check. |
 | Access control | `role` column on `users` + **route middleware** + **Policies** | Only 3 fixed roles (one admin account, instructors, members), so a permissions package is not needed. |
 | Database | **MySQL** (SQLite in memory for automated tests) | Relational data fits the ERD; widely available on cheap hosting. |
@@ -89,7 +89,7 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 ## 7. Setup (first steps)
 1. Install a local PHP + MySQL environment (for example Laravel Herd, Laragon or XAMPP) and Composer and Node.
 2. `composer create-project laravel/laravel swimschedule`
-3. Add the Blade auth starter kit following the current Laravel docs.
+3. (No auth starter kit; auth screens are built by hand in Phase D.)
 4. Configure `.env`: database, mail (use a mail catcher such as Mailpit or Mailtrap in development), `APP_TIMEZONE`, and `OTP_EXPIRY_SECONDS=60`.
 5. `php artisan migrate`, then `npm install` and `npm run dev`.
 6. Run tests with `php artisan test` and format with `./vendor/bin/pint`.
