@@ -18,6 +18,13 @@
         @endif
     </head>
     <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
+        {{-- Temporary A4 front-end check (Tailwind via Vite + Alpine). Remove when the welcome page is replaced. --}}
+        <div x-data="{ open: false }" class="mb-6 w-full max-w-[335px] rounded-xl bg-sky-700 p-4 text-white lg:max-w-4xl">
+            <p class="font-semibold">Front-end check: Tailwind via Vite is working.</p>
+            <button type="button" x-on:click="open = ! open" x-text="open ? 'Hide Alpine message' : 'Show Alpine message'"
+                class="mt-3 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-sky-700">Show Alpine message</button>
+            <p x-show="open" x-cloak class="mt-3 text-sm">Alpine.js is working.</p>
+        </div>
         <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
             @if (Route::has('login'))
                 <nav class="flex items-center justify-end gap-4">
