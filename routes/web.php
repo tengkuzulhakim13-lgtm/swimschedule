@@ -6,7 +6,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Developer-only component gallery; returns 404 outside the local environment.
-Route::view('/styleguide', 'styleguide.index')
-    ->middleware('local.only')
-    ->name('styleguide');
+// Developer-only component gallery and layout previews; 404 outside the local environment.
+Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group(function () {
+    Route::view('/', 'styleguide.index');
+    Route::view('/layouts/guest', 'styleguide.previews.guest')->name('.guest');
+});
