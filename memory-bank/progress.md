@@ -22,10 +22,11 @@ Format: `- [x] Step ID: short note (date)`
 - [x] B8: `<x-table :headers empty-message>` with `<x-table.cell>`, `<x-table.actions>`, `<x-table.action>` (link or submit button, primary/danger text); shows the empty-state message, plus an optional `empty` slot for a next-step button, when the row loop renders nothing. `TableComponentTest` passes. (2026-11-19)
 - [x] B9: `<x-chip>` (active = tinted blue, link with `aria-current` or toggle button with `aria-pressed`), `<x-search-input>` (visually hidden label) and `<x-filter-bar>` (GET form, `:keep` carries chosen filters through a search, `end` slot on the right). `FilterComponentsTest` passes. All three steps added to `/styleguide`. (2026-11-19)
 - [x] B10: Guest layout `<x-layouts::guest title heading subheading>` (Figma 01 Login): blue brand panel (4/9 width, `<x-logo tone="light" size="lg">` and tagline) left, 440px `<x-card>` with heading, subheading, form slot and optional `footer` slot right; stacks on phones. New shared HTML shell `<x-layouts::document>` (head, `@fonts`, `@vite`, extra scripts) now also used by the style guide layout. Local-only preview at `/styleguide/layouts/guest`, linked from the new "Page layouts" style guide section. Look: screenshot at 1440px matches the Figma login frame. `GuestLayoutTest` passes (46 tests). (2026-11-26)
+- [x] B11: App layout `<x-layouts::app title subtitle role-label>` (Figma 02 Admin Dashboard) with `nav` and `actions` slots: `<x-sidebar>` (240px white, sticky, logo, role label, `bottom` slot for Log out in D8; stacks above the content on phones until L-phase collapse), `<x-sidebar.item href active>` (dot + label, active = `bg-primary-soft` and `aria-current="page"`), `<x-page-header>` (title, subtitle, actions) and a content area with 24px gaps. Local-only preview at `/styleguide/layouts/app` (sample dashboard). Look: screenshot at 1440px matches the Figma dashboard frame. `AppLayoutTest` passes (47 tests). (2026-11-26)
 
 ## Current step
 
-B11: App layout (sidebar)
+B12: Sidebar navigation by role
 
 ## Notes and blockers
 

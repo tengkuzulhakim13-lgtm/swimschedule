@@ -10,4 +10,5 @@ Route::get('/', function () {
 Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group(function () {
     Route::view('/', 'styleguide.index');
     Route::view('/layouts/guest', 'styleguide.previews.guest')->name('.guest');
+    Route::view('/layouts/app', 'styleguide.previews.app')->name('.app');
 });
