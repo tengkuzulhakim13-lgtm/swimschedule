@@ -449,12 +449,12 @@ Do: Add a scheduled job that sends each member and instructor a reminder about t
 Test: Auto: with the clock faked, a reminder is sent once per class and not sent to unlinked users.
 
 **J6. Public holidays API service.**
-Do: First check that the live Nager.Date endpoint returns Malaysia (`MY`) data for this year and next (current documentation: `https://nagerholidays.com/api/v3/publicholidays/{year}/MY`; the older host was `date.nager.at`). Add the base URL and the optional `HOLIDAY_REGION` to `.env` and `config/services.php`. Build `HolidayService` to fetch one year and return plain data (date, name, local name, states). If Nager.Date has no Malaysia data, ask before switching to Calendarific (free key) behind the same service.
-Test: Auto: with the HTTP client faked, a year's holidays are parsed correctly; an error response gives a clear failure and no exception reaches a page.
+Do: First check the live Malaysia Holiday API (<https://malaysia-holiday.dydxsoft.my/api/v1/holidays?year=2026>): the response fields, and that `SGR` and next year are present. Add the base URL and `HOLIDAY_STATE_CODE=SGR` to `.env` and `config/services.php`. Build `HolidayService` to fetch one year and return plain data (date, name, whether it may change), keeping only holidays whose `state_codes` include the club's state code. If the site is down or has no Selangor data, ask before switching to Nager.Date (nationwide only).
+Test: Auto: with the HTTP client faked, a year's holidays are parsed; a holiday for another state (for example only `NSN`) is dropped and one that includes `SGR` is kept; an error response gives a clear failure and no exception reaches a page.
 
 **J7. Holiday sync.**
 Do: Add `php artisan holidays:sync` (current and next year) that saves holidays into `public_holidays` without duplicates, schedule it once a year, and connect the Sync button on `/admin/holidays` with a result message. A failed sync keeps the existing rows.
-Test: Auto: syncing twice creates no duplicates; a failed sync keeps the old rows and shows an error message; with `HOLIDAY_REGION` set, only nationwide holidays and that state's holidays are marked on the calendars. Look: after a real sync, the holidays appear on the availability calendar.
+Test: Auto: syncing twice creates no duplicates; a failed sync keeps the old rows and shows an error message; a holiday the API no longer lists is removed for the synced year; a Negeri Sembilan-only holiday is never stored. Look: after a real sync, the holidays appear on the availability calendar.
 
 **J8. Payment messages over Telegram.**
 Do: Send the member a Telegram message when the admin marks a payment Paid or rejects it (with the note), send the admin a message when a member uploads a proof, and send the member a message when their swimmer's certificate is ready. Messages never contain bank details or file names.

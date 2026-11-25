@@ -207,7 +207,7 @@ Primary button, secondary button, text input with label, status badge (Confirmed
 | NOTIFICATION | Messages sent to accounts |
 | TELEGRAM_LINK_TOKEN | One-time, short-lived token used to link an account to a Telegram chat |
 | PAYMENT_SETTING | One row: the club's account name, bank, account number and QR image shown on the payment page |
-| PUBLIC_HOLIDAY | Malaysia public holidays (date, name, local name, states) synced from the holidays API |
+| PUBLIC_HOLIDAY | The club's (Selangor) public holidays: date, name and whether the date may change, synced from the holidays API |
 | ENROLMENT | A swimmer's place on a package: its bookings, its one payment, and whether it is active, completed or cancelled |
 | SWIMMER_CERTIFICATE | The certificate issued when a swimmer passes the final test: swimmer name, level and date |
 
@@ -251,7 +251,7 @@ The stack is **Laravel** (PHP, MVC).
 | Validation | Form Request classes (server-side) |
 | Messaging | **Telegram Bot API** (Laravel HTTP client) for OTP, verification, password-reset codes and reminders (queued). Email is not used. |
 | Payment | **Manual bank transfer**: the club's bank details and QR (set by the admin) are shown to the user, who uploads proof; the admin verifies. No payment gateway. |
-| Calendar data | **Malaysia public holidays API** (Nager.Date, Laravel HTTP client), stored in the `public_holidays` table |
+| Calendar data | **Malaysia public holidays API** (malaysia-holiday.dydxsoft.my, Laravel HTTP client), Selangor holidays stored in the `public_holidays` table |
 | Scheduled jobs | Laravel scheduler for class reminders |
 | Reports and export | Excel and PDF export packages (for example Laravel Excel and DomPDF), optional |
 | Testing | PHPUnit or Pest feature tests |
@@ -287,11 +287,12 @@ The stack is **Laravel** (PHP, MVC).
 - The certificate page is plain HTML with a print stylesheet (A4 landscape). The user prints it or saves it as PDF from the browser, so no PDF package is needed.
 
 ### Public holidays API notes
-- Source: the free Nager.Date public holidays API (no key), `GET /api/v3/publicholidays/{year}/MY`. Its current documentation shows the base `https://nagerholidays.com/api/v3/` (older documentation used `date.nager.at`), so the base URL is a setting. Before building step J6, check that it returns Malaysia data for this year and next. If it does not, use Calendarific (free key) behind the same service, after asking.
-- Store the result in `public_holidays` (date, name, local name, states). Sync the current and next year with `php artisan holidays:sync`, once a year from the scheduler, and from the admin Sync button.
+- Source: the free Malaysia Holiday API (<https://malaysia-holiday.dydxsoft.my>, no key), `GET /api/v1/holidays?year=2026`. Dates are ISO (`2026-05-30`). Each holiday has a `name` (in Malay), `state_codes` (the states it applies to; Selangor is `SGR`) and `is_subject_to_change`. It is a small community project (data collected from officeholidays.com and reviewed by hand), so the base URL is a setting and pages never depend on it live.
+- The `state_code` filter did not clearly filter in a test, so `HolidayService` fetches the whole year and keeps only holidays whose `state_codes` include the club's state. The club is in Selangor: `HOLIDAY_STATE_CODE=SGR`.
+- Store the club's holidays in `public_holidays` (date, name, `is_subject_to_change`). Sync the current and next year with `php artisan holidays:sync`, once a year from the scheduler, and from the admin Sync button.
 - Pages read the table only. The API is never called while a page is being shown, and a failed sync keeps the existing rows.
-- The API lists state holidays per state. The club's state is the optional `HOLIDAY_REGION` setting; empty means nationwide holidays only.
-- Some Malaysian holiday dates (for example Hari Raya) depend on the moon and can change at short notice, so the admin should sync again when a date is announced.
+- Holidays flagged `is_subject_to_change`, and moon-based dates such as Hari Raya, can change at short notice, so the admin syncs again when a date is announced. A sync updates existing rows and removes rows the API no longer lists for the synced year.
+- Before step J6, check the live endpoint again (fields, `SGR` present, next year present). If the site is down or the data is wrong, ask before switching to Nager.Date (nationwide only, no key).
 
 ## 12. Testing and acceptance
 
@@ -311,7 +312,7 @@ The stack is **Laravel** (PHP, MVC).
 8. Webhook or polling for the Telegram bot in production? Proposed: webhook (needs a public HTTPS URL); local development uses a tunnel.
 9. The club's account name, bank, account number and QR image (for example DuitNow QR) are needed for the payment page. Is proof upload required for every Pay now? Proposed: yes.
 10. Is the password-reset code also sent through Telegram? Proposed: yes (email is not used anywhere).
-11. Which state is the club in (it decides which state holidays are shown)? Proposed: a `HOLIDAY_REGION` setting; empty means nationwide holidays only.
+11. Decided 2026-11-26: the club is in Selangor (state code `SGR`), so calendars show nationwide and Selangor holidays.
 12. Should the admin be able to add or remove holidays by hand (for example a state holiday announced late)? Proposed: not in version 1; use Sync.
 13. Should a session on a public holiday be blocked or only warned? Proposed: warn only.
 14. What happens if a swimmer does not pass the test? Proposed: the enrolment stays open and the admin books another test class (no retake flow in version 1).

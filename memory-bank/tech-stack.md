@@ -20,7 +20,7 @@
 | Business rules | Plain **Service classes** in `app/Services` | Conflict check, booking, waitlist, reschedule rule live outside controllers and are easy to test. |
 | Messaging | **Telegram Bot API** through Laravel's `Http` client, sent through the **database queue** | OTP, verification, reset codes and reminders without email and without needing Redis. The user links Telegram once (deep link). |
 | Payment | **Manual bank transfer** (no gateway): bank details and QR set by the admin, proof upload, admin verifies | Simplest option for a small club; no merchant account, no callback, no tunnel for payments. |
-| Calendar data | **Malaysia public holidays API** (Nager.Date) through Laravel's `Http` client, stored in `public_holidays` | Holidays are marked on every calendar without typing them in. Pages read the table, not the API. |
+| Calendar data | **Malaysia Holiday API** (malaysia-holiday.dydxsoft.my, `GET /api/v1/holidays?year={year}`, no key, Selangor `SGR`) through Laravel's `Http` client, stored in `public_holidays` | Holidays are marked on every calendar without typing them in. Pages read the table, not the API. |
 | Email | Not used | Telegram replaces it for OTP, verification and reminders. |
 | Reminders | Laravel **scheduler** (one cron entry) | Class reminders (sent through Telegram) and cleanup of expired OTPs and link tokens. |
 | Reports | Start with streamed **CSV** export; add Excel/PDF packages later if required | Keeps dependencies low until the club asks for Excel or PDF. |
@@ -33,7 +33,7 @@
 | Service | Used for | Direction | Protection |
 |---|---|---|---|
 | Telegram Bot API | OTP, verification link, reset codes, class reminders | Outbound `sendMessage`; inbound webhook `POST /webhooks/telegram` | Bot token in `.env`; webhook secret-token header |
-| Malaysia public holidays API (Nager.Date) | Holidays for the calendars (`GET /api/v3/publicholidays/{year}/MY`) | Outbound only, run by sync (command, yearly scheduler, admin button) | No key; base URL in config; the stored table is what pages read |
+| Malaysia Holiday API (malaysia-holiday.dydxsoft.my) | Selangor (`SGR`) holidays for the calendars (`GET /api/v1/holidays?year={year}`) | Outbound only, run by sync (command, yearly scheduler, admin button) | No key; base URL and state code (`SGR`) in config; the stored table is what pages read |
 
 Only the Telegram webhook needs a public URL, so local development uses a tunnel (ngrok or Cloudflare Tunnel) for that. Keys live only in `.env` and are read through `config/services.php`. Payments have no outside service: they are a bank transfer checked by the admin.
 
@@ -123,7 +123,7 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 | Fake or wrong proof of transfer | Only the admin can mark a payment Paid, after checking the bank account; the member's upload only sets Pending |
 | Wrong payment amount | Money stays `decimal(8,2)` in ringgit; the payment page shows the amount and a reference so the admin can match the transfer |
 | Unsafe or leaked upload | Accept only jpg, png or pdf up to 2 MB, store with a random name on the private disk, open only through a controller that checks the admin or the owner |
-| Holidays API is down or wrong | Pages read the stored `public_holidays` table, never the live API; a failed sync keeps the old rows and can be retried; moon-based dates can be synced again when announced |
+| Holidays API is down or wrong (it is a small community project) | Pages read the stored `public_holidays` table, never the live API; a failed sync keeps the old rows and can be retried; moon-based dates can be synced again when announced |
 
 ## 9. Decisions to confirm
 1. Decided 2026-11-19: plain Blade + Alpine.js, no Livewire.
@@ -133,5 +133,5 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 5. Telegram webhook or polling in production? Proposed: webhook.
 6. Decided 2026-11-23: no payment gateway; payment is a manual bank transfer. The club's bank details and QR image are needed before the payment page (H10) is finished; a Telegram bot token from BotFather is needed before J1.
 7. Which tunnel tool for local testing (ngrok or Cloudflare Tunnel)? It is needed only for the Telegram webhook.
-8. Decided 2026-11-23: Malaysia public holidays come from the Nager.Date API. Check the live endpoint and Malaysia data at step J6; Calendarific (free key) is the fallback.
+8. Decided 2026-11-26 (replaces the 2026-11-23 choice of Nager.Date): Malaysia public holidays come from the Malaysia Holiday API for Selangor (SGR). Check the live endpoint at step J6; Nager.Date (nationwide only) is the fallback.
 9. Decided 2026-11-26: the certificate is a printable HTML page (print or save as PDF from the browser). No PDF package is needed.

@@ -180,14 +180,13 @@ Exactly **one row** (seeded with placeholder values, edited only by the admin).
 | id PK | account_name string | bank_name string | account_number string | qr_image_path string null (public disk) | instructions text null |
 
 ### public_holidays
-Reference data synced from the holidays API; pages read this table only.
+Reference data synced from the holidays API; pages read this table only. Only holidays that apply to the club's state (SGR) are stored.
 | Column | Type | Notes |
 |---|---|---|
 | id | PK | |
 | holiday_date | date | |
-| name | string | English name |
-| local_name | string null | Malay name |
-| regions | string null | null = nationwide; otherwise state codes from the API, comma separated |
+| name | string | name as given by the API (Malay) |
+| is_subject_to_change | boolean | the API says the date may change |
 
 UQ (`holiday_date`, `name`).
 
@@ -240,7 +239,7 @@ Use Laravel's built-in database notifications table (`notifications`: uuid id, t
 | Service | Outbound calls | Inbound endpoint | Verified by |
 |---|---|---|---|
 | Telegram Bot API | `sendMessage` (OTP, link confirmation, reset codes, reminders, payment messages) | `POST /webhooks/telegram` (receives `/start <token>`) | Secret-token header set when the webhook is registered |
-| Malaysia public holidays API (Nager.Date) | `GET /api/v3/publicholidays/{year}/MY` (current and next year) | none | No key; read only; base URL in config |
+| Malaysia Holiday API (malaysia-holiday.dydxsoft.my) | `GET /api/v1/holidays?year={year}` (current and next year; kept only if `state_codes` include `SGR`) | none | No key; read only; base URL and state code in config |
 
 - Keys and tokens live in `.env`, read through `config/services.php`. They are never logged.
 - The Telegram webhook is CSRF-exempt, rate limited, idempotent, and changes nothing unless verification passes (otherwise 403). It is the only inbound endpoint.
@@ -304,6 +303,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | Holidays source changed from Nager.Date to the Malaysia Holiday API, Selangor (SGR). `public_holidays` loses `local_name` and `regions` and gains `is_subject_to_change`. Documents only. |
 | 2026-11-26 | Milestone 1 done (A1 to B14): style guide shows every component (new "Navigation and page parts" and "Calendars" sections; full layouts on the preview pages); 64 tests pass; Pint clean. B13: booking wizard layout with top bar and step indicator; active-link matching moved to `App\Navigation\NavigationMenu`. B14: month calendar and week grid that mark public holidays (`App\Calendar\HolidayList`). Plan: F17, F18 and H12 now also add their sidebar links (Payment details, Public holidays, Certificates); admin Payments no longer highlights on `/admin/payment-settings`. No schema changes. |
 | 2026-11-26 | B10–B12: guest (split screen) and app (sidebar) layouts on a shared `document` shell; `x-logo`, `x-sidebar`, `x-sidebar.item`, `x-page-header`; role sidebar links come from `config/navigation.php` (paths, because the role pages do not exist yet). Local-only layout previews under `/styleguide/layouts/`. No schema changes. |
 | 2026-11-26 | Scope change (documents only; no code or schema changes yet): a package is a course of 10 classes at one difficulty level, paid once; the last class is the final test; the instructor ticks Pass and the swimmer gets a certificate (name, date, difficulty from the package), shown on a printable page. Schema (to be created in Phase C): `packages` gains `total_classes` and `skill_level_id` (replacing `classes_per_month`); new tables `enrolments` and `swimmer_certificates`; `bookings` replaces `package_id` with `enrolment_id` and gains `test_result`; `payments` now belongs to an enrolment (`enrolment_id` replaces `booking_id`). Plan changes: C3, C6, C10, F8, G5, G6, H3, H4, H5, H8, J8, new steps H11 and H12. |
