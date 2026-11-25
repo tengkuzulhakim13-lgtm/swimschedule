@@ -1,12 +1,13 @@
 <?php
 
 /*
-| Sidebar navigation per role (implementation plan B12). This is the only
-| place the sidebar links are listed; <x-role-sidebar> renders them.
+| Navigation per role (implementation plan B12). This is the only place
+| the links are listed; <x-role-sidebar> and <x-wizard-topbar> render them.
 |
-| Each item: label, path (URL path from web-design-document.md section 7)
-| and optional "match" (request()->is() patterns that mark it active;
-| default: the path itself and everything below it).
+| Each item: label, path (URL path from web-design-document.md section 7),
+| optional "match" (path patterns that mark it active; default: the path
+| itself and everything below it) and optional "topbar" (also shown in the
+| booking wizard top bar).
 |
 | Paths are used instead of route names because the pages are built in
 | later phases; switch to route names once every route exists.
@@ -46,11 +47,11 @@ return [
     'member' => [
         'label' => 'Parent / Swimmer',
         'items' => [
-            ['label' => 'Dashboard', 'path' => 'user', 'match' => ['user']],
+            ['label' => 'Dashboard', 'path' => 'user', 'match' => ['user'], 'topbar' => true],
             ['label' => 'Swimmers', 'path' => 'user/swimmers'],
-            ['label' => 'Book class', 'path' => 'user/book/package', 'match' => ['user/book/*']],
-            ['label' => 'My schedule', 'path' => 'user/schedule'],
-            ['label' => 'Payments', 'path' => 'user/payments'],
+            ['label' => 'Book class', 'path' => 'user/book/package', 'match' => ['user/book/*'], 'topbar' => true],
+            ['label' => 'My schedule', 'path' => 'user/schedule', 'topbar' => true],
+            ['label' => 'Payments', 'path' => 'user/payments', 'topbar' => true],
             ['label' => 'Progress', 'path' => 'user/progress'],
             ['label' => 'Announcements', 'path' => 'notifications'],
             ['label' => 'Profile', 'path' => 'profile'],
