@@ -23,7 +23,7 @@ return [
             ['label' => 'Class setup', 'path' => 'admin/class-setup'],
             ['label' => 'Class sessions', 'path' => 'admin/sessions'],
             ['label' => 'Bookings', 'path' => 'admin/bookings'],
-            ['label' => 'Payments', 'path' => 'admin/payments', 'match' => ['admin/payments', 'admin/payments/*', 'admin/payment-settings']],
+            ['label' => 'Payments', 'path' => 'admin/payments'],
             ['label' => 'Announcements', 'path' => 'admin/announcements'],
             ['label' => 'Reports', 'path' => 'admin/reports'],
             ['label' => 'Profile', 'path' => 'profile'],

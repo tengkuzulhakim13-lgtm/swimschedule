@@ -283,11 +283,11 @@ Do: Build the filter chips, four stat cards, a bookings-per-week bar chart, an i
 Test: Look: matches the Figma reports screen. Auto: the totals match the seeded data. (Export buttons are shown but disabled for now.)
 
 **F17. Payment details page.**
-Do: Build `/admin/payment-settings`: a form for account name, bank name, account number, optional instructions and a QR image upload (jpg or png, at most 2 MB), with a preview of what members will see.
+Do: Build `/admin/payment-settings`: a form for account name, bank name, account number, optional instructions and a QR image upload (jpg or png, at most 2 MB), with a preview of what members will see. Also add the sidebar link in config/navigation.php (admin link "Payment details", path `/admin/payment-settings`).
 Test: Auto: only the admin can open and save it; the QR is checked by type and size; saving updates the single row and never creates a second one. Look: the preview shows the details and the QR.
 
 **F18. Public holidays page.**
-Do: Build `/admin/holidays`: a table of the stored holidays with a year filter and a Sync button that is disabled for now (it is connected in J7).
+Do: Build `/admin/holidays`: a table of the stored holidays with a year filter and a Sync button that is disabled for now (it is connected in J7). Also add the sidebar link in config/navigation.php (admin link "Public holidays", path `/admin/holidays`).
 Test: Auto: the table lists the seeded holidays for the chosen year in date order; only the admin can open it.
 
 **Milestone 4:** Admin interface complete. Update `architecture.md` and commit.
@@ -375,7 +375,7 @@ Do: On My schedule (H6), add a Book more classes button for an active enrolment 
 Test: Auto: a member can add classes only to their own swimmer's active enrolment; the bookings that are not cancelled or absent never exceed the package's classes.
 
 **H12. Certificates page.**
-Do: Build `/user/certificates` (the certificates of the member's swimmers) and `/user/certificates/{certificate}`: a printable certificate page showing the swimmer's name, the date and the difficulty, plus the package name and the certificate number (`SS-C-` and six digits), with a Print or Save as PDF button (browser print and a print-only stylesheet).
+Do: Build `/user/certificates` (the certificates of the member's swimmers) and `/user/certificates/{certificate}`: a printable certificate page showing the swimmer's name, the date and the difficulty, plus the package name and the certificate number (`SS-C-` and six digits), with a Print or Save as PDF button (browser print and a print-only stylesheet). Also add the sidebar link in config/navigation.php (member link "Certificates", path `/user/certificates`).
 Test: Auto: a member can open only certificates of their own swimmers; the page shows the stored name, date and level. Look: it prints on one A4 landscape page.
 
 **Milestone 6:** Member interface complete. Update `architecture.md` and commit.
