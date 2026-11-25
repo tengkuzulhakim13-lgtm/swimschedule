@@ -1,17 +1,15 @@
 {{--
-    Signed-in layout (Figma 02 Admin Dashboard): left sidebar, page header, content area.
-    <x-layouts::app title="Dashboard" subtitle="Overview of ...">
-        <x-slot:nav> <x-sidebar.item ...> </x-slot>
+    Signed-in layout (Figma 02 Admin Dashboard): role sidebar, page header, content area.
+    <x-layouts::app role="admin" title="Dashboard" subtitle="Overview of ...">
         <x-slot:actions> <x-button>...</x-button> </x-slot>
         ...page content...
     </x-layouts::app>
+    "role" picks the sidebar links from config/navigation.php.
 --}}
-@props(['title', 'subtitle' => null, 'roleLabel' => null])
+@props(['role', 'title', 'subtitle' => null, 'currentPath' => null])
 
 <x-layouts::document :title="$title" class="flex flex-col lg:flex-row">
-    <x-sidebar :role-label="$roleLabel">
-        {{ $nav ?? '' }}
-    </x-sidebar>
+    <x-role-sidebar :role="$role" :current="$currentPath" />
 
     <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
         <x-page-header :title="$title" :subtitle="$subtitle">

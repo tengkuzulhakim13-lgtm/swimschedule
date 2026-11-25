@@ -9,7 +9,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 | Milestone | Status |
 |---|---|
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
-| Design system and layouts (Phase B) | not started |
+| Design system and layouts (Phase B) | in progress (B1–B12 done) |
 | Auth screens: register, verify email, reset password (Phase D) | not started |
 | Migrations and seeders for the schema below | not started |
 | Login with OTP, role middleware | not started |
@@ -194,10 +194,21 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `tests/Feature/Components/` | Component tests: buttons, form fields, badges, cards and banners, table, chips and filter bar |
 | `tests/Feature/StyleguideTest.php` | `/styleguide` is 200 locally and 404 in production |
 | `tests/Unit/NoHardCodedColoursTest.php` | Fails if any Blade view (except the scaffold `welcome`) contains a hex colour |
+| `resources/views/layouts/document.blade.php` | `<x-layouts::document>`: HTML shell for every layout (head, `@fonts`, `@vite`, optional extra `scripts`); attributes go on `<body>` |
+| `resources/views/layouts/guest.blade.php` | `<x-layouts::guest>`: split screen for login, sign-up, OTP and reset password (brand panel left, card with heading, form slot and `footer` slot right) |
+| `resources/views/layouts/app.blade.php` | `<x-layouts::app role title subtitle>`: role sidebar, page header with `actions` slot, content area |
+| `resources/views/components/logo.blade.php` | `<x-logo tone size>`: round "S" mark and app name (dark for the sidebar, light on the brand panel) |
+| `resources/views/components/sidebar.blade.php`, `components/sidebar/item.blade.php` | `<x-sidebar>` shell (logo, role label, nav, `bottom` slot) and `<x-sidebar.item href active>` (dot, active highlight, `aria-current`) |
+| `resources/views/components/page-header.blade.php` | `<x-page-header>`: page title, subtitle and action buttons |
+| `config/navigation.php` | The one list of sidebar links per role (label, path, optional active `match` patterns) |
+| `app/View/Components/RoleSidebar.php` | `<x-role-sidebar role current>`: builds the role's links from `config/navigation.php` and marks the current page active; view `components/role-sidebar.blade.php` |
+| `resources/views/styleguide/previews/` | Local-only full-page previews: `/styleguide/layouts/guest` and `/styleguide/layouts/app?role=…&page=…` |
+| `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page) |
 
 ## 8. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | B10–B12: guest (split screen) and app (sidebar) layouts on a shared `document` shell; `x-logo`, `x-sidebar`, `x-sidebar.item`, `x-page-header`; role sidebar links come from `config/navigation.php` (paths, because the role pages do not exist yet). Local-only layout previews under `/styleguide/layouts/`. No schema changes. |
 | 2026-11-19 | B7–B9: card, stat card, banner, data table (empty state, row actions), chip, search input and filter bar components, all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B4–B6: button, form field (class components with a shared `FormField` base) and status badge components (`BadgeStatus` / `BadgeTone` enums), all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B1–B3: design tokens in the `@theme` block of `resources/css/app.css` (colours `primary accent ink muted page card border success warning danger`, tints `*-soft` derived with `color-mix` because the Figma file defines no tint values, radius `control` 8px / `card` 12px, Tailwind default spacing because section 8 lists none); Inter font; local-only `/styleguide`. Decisions: no auth starter kit (auth screens hand-built in Phase D); temporary admin credentials kept for now. |

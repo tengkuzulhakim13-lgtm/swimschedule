@@ -1,5 +1,8 @@
-{{-- Local-only preview of the app layout with sample dashboard content (B11). --}}
+{{-- Local-only preview of the app layout (B11) and role sidebar (B12). Query: ?role=admin|instructor|member&page=<path> --}}
 @php
+    $roles = array_keys(config('navigation'));
+    $role = in_array(request('role'), $roles, true) ? request('role') : 'admin';
+    $page = (string) request('page', config("navigation.{$role}.items.0.path"));
     $classes = [
         ['08:00 - 09:00', 'Learn to Swim (Beginner)', 'Aisha Rahman', 'Pool A', '5 / 6', 'confirmed'],
         ['09:30 - 10:30', 'Personal Coaching', 'Daniel Lim', 'Pool B', '1 / 1', 'confirmed'],
@@ -8,15 +11,11 @@
     ];
 @endphp
 
-<x-layouts::app title="Dashboard" subtitle="Overview of classes, bookings and payments" role-label="Admin">
-    <x-slot:nav>
-        <x-sidebar.item href="#" active>Dashboard</x-sidebar.item>
-        @foreach (['User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Announcements', 'Reports', 'Profile'] as $label)
-            <x-sidebar.item href="#">{{ $label }}</x-sidebar.item>
-        @endforeach
-    </x-slot>
-
+<x-layouts::app :role="$role" :current-path="$page" title="Dashboard" subtitle="Overview of classes, bookings and payments">
     <x-slot:actions>
+        @foreach ($roles as $option)
+            <x-chip :href="route('styleguide.app', ['role' => $option])" :active="$option === $role">{{ ucfirst($option) }}</x-chip>
+        @endforeach
         <x-button variant="secondary" href="#">Export report</x-button>
         <x-button href="#">+ New class</x-button>
     </x-slot>

@@ -16,14 +16,13 @@ class AppLayoutTest extends TestCase
     public function test_app_layout_has_sidebar_header_actions_and_content(): void
     {
         $html = (string) $this->blade(
-            '<x-layouts::app title="Dashboard" subtitle="Overview" role-label="Admin">'
-            .'<x-slot:nav><x-sidebar.item href="/a" active>Home</x-sidebar.item><x-sidebar.item href="/b">Other</x-sidebar.item></x-slot> '
+            '<x-layouts::app role="admin" title="Dashboard" subtitle="Overview">'
             .'<x-slot:actions><button>New class</button></x-slot> '
             .'<p>Page body</p></x-layouts::app>'
         );
 
         $this->assertStringContainsString('<title>Dashboard · '.config('app.name').'</title>', $html);
-        $this->assertMatchesRegularExpression('#<aside.*'.config('app.name').'.*Admin.*<nav aria-label="Main".*Home.*Other.*</nav>.*</aside>#s', $html);
+        $this->assertMatchesRegularExpression('#<aside.*'.config('app.name').'.*Admin.*<nav aria-label="Main".*User management.*</nav>.*</aside>#s', $html);
         $this->assertMatchesRegularExpression('#<main.*<header.*<h1[^>]*>Dashboard</h1>.*Overview.*New class.*</header>.*Page body.*</main>#s', $html);
         $this->assertStringNotContainsString('x-slot', $html);
     }
