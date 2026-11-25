@@ -9,5 +9,6 @@
     @include('styleguide.sections.cards')
     @include('styleguide.sections.table')
     @include('styleguide.sections.filters')
+    @include('styleguide.sections.navigation')
     @include('styleguide.sections.calendars')
 </x-layouts::styleguide>

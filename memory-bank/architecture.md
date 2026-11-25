@@ -1,6 +1,6 @@
 # Architecture: SwimSchedule
 
-> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Phase A (project foundation) done; no SwimSchedule schema or pages yet.
+> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Milestone 1 done (Phase A foundation and Phase B design system and layouts, 2026-11-26); no SwimSchedule schema or role pages yet. Next: Phase C (database and sample data).
 
 ## 1. Overview
 Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report). **There is exactly one admin account.** One member account can manage many swimmers (children or self). See `web-design-document.md` for features and business rules and `tech-stack.md` for the stack.
@@ -9,7 +9,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 | Milestone | Status |
 |---|---|
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
-| Design system and layouts (Phase B) | in progress (B1–B12 done) |
+| Design system and layouts (Phase B; Milestone 1 = A1 to B14) | done (2026-11-26) |
 | Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | not started |
 | Migrations and seeders for the schema below | not started |
 | Login with OTP, role middleware | not started |
@@ -281,7 +281,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/components/chip.blade.php` | `<x-chip>`: filter chip / tab, active state |
 | `resources/views/components/search-input.blade.php` | `<x-search-input>`: search box with a screen-reader label |
 | `resources/views/components/filter-bar.blade.php` | `<x-filter-bar>`: GET form above tables holding search and chips |
-| `tests/Feature/Components/` | Component tests: buttons, form fields, badges, cards and banners, table, chips and filter bar |
+| `tests/Feature/Components/` | Component tests: buttons, form fields, badges, cards and banners, table, chips and filter bar, calendars |
 | `tests/Feature/StyleguideTest.php` | `/styleguide` is 200 locally and 404 in production |
 | `tests/Unit/NoHardCodedColoursTest.php` | Fails if any Blade view (except the scaffold `welcome`) contains a hex colour |
 | `resources/views/layouts/document.blade.php` | `<x-layouts::document>`: HTML shell for every layout (head, `@fonts`, `@vite`, optional extra `scripts`); attributes go on `<body>` |
@@ -290,14 +290,21 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/components/logo.blade.php` | `<x-logo tone size>`: round "S" mark and app name (dark for the sidebar, light on the brand panel) |
 | `resources/views/components/sidebar.blade.php`, `components/sidebar/item.blade.php` | `<x-sidebar>` shell (logo, role label, nav, `bottom` slot) and `<x-sidebar.item href active>` (dot, active highlight, `aria-current`) |
 | `resources/views/components/page-header.blade.php` | `<x-page-header>`: page title, subtitle and action buttons |
-| `config/navigation.php` | The one list of sidebar links per role (label, path, optional active `match` patterns) |
-| `app/View/Components/RoleSidebar.php` | `<x-role-sidebar role current>`: builds the role's links from `config/navigation.php` and marks the current page active; view `components/role-sidebar.blade.php` |
-| `resources/views/styleguide/previews/` | Local-only full-page previews: `/styleguide/layouts/guest` and `/styleguide/layouts/app?role=…&page=…` |
-| `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page) |
+| `config/navigation.php` | The one list of navigation links per role (label, path, optional active `match` patterns, optional `topbar` flag for the wizard top bar) |
+| `app/View/Components/RoleSidebar.php` | `<x-role-sidebar role current>`: the role's sidebar from `NavigationMenu`; view `components/role-sidebar.blade.php` |
+| `app/Navigation/NavigationMenu.php` | Reads a role's links from `config/navigation.php` and marks the current page active (shared by the sidebar and the wizard top bar) |
+| `resources/views/layouts/wizard.blade.php` | `<x-layouts::wizard :step title subtitle user-name>`: booking wizard (top bar, three-step indicator, page header, 1000px column) |
+| `app/View/Components/WizardTopbar.php` | `<x-wizard-topbar user-name current>`: logo, the member links flagged `topbar`, user initial; view `components/wizard-topbar.blade.php` |
+| `resources/views/components/step-indicator.blade.php` | `<x-step-indicator :steps :current>`: done / active / upcoming steps (`data-state`, `aria-current="step"`) |
+| `app/Calendar/HolidayList.php` | Public holidays by date for calendars; accepts a `date => name` map or rows with `date` and `name` |
+| `app/View/Components/Calendar/{Month,Week}.php` | `<x-calendar.month>` (Sunday-first days, slot labels, selected day) and `<x-calendar.week>` (Monday-first, time rows, session cells); both mark holidays; views in `components/calendar/` with the shared `header` and `holiday-label` |
+| `resources/views/styleguide/previews/` | Local-only full-page previews: `/styleguide/layouts/guest`, `/styleguide/layouts/app?role=…&page=…` and `/styleguide/layouts/wizard?step=1|2|3` |
+| `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page), wizard layout (step states, top bar) |
 
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | Milestone 1 done (A1 to B14): style guide shows every component (new "Navigation and page parts" and "Calendars" sections; full layouts on the preview pages); 64 tests pass; Pint clean. B13: booking wizard layout with top bar and step indicator; active-link matching moved to `App\Navigation\NavigationMenu`. B14: month calendar and week grid that mark public holidays (`App\Calendar\HolidayList`). Plan: F17, F18 and H12 now also add their sidebar links (Payment details, Public holidays, Certificates); admin Payments no longer highlights on `/admin/payment-settings`. No schema changes. |
 | 2026-11-26 | B10–B12: guest (split screen) and app (sidebar) layouts on a shared `document` shell; `x-logo`, `x-sidebar`, `x-sidebar.item`, `x-page-header`; role sidebar links come from `config/navigation.php` (paths, because the role pages do not exist yet). Local-only layout previews under `/styleguide/layouts/`. No schema changes. |
 | 2026-11-26 | Scope change (documents only; no code or schema changes yet): a package is a course of 10 classes at one difficulty level, paid once; the last class is the final test; the instructor ticks Pass and the swimmer gets a certificate (name, date, difficulty from the package), shown on a printable page. Schema (to be created in Phase C): `packages` gains `total_classes` and `skill_level_id` (replacing `classes_per_month`); new tables `enrolments` and `swimmer_certificates`; `bookings` replaces `package_id` with `enrolment_id` and gains `test_result`; `payments` now belongs to an enrolment (`enrolment_id` replaces `booking_id`). Plan changes: C3, C6, C10, F8, G5, G6, H3, H4, H5, H8, J8, new steps H11 and H12. |
 | 2026-11-23 | Scope change (documents only; no code or schema changes yet), replacing the CHIP part of the 2026-11-19 scope row: no payment gateway; payment is a manual bank transfer. Schema changes (to be created in Phase C): `payments` drops the CHIP columns (they were never created) and gains `proof_path`, `proof_uploaded_at`, `admin_note` and the `pending_verification` status; new tables `payment_settings` (one row) and `public_holidays`. The Malaysia public holidays API (Nager.Date) feeds the calendars. Telegram stays. Only one inbound endpoint remains (`POST /webhooks/telegram`). Plan changes: F10, F13, F14, F17 and F18 (admin), G2, G4, H4, H5, H9, H10 (member) and a new Phase J. |
