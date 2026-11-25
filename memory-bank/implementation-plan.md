@@ -15,7 +15,7 @@
 5. After every **Milestone**, run the full test suite and Pint, update `memory-bank/architecture.md` (build status table and change log), commit, and stop for review.
 6. If something in a step is unclear or conflicts with the design document, ask. Do not invent features.
 
-**Reminders from the design:** one admin only (seeded, never created in the app); three roles (`admin`, `instructor`, `member`); a member account manages several swimmers; OTP is valid for 60 seconds.
+**Reminders from the design:** one admin only (seeded, never created in the app); three roles (`admin`, `instructor`, `member`); a member account manages several swimmers; OTP is valid for 60 seconds. OTP, verification and reminders go through **Telegram** (not email), connected in Phase J (until then, messages go to a local-only dev inbox). Payment is a **manual bank transfer** with no payment gateway. Malaysia public holidays come from a public holidays API (synced in Phase J) and are marked on the calendars.
 
 ---
 
@@ -100,8 +100,8 @@ Do: Create the layout for the three booking steps: top navigation bar and a thre
 Test: Look: matches the Figma booking screens. Auto: step 2 marks step 1 done and step 3 upcoming.
 
 **B14. Calendar and week-grid components.**
-Do: Create a month calendar component (days with small slot labels) and a week grid component (days across, time rows down).
-Test: Look: matches the Figma availability calendar and the schedule grid.
+Do: Create a month calendar component (days with small slot labels) and a week grid component (days across, time rows down). Both can mark days as public holidays when given a list of holidays (a small label with the holiday name).
+Test: Look: matches the Figma availability calendar and the schedule grid. Auto: a day passed as a holiday shows its name.
 
 **Milestone 1:** A1 to B14 done. Style guide shows all components. Run the test suite and Pint, update `architecture.md`, commit.
 
@@ -112,7 +112,7 @@ Test: Look: matches the Figma availability calendar and the schedule grid.
 Goal: the schema from `architecture.md` exists, and sample data fills every screen.
 
 **C1. Prepare the users table.**
-Do: Extend the default users table to match `architecture.md` (username, phone, role, status). Create the role and status values as PHP enums.
+Do: Extend the default users table to match `architecture.md` (username, phone, Telegram chat ID and linked time, role, status). Create the role and status values as PHP enums.
 Test: Auto: the migration runs on a fresh database; a test confirms the columns and that the role cannot be an unknown value.
 
 **C2. Role profile tables.**
@@ -120,7 +120,7 @@ Do: Create the admins, instructors and members tables and their models, each lin
 Test: Auto: a user can reach its profile through the relationship for each role.
 
 **C3. Reference tables.**
-Do: Create skill levels, pools and packages with models and factories.
+Do: Create skill levels, pools and packages with models and factories. A package has a fee, a number of classes (default 10) and a skill level (its difficulty).
 Test: Auto: migrations run; unique names are enforced (a duplicate name is rejected).
 
 **C4. Instructor tables.**
@@ -131,12 +131,12 @@ Test: Auto: an instructor has many of each; the models load them.
 Do: Create class sessions with the indexes listed in `architecture.md`.
 Test: Auto: a session belongs to an instructor, pool, skill level and the admin; end time must be after start time.
 
-**C6. Swimmers, bookings, waitlist, payments and reschedule requests.**
-Do: Create these tables with the unique rules (one booking and one waitlist entry per swimmer per session).
-Test: Auto: a duplicate booking for the same swimmer and session is rejected; a member has many swimmers.
+**C6. Swimmers, enrolments, bookings, waitlist, payments, reschedule requests and certificates.**
+Do: Create these tables with the unique rules (one booking and one waitlist entry per swimmer per session; one payment and one certificate per enrolment). Bookings belong to an enrolment and have a `test_result` column; payments belong to an enrolment; certificates are `swimmer_certificates` (a copy of the name, level and package name, and the issue date). Payments include the proof columns (`proof_path`, `proof_uploaded_at`, `admin_note`) and the `pending_verification` status.
+Test: Auto: a duplicate booking for the same swimmer and session is rejected; a member has many swimmers; a second payment or a second certificate for the same enrolment is rejected.
 
-**C7. Announcements, notifications, login OTP table.**
-Do: Create the announcements table, Laravel's notifications table and the login OTP table.
+**C7. Announcements, notifications, login OTP, Telegram link token, payment settings and public holiday tables.**
+Do: Create the announcements table, Laravel's notifications table, the login OTP table, the Telegram link tokens table, the one-row payment settings table and the public holidays table.
 Test: Auto: migrations run; the full schema matches `architecture.md` column by column.
 
 **C8. Seed the single admin.**
@@ -148,7 +148,7 @@ Do: Add the database guard and an application check so that no second admin can 
 Test: Auto: trying to save a second admin fails.
 
 **C10. Seed sample data.**
-Do: Create seeders for skill levels, pools, packages, 3 instructors with certifications and availability, 5 members with 1 to 2 swimmers each, 20 class sessions over the next two weeks, and a spread of bookings, payments, waitlist entries and announcements.
+Do: Create seeders for skill levels, pools, packages (each 10 classes, one per difficulty level), 3 instructors with certifications and availability, 5 members with 1 to 2 swimmers each, 20 class sessions over the next two weeks, and a spread of enrolments, bookings, payments (one per enrolment), waitlist entries and announcements, including one finished enrolment with a passed final test and its certificate. Also add one payment settings row with placeholder bank details (the admin replaces them later) and a few sample Malaysia public holidays.
 Test: Auto: the fresh migrate-and-seed command runs without errors. Look: a database viewer shows rows in every table.
 
 **Milestone 2:** Schema and sample data done. Update `architecture.md` and commit.
@@ -162,19 +162,20 @@ Do: Build the login page in the guest layout: username or email, password, role 
 Test: Look: matches the Figma login. Auto: a wrong password shows an error and does not log in.
 
 **D2. Sign-up page.**
-Do: Build the sign-up page: first name, last name, email, phone, role (**only Instructor or User**), password and confirm password, with the password rule shown. New accounts start as pending.
-Test: Auto: sign-up works for Instructor and User; submitting the role admin is rejected; a weak password is rejected.
+Do: Build the sign-up page: first name, last name, email, phone, role (**only Instructor or User**), password and confirm password, with the password rule shown. New accounts start as pending. After sign-up the user goes to the Link Telegram page (D3).
+Test: Auto: sign-up works for Instructor and User, then redirects to the Link Telegram page; submitting the role admin is rejected; a weak password is rejected.
 
-**D3. Email verification notice.**
-Do: After sign-up, show a page asking the person to check their email, with a resend button. Use the mail catcher in development.
-Test: Auto: sign-up sends a verification email; the resend button sends another.
+**D3. Link Telegram page and local dev inbox.**
+Do: After sign-up, show a page with a Link Telegram button and the link status. All OTP, link and reminder messages are sent through a message sender interface. For now use a local-only dev inbox at `/dev/messages` that shows the messages (kept in the cache for a few minutes, never written to the log), and a local-only "Simulate link" button that marks the account as linked. The real bot comes in Phase J.
+Test: Auto: the simulated link sets the linked time; a user without a linked Telegram is told to link before logging in; `/dev/messages` is "not found" in production.
+Look: sign up locally and see the Link Telegram page.
 
 **D4. Pending approval page.**
-Do: If the email is verified but the admin has not approved the account, logging in shows a clear "waiting for approval" page instead of a dashboard. Inactive accounts see a "your account is inactive" page.
+Do: If Telegram is linked but the admin has not approved the account, logging in shows a clear "waiting for approval" page instead of a dashboard. Inactive accounts see a "your account is inactive" page.
 Test: Auto: a pending and an inactive user are each blocked from every dashboard and see the right page.
 
 **D5. OTP page.**
-Do: After a correct password, send a 6-digit code by email and show the OTP page: six boxes, a visible 60-second countdown, a Verify button and a Resend link. Store only a hash of the code. A code works once.
+Do: After a correct password, send a 6-digit code to the user's Telegram chat (through the message sender, so the dev inbox until Phase J) and show the OTP page: six boxes, a visible 60-second countdown, a Verify button and a Resend link. Store only a hash of the code. A code works once.
 Test: Auto: a correct code logs the user in; a wrong code does not; a code older than 60 seconds is rejected; a used code cannot be used again; too many wrong tries lock the attempt.
 
 **D6. Resend OTP rules.**
@@ -182,7 +183,7 @@ Do: Limit how often a new code can be requested.
 Test: Auto: requesting codes too quickly is refused with a message.
 
 **D7. Forgot and reset password pages.**
-Do: Build the two pages from the Figma reset screen: request a link or code by email, then set a new password.
+Do: Build the two pages from the Figma reset screen: request a reset code (sent to the user's linked Telegram chat through the message sender), then set a new password.
 Test: Auto: a valid reset changes the password and the old password stops working.
 
 **D8. Logout.**
@@ -246,16 +247,16 @@ Do: Show three cards (skill levels, pools, packages and fees) listing the seeded
 Test: Look: matches the Figma class setup screen.
 
 **F8. Class setup forms.**
-Do: Add and edit forms for skill levels, pools and packages.
-Test: Auto: each can be created and edited; duplicate names are rejected; a fee cannot be negative.
+Do: Add and edit forms for skill levels, pools and packages (fee, number of classes with default 10, and the difficulty chosen from the skill levels).
+Test: Auto: each can be created and edited; duplicate names are rejected; a fee cannot be negative; the number of classes must be at least 1.
 
 **F9. Class sessions list.**
 Do: Show the scheduled sessions table with a status badge and Edit and Cancel actions, plus a banner area for conflict messages.
 Test: Look: matches the Figma class sessions screen. Auto: cancelling a session changes its status and keeps the row.
 
 **F10. Create and edit class session form.**
-Do: Build the form: skill level, instructor, pool, date, start time, end time, capacity. Save the data with basic validation (required fields, end after start, capacity above zero). Show the conflict banner component with a placeholder message, ready for the later conflict check.
-Test: Auto: a valid session saves with the admin as creator; invalid input shows errors. Look: the banner appears in the right place.
+Do: Build the form: skill level, instructor, pool, date, start time, end time, capacity. Save the data with basic validation (required fields, end after start, capacity above zero). Show the conflict banner component with a placeholder message, ready for the later conflict check. If the chosen date is a public holiday, show a warning banner (the session can still be saved).
+Test: Auto: a valid session saves with the admin as creator; invalid input shows errors; a date on a seeded holiday shows the warning and still saves. Look: the banner appears in the right place.
 
 **F11. Bookings page.**
 Do: Show three tables on one page with filter chips: all bookings, reschedule requests, waitlist.
@@ -266,12 +267,12 @@ Do: Add edit and cancel for bookings, and approve and reject for reschedule requ
 Test: Auto: cancelling sets the booking status to cancelled; approving or rejecting a request updates its status.
 
 **F13. Payments page.**
-Do: Show four stat cards and a payment table with search and status chips.
+Do: Show four stat cards and a payment table with search and status chips, including a Pending chip for payments waiting for the admin's check.
 Test: Look: matches the Figma payments screen. Auto: the totals equal the sum of the seeded payments.
 
-**F14. Record payment form.**
-Do: Add a form to record or edit a payment (amount, method, status, date).
-Test: Auto: saving updates the payment status shown in the table.
+**F14. Record payment and check proofs.**
+Do: Add a form to record or edit a payment (amount, method, status, date). For a Pending payment, show the uploaded proof (opened through a protected route) with Mark as paid and Reject (with a note) buttons.
+Test: Auto: saving updates the status shown in the table; Mark as paid sets `paid` and the paid time; Reject sets `unpaid` and keeps the note; only the admin can do these; the proof file cannot be reached by a direct URL.
 
 **F15. Announcements page.**
 Do: Build the create form and the published list with edit and delete.
@@ -280,6 +281,14 @@ Test: Auto: a new announcement appears for the chosen audience only.
 **F16. Reports page (read-only).**
 Do: Build the filter chips, four stat cards, a bookings-per-week bar chart, an instructor workload list and an attendance summary table from the database.
 Test: Look: matches the Figma reports screen. Auto: the totals match the seeded data. (Export buttons are shown but disabled for now.)
+
+**F17. Payment details page.**
+Do: Build `/admin/payment-settings`: a form for account name, bank name, account number, optional instructions and a QR image upload (jpg or png, at most 2 MB), with a preview of what members will see.
+Test: Auto: only the admin can open and save it; the QR is checked by type and size; saving updates the single row and never creates a second one. Look: the preview shows the details and the QR.
+
+**F18. Public holidays page.**
+Do: Build `/admin/holidays`: a table of the stored holidays with a year filter and a Sync button that is disabled for now (it is connected in J7).
+Test: Auto: the table lists the seeded holidays for the chosen year in date order; only the admin can open it.
 
 **Milestone 4:** Admin interface complete. Update `architecture.md` and commit.
 
@@ -292,24 +301,24 @@ Do: Show stat cards, the upcoming classes table and the alerts and announcements
 Test: Auto: the instructor sees only their own classes.
 
 **G2. Set availability page.**
-Do: Show the month calendar with the instructor's slots and the add-availability form (date, class type, time slot, quota).
-Test: Look: matches the Figma set availability screen.
+Do: Show the month calendar with the instructor's slots and the add-availability form (date, class type, time slot, quota). Public holidays are marked on the calendar.
+Test: Look: matches the Figma set availability screen. Auto: a seeded holiday date shows its name on the calendar.
 
 **G3. Save, edit and delete availability.**
 Do: Make the form save a slot, and allow editing and deleting existing slots.
 Test: Auto: a slot saves for the signed-in instructor; end must be after start; another instructor's slot cannot be edited.
 
 **G4. My schedule page.**
-Do: Show the week grid of the instructor's own sessions, with Week, Month and List chips.
+Do: Show the week grid of the instructor's own sessions, with Week, Month and List chips. Holidays are marked in the Month view and in the week header.
 Test: Look: matches the Figma schedule. Auto: only the signed-in instructor's sessions appear.
 
 **G5. Class roster page.**
-Do: Let the instructor pick one of their sessions and see the booked swimmers.
-Test: Auto: an instructor cannot open the roster of another instructor's session.
+Do: Let the instructor pick one of their sessions and see the booked swimmers, each with the class number (for example Class 4 of 10) and a Final test tag on the swimmer's last class.
+Test: Auto: an instructor cannot open the roster of another instructor's session; the Final test tag appears only on the enrolment's last class.
 
 **G6. Attendance and progress.**
-Do: Add Present and Absent buttons, a remark field and a skill level update for each swimmer, with one Save attendance button.
-Test: Auto: attendance and remark save on the booking; the skill level updates on the swimmer; an unassigned instructor is refused.
+Do: Add Present and Absent buttons, a remark field and a skill level update for each swimmer, with one Save attendance button. On a swimmer's final test class, also show Pass and Not passed. Pass is enabled only when the swimmer is Present and was Present in all the package's classes; ticking it completes the enrolment and creates the certificate.
+Test: Auto: attendance and remark save on the booking; the skill level updates on the swimmer; an unassigned instructor is refused; Pass is refused if any class was missed or the test class is absent; passing creates exactly one certificate with the swimmer's name, the date and the package's difficulty; passing twice creates no second certificate.
 
 **G7. Request leave page.**
 Do: Build the leave form and the leave history table with a Cancel action for pending requests.
@@ -330,16 +339,16 @@ Do: Show one card per swimmer (name, age, level, Edit, Book class buttons) and a
 Test: Auto: a member can add and edit swimmers; they cannot see or edit another member's swimmers.
 
 **H3. Booking step 1: select package.**
-Do: In the wizard layout, show the three package cards with price and benefits and a Continue button. Remember the chosen swimmer and package between steps.
+Do: In the wizard layout, show the three package cards with price, number of classes (10) and difficulty, and a Continue button. Remember the chosen swimmer and package between steps.
 Test: Look: matches the Figma select package screen. Auto: continuing without a package is refused.
 
 **H4. Booking step 2: choose sessions.**
-Do: Show filters (swimmer, pool, date, time) and a table of available sessions with instructor, seats left and Select or Remove. Show the "no instructor available" banner when the table is empty. Show Join waitlist for full sessions as a button (the waitlist logic comes later).
+Do: Show filters (swimmer, pool, date, time) and a table of available sessions with instructor, seats left and Select or Remove. Show the "no instructor available" banner when the table is empty. Show Join waitlist for full sessions as a button (the waitlist logic comes later). A session date that is a public holiday shows a small holiday label. The member can choose up to the package's number of classes now and book the rest later (H11); the last class by date is the final test.
 Test: Look: matches the Figma choose sessions screen. Auto: only sessions with an instructor are listed; the number selected cannot exceed the package's classes.
 
 **H5. Booking step 3: payment and confirm.**
-Do: Show the booking summary, the pay now or pay later option and a payment method field. Save a booking and a payment record with the chosen status, then show a confirmation page.
-Test: Auto: confirming creates bookings only for the member's own swimmer; pay later creates a "Pay later" payment.
+Do: Show the booking summary and the pay now or pay later option. Save the enrolment, the chosen bookings and one payment for the whole package with the chosen status, then show a confirmation page. Pay now saves the payment as unpaid and sends the member to the bank transfer page (H10).
+Test: Auto: confirming creates bookings only for the member's own swimmer; pay later creates a "Pay later" payment; exactly one payment is created per package.
 
 **H6. My schedule page.**
 Do: Show upcoming, past and cancelled tabs, a Reschedule and Cancel action per class, and the one-day banner. Add Download and Print buttons (print uses the browser print style).
@@ -350,12 +359,24 @@ Do: Build a simple page to request another slot and a confirmation step for canc
 Test: Auto: cancel changes the status; a reschedule request is saved as pending. (The one-day rule is enforced in the next plan.)
 
 **H8. Progress and attendance page.**
-Do: Show a swimmer switcher chip, stat cards, the level steps bar and the attendance history table.
+Do: Show a swimmer switcher chip, stat cards, the level steps bar, the package progress (for example 6 of 10 classes attended, with the final test marked) and the attendance history table.
 Test: Auto: switching swimmers shows only that swimmer's data and only for swimmers on this account.
 
 **H9. Payments page.**
-Do: Show stat cards and the payment history with Receipt and Pay now actions (Pay now only changes the status for now).
+Do: Show stat cards and the payment history with Receipt and Pay now actions. Pay now (and Upload again after a rejection) opens the bank transfer page (H10). A payment waiting for the admin shows the Pending badge; a rejected one shows the admin's note.
 Test: Auto: the totals match the member's own payments.
+
+**H10. Pay by bank transfer page.**
+Do: Build `/user/payments/{payment}/pay`: show the amount, the payment reference (`SS-` plus the payment ID padded to six digits), and the account name, bank, account number and QR image from the payment settings, with an upload form for the proof (jpg, png or pdf, at most 2 MB). Saving stores the file on the private disk, sets the payment to `pending_verification` and shows a "waiting for the admin" message.
+Test: Auto: a member can open the page only for their own payment; a valid upload sets Pending and stores the file privately; a wrong file type or a file over 2 MB is refused; a paid payment cannot receive another upload. Look: the bank details and QR are clear on the page.
+
+**H11. Book remaining classes.**
+Do: On My schedule (H6), add a Book more classes button for an active enrolment that has fewer classes booked than the package allows. It opens the choose-sessions screen (H4) for that enrolment, with no new payment.
+Test: Auto: a member can add classes only to their own swimmer's active enrolment; the bookings that are not cancelled or absent never exceed the package's classes.
+
+**H12. Certificates page.**
+Do: Build `/user/certificates` (the certificates of the member's swimmers) and `/user/certificates/{certificate}`: a printable certificate page showing the swimmer's name, the date and the difficulty, plus the package name and the certificate number (`SS-C-` and six digits), with a Print or Save as PDF button (browser print and a print-only stylesheet).
+Test: Auto: a member can open only certificates of their own swimmers; the page shows the stored name, date and level. Look: it prints on one A4 landscape page.
 
 **Milestone 6:** Member interface complete. Update `architecture.md` and commit.
 
@@ -396,10 +417,54 @@ Do: Write tests that confirm: sign-up cannot create an admin; no screen offers t
 Test: Auto: all pass.
 
 **I9. Full walkthrough.**
-Do: Walk through each role's main journey in the browser: admin creates a session; instructor sets availability and marks attendance; member signs up, is approved, logs in with OTP, adds a swimmer and books a class.
+Do: Walk through each role's main journey in the browser: admin creates a session; instructor sets availability and marks attendance; member signs up, links Telegram, is approved, logs in with OTP, adds a swimmer and books a class.
 Test: Look: every step works without errors. Write the result in `architecture.md`.
 
-**Milestone 7 (final for this plan):** Full test suite and Pint pass, `architecture.md` is up to date, commit and tag the release.
+**Milestone 7 (interface complete):** Full test suite and Pint pass, `architecture.md` is up to date, commit and tag the release.
+
+---
+
+## Phase J: Integrations (Telegram and public holidays)
+
+Do this after the interface (Phases B to I). It needs a Telegram bot token (BotFather) and a tunnel (ngrok or Cloudflare Tunnel) so Telegram can reach your computer (webhook only). The holidays API needs no key. Automated tests never call the real services; they use fakes.
+
+**J1. Telegram configuration and message sending.**
+Do: Add the bot token and webhook secret to `.env` and `config/services.php`. Build the Telegram sender behind the message sender interface and choose it through configuration (Telegram in production, dev inbox locally).
+Test: Auto: with the HTTP client faked, sending a message calls Telegram with the right chat ID and text; the token never appears in the log. Look: send a test message to your own Telegram chat.
+
+**J2. Telegram webhook and link flow.**
+Do: Add the inbound webhook route (no CSRF, rate limited) that checks Telegram's secret-token header, reads `/start <token>`, and links the chat ID to the account. Link tokens are stored hashed, short-lived and single use.
+Test: Auto: a valid token links the chat and sets the linked time; an expired, used or unknown token does not; a wrong or missing secret returns 403 and changes nothing.
+
+**J3. Real Link Telegram page.**
+Do: Replace the "Simulate link" button with the real deep link (`t.me/<bot>?start=<token>`) and show the linked status when the page is refreshed. Remove the simulate button outside local use.
+Test: Auto: the page shows a fresh link and creates a hashed token. Look: tap the link, press Start in Telegram, and see the account become linked.
+
+**J4. OTP and reset codes over Telegram.**
+Do: Switch OTP and reset-code messages to the Telegram sender. If sending fails, show a clear message and allow a resend.
+Test: Auto: the OTP is sent to the user's chat; the 60-second expiry and single use still hold; a failed send shows the message. Look: log in and receive the code in Telegram.
+
+**J5. Class reminders.**
+Do: Add a scheduled job that sends each member and instructor a reminder about their class the day before, to their linked chat.
+Test: Auto: with the clock faked, a reminder is sent once per class and not sent to unlinked users.
+
+**J6. Public holidays API service.**
+Do: First check that the live Nager.Date endpoint returns Malaysia (`MY`) data for this year and next (current documentation: `https://nagerholidays.com/api/v3/publicholidays/{year}/MY`; the older host was `date.nager.at`). Add the base URL and the optional `HOLIDAY_REGION` to `.env` and `config/services.php`. Build `HolidayService` to fetch one year and return plain data (date, name, local name, states). If Nager.Date has no Malaysia data, ask before switching to Calendarific (free key) behind the same service.
+Test: Auto: with the HTTP client faked, a year's holidays are parsed correctly; an error response gives a clear failure and no exception reaches a page.
+
+**J7. Holiday sync.**
+Do: Add `php artisan holidays:sync` (current and next year) that saves holidays into `public_holidays` without duplicates, schedule it once a year, and connect the Sync button on `/admin/holidays` with a result message. A failed sync keeps the existing rows.
+Test: Auto: syncing twice creates no duplicates; a failed sync keeps the old rows and shows an error message; with `HOLIDAY_REGION` set, only nationwide holidays and that state's holidays are marked on the calendars. Look: after a real sync, the holidays appear on the availability calendar.
+
+**J8. Payment messages over Telegram.**
+Do: Send the member a Telegram message when the admin marks a payment Paid or rejects it (with the note), send the admin a message when a member uploads a proof, and send the member a message when their swimmer's certificate is ready. Messages never contain bank details or file names.
+Test: Auto: each event sends one message to the right linked chat; users without a linked chat get none and nothing fails.
+
+**J9. End-to-end check.**
+Do: With the tunnel running: sign up, link Telegram, be approved, log in with the OTP from Telegram, book a class, pay by bank transfer (upload a proof), and see the admin mark it Paid and the member get the Telegram message. Check that a public holiday is marked on the calendars.
+Test: Look: every step works without errors. Record the result and the tunnel setup in `architecture.md`.
+
+**Milestone 8 (integrations complete):** Full test suite and Pint pass, `architecture.md` is up to date (external services section and build status), commit and tag the release.
 
 ---
 
@@ -409,17 +474,19 @@ These are shown on screen but not fully built yet:
 
 - Conflict checking for instructor, pool and time when a session is saved.
 - Capacity limits, waitlist joining and promotion, and the one-day reschedule and cancel rule.
-- Sending real notifications and class reminders; email delivery beyond OTP and verification.
+- Telegram messages beyond OTP, link, reset codes and class reminders (booking confirmations and schedule-change alerts can be added after Phase J).
 - Excel and PDF export of reports, and receipt generation.
-- Real online payment.
-- Multi-language, SMS OTP, mobile app.
+- An online payment gateway (for example CHIP), automatic bank matching, refunds and recurring billing.
+- A downloadable certificate PDF, certificate verification by number, and retake rules for a failed test.
+- Multi-language, SMS OTP, email as a fallback channel, mobile app.
 
 ## Quick reference: pages checklist
 
 | Area | Pages |
 |---|---|
-| Guest | Login, Sign-up, Verify email, Pending approval, OTP, Forgot password, Reset password |
+| Guest | Login, Sign-up, Link Telegram, Pending approval, OTP, Forgot password, Reset password |
 | Shared | Profile, Notifications and announcements |
-| Admin | Dashboard, Users, Instructors, Class setup, Class sessions, Bookings, Payments, Announcements, Reports |
+| Admin | Dashboard, Users, Instructors, Class setup, Class sessions, Bookings, Payments, Payment details, Public holidays, Announcements, Reports |
 | Instructor | Dashboard, Set availability, My schedule, Class roster and attendance, Request leave |
-| Member | Dashboard, My swimmers, Select package, Choose sessions, Payment and confirmation, My schedule, Reschedule and cancel, Progress, Payments |
+| Member | Dashboard, My swimmers, Select package, Choose sessions, Payment and confirmation, My schedule, Reschedule and cancel, Progress, Payments, Pay by bank transfer, Certificates |
+| Inbound (not pages) | Telegram webhook |

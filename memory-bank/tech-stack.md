@@ -11,19 +11,31 @@
 | Pages | **Blade** templates (server-rendered) | No separate front-end app and no API layer to build or secure. |
 | Styling | **Tailwind CSS** via Vite | Matches the Figma tokens (colours, radius, spacing) with small utility classes and reusable Blade components. |
 | Interactivity | **Alpine.js** (small, `x-data` style) | Enough for tabs, dropdowns, confirm dialogs and the booking steps. Add Livewire only if a screen needs live server updates. |
-| Auth scaffolding | **No starter kit** (decided 2026-11-19). Login, sign-up, email verification, reset password and OTP screens are built by hand in Phase D from the Figma screens, using Laravel's built-in auth, verification and password broker. | Keeps the screens matching the design and avoids starter-kit files we would rewrite anyway. |
-| OTP | **Custom, small**: `login_otps` table, hashed code, 60-second expiry, single use, throttled | The starter kit has no OTP step, so we add one after the password check. |
+| Auth scaffolding | **No starter kit** (decided 2026-11-19). Login, sign-up, Telegram linking, reset password and OTP screens are built by hand in Phase D from the Figma screens, using Laravel's built-in auth and password broker. | Keeps the screens matching the design and avoids starter-kit files we would rewrite anyway. |
+| OTP | **Custom, small**: `login_otps` table, hashed code, 60-second expiry, single use, throttled, sent through Telegram | Laravel has no OTP step, so we add one after the password check. |
 | Access control | `role` column on `users` + **route middleware** + **Policies** | Only 3 fixed roles (one admin account, instructors, members), so a permissions package is not needed. |
 | Database | **MySQL** (SQLite in memory for automated tests) | Relational data fits the ERD; widely available on cheap hosting. |
 | Data layer | **Eloquent** models + **migrations** + **seeders** | Schema is versioned in code; relationships map directly to the ERD. |
 | Validation | **Form Request** classes | One place per form for rules and messages. |
 | Business rules | Plain **Service classes** in `app/Services` | Conflict check, booking, waitlist, reschedule rule live outside controllers and are easy to test. |
-| Email | Laravel Mail over SMTP, sent through the **database queue** | OTP, verification and notification emails without needing Redis. |
-| Reminders | Laravel **scheduler** (one cron entry) | Class reminders and cleanup of expired OTPs. |
+| Messaging | **Telegram Bot API** through Laravel's `Http` client, sent through the **database queue** | OTP, verification, reset codes and reminders without email and without needing Redis. The user links Telegram once (deep link). |
+| Payment | **Manual bank transfer** (no gateway): bank details and QR set by the admin, proof upload, admin verifies | Simplest option for a small club; no merchant account, no callback, no tunnel for payments. |
+| Calendar data | **Malaysia public holidays API** (Nager.Date) through Laravel's `Http` client, stored in `public_holidays` | Holidays are marked on every calendar without typing them in. Pages read the table, not the API. |
+| Email | Not used | Telegram replaces it for OTP, verification and reminders. |
+| Reminders | Laravel **scheduler** (one cron entry) | Class reminders (sent through Telegram) and cleanup of expired OTPs and link tokens. |
 | Reports | Start with streamed **CSV** export; add Excel/PDF packages later if required | Keeps dependencies low until the club asks for Excel or PDF. |
-| Testing | **Pest** or PHPUnit feature tests | Every business rule gets a test. |
+| Testing | **PHPUnit** feature tests (decided 2026-11-19); `Http::fake()` for Telegram and the holidays API | Every business rule gets a test, and automated tests never call the real services. |
 | Code style | **Laravel Pint** (formatter) | One consistent style, zero config. |
 | Version control | Git | Small commits per feature. |
+
+## 1a. External services (updated 2026-11-23)
+
+| Service | Used for | Direction | Protection |
+|---|---|---|---|
+| Telegram Bot API | OTP, verification link, reset codes, class reminders | Outbound `sendMessage`; inbound webhook `POST /webhooks/telegram` | Bot token in `.env`; webhook secret-token header |
+| Malaysia public holidays API (Nager.Date) | Holidays for the calendars (`GET /api/v3/publicholidays/{year}/MY`) | Outbound only, run by sync (command, yearly scheduler, admin button) | No key; base URL in config; the stored table is what pages read |
+
+Only the Telegram webhook needs a public URL, so local development uses a tunnel (ngrok or Cloudflare Tunnel) for that. Keys live only in `.env` and are read through `config/services.php`. Payments have no outside service: they are a bank transfer checked by the admin.
 
 ## 2. Why this is the simplest robust choice
 - **One deployable app.** No separate API, no Node server, no microservices. Fewer moving parts means fewer things to break.
@@ -36,12 +48,12 @@
 | Not used | Reason | Add later if |
 |---|---|---|
 | React/Vue single-page app or Inertia | Doubles the work (API, state, build) with no benefit here | The UI needs heavy client-side interaction |
-| Separate REST API | Pages are server-rendered | A mobile app is built |
-| Redis / queue workers on separate servers | Database queue is enough for this volume | Email volume grows |
+| Public REST API | Pages are server-rendered. Only one inbound endpoint exists (the Telegram webhook) and it is verified | A mobile app is built |
+| Redis / queue workers on separate servers | Database queue is enough for this volume | Message volume grows |
 | Permissions package (e.g. spatie/laravel-permission) | Only 3 fixed roles | Roles become configurable |
 | Admin panel generators (e.g. Filament) | Would replace the designed Figma UI | Speed matters more than matching the design |
 | Docker | Extra learning curve | Team needs identical environments |
-| Payment gateway | Out of scope for version 1 (record payments only) | Online payment is required |
+| Telegram SDK package, payment gateway (CHIP or others) | Laravel's HTTP client is enough for a few calls; payment is a manual bank transfer | The club wants automatic online payment |
 
 ## 4. Architecture pattern
 **Laravel MVC with thin controllers.**
@@ -56,7 +68,8 @@ app/
   Enums/                 # BookingStatus, PaymentStatus, Role, ...
   Http/
     Controllers/
-      Auth/              # login, OTP, register, reset
+      Auth/              # login, OTP, register, reset, link Telegram
+      Webhooks/          # Telegram webhook (verified, CSRF-exempt)
       Admin/             # one controller per admin module
       Instructor/
       Member/            # the "User" role in the report
@@ -64,7 +77,7 @@ app/
     Requests/            # Form Requests, grouped by role
   Models/                # one Eloquent model per table
   Policies/              # BookingPolicy, SwimmerPolicy, ...
-  Services/              # ConflictChecker, BookingService, WaitlistService, OtpService, ...
+  Services/              # ConflictChecker, BookingService, WaitlistService, OtpService, TelegramLinkService, PaymentService, HolidayService, EnrolmentService, CertificateService, Messaging/ ...
   Notifications/         # booking confirmed, schedule changed, ...
 database/
   migrations/ seeders/ factories/
@@ -84,15 +97,16 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 - Tables: plural `snake_case` (`class_sessions`). Models: singular `StudlyCase` (`ClassSession`).
 - ACCOUNT = Laravel `users` table (`role` column). The "User" role profile is `members` / `Member` in code to avoid clashing with Laravel's `User` model. Swimmer profiles are `swimmers` and belong to a member.
 - Routes: `admin.*`, `instructor.*`, `member.*`. Views mirror routes.
-- Money: `decimal(8,2)`. Dates and times: stored in the database in the app time zone, set once in config.
+- Money: `decimal(8,2)` in ringgit. Dates and times: stored in the database in the app time zone, set once in config.
 
 ## 7. Setup (first steps)
 1. Install a local PHP + MySQL environment (for example Laravel Herd, Laragon or XAMPP) and Composer and Node.
 2. `composer create-project laravel/laravel swimschedule`
 3. (No auth starter kit; auth screens are built by hand in Phase D.)
-4. Configure `.env`: database, mail (use a mail catcher such as Mailpit or Mailtrap in development), `APP_TIMEZONE`, and `OTP_EXPIRY_SECONDS=60`.
+4. Configure `.env`: database, `APP_TIMEZONE`, and `OTP_EXPIRY_SECONDS=60`. The Telegram keys are added in Phase J (bot token and webhook secret). The holidays API needs no key, only a base URL setting.
 5. `php artisan migrate`, then `npm install` and `npm run dev`.
 6. Run tests with `php artisan test` and format with `./vendor/bin/pint`.
+7. (Phase J only) Start a tunnel (ngrok or Cloudflare Tunnel) so Telegram can reach your computer (webhook only).
 
 ## 8. Risks and how the stack handles them
 
@@ -100,13 +114,24 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 |---|---|
 | Two users book the last seat at the same time | Do the booking inside a DB transaction and lock the session row (`lockForUpdate`); add a unique index on (swimmer, session) |
 | Double-booked instructor or pool | `ConflictChecker` service on create/edit plus database indexes on (instructor, date, time) and (pool, date, time) |
-| OTP email delayed or lost | Resend button, throttle, 60-second expiry in config; SMS/authenticator later |
+| OTP message delayed or lost | Resend button, throttle, 60-second expiry in config; Telegram send errors are shown to the user; SMS/authenticator later |
 | A second admin is created by mistake or abuse | Admin is seeded once; sign-up rejects the admin role; unique database index on the admin role; test covers it |
 | Users see each other's data | Policies on every controller action; swimmer queries always scoped to the signed-in member |
 | Business rules drift over time | Every rule has a feature test; rules live in services, not controllers |
+| A user loses their Telegram account | The admin clears the Telegram link and the user links again (open question in the design document) |
+| Forged webhook | Verify the Telegram secret-token header; return 403 and change nothing if it fails |
+| Fake or wrong proof of transfer | Only the admin can mark a payment Paid, after checking the bank account; the member's upload only sets Pending |
+| Wrong payment amount | Money stays `decimal(8,2)` in ringgit; the payment page shows the amount and a reference so the admin can match the transfer |
+| Unsafe or leaked upload | Accept only jpg, png or pdf up to 2 MB, store with a random name on the private disk, open only through a controller that checks the admin or the owner |
+| Holidays API is down or wrong | Pages read the stored `public_holidays` table, never the live API; a failed sync keeps the old rows and can be retried; moon-based dates can be synced again when announced |
 
 ## 9. Decisions to confirm
-1. Plain Blade + Alpine.js only, or add Livewire for the booking steps and calendar?
-2. Table/model names `users`, `members`, `swimmers` as above?
+1. Decided 2026-11-19: plain Blade + Alpine.js, no Livewire.
+2. Decided 2026-11-19: table and model names `users`, `members`, `swimmers` as above.
 3. Hosting target (shared hosting or VPS), which decides how queue and scheduler cron are run.
-4. Pest or PHPUnit for tests.
+4. Decided 2026-11-19: PHPUnit.
+5. Telegram webhook or polling in production? Proposed: webhook.
+6. Decided 2026-11-23: no payment gateway; payment is a manual bank transfer. The club's bank details and QR image are needed before the payment page (H10) is finished; a Telegram bot token from BotFather is needed before J1.
+7. Which tunnel tool for local testing (ngrok or Cloudflare Tunnel)? It is needed only for the Telegram webhook.
+8. Decided 2026-11-23: Malaysia public holidays come from the Nager.Date API. Check the live endpoint and Malaysia data at step J6; Calendarific (free key) is the fallback.
+9. Decided 2026-11-26: the certificate is a printable HTML page (print or save as PDF from the browser). No PDF package is needed.

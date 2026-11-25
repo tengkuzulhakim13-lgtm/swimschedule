@@ -1,6 +1,6 @@
 # AGENTS.md: SwimSchedule
 
-Web Based Swimming Instructor and Schedule Management System. Laravel (MVC), server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report; one member account can manage several swimmers). **There is only ONE admin account.**
+Web Based Swimming Instructor and Schedule Management System. Laravel (MVC), server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report; one member account can manage several swimmers). **There is only ONE admin account.** OTP, verification and reminders go through a Telegram bot (not email); online payment uses CHIP.
 
 ---
 
@@ -61,14 +61,26 @@ The code must be split into many small files. A giant single file is a failure, 
 # WHEN WRITING SECURITY-SENSITIVE CODE (auth, OTP, payments, access control)
 
 - Hash passwords and hash OTP codes. OTP is valid for **60 seconds**, single use, and rate limited.
-- Never log passwords, OTP codes or tokens.
+- Never log passwords, OTP codes, bot tokens, API keys or webhook secrets.
 - A member can only see and book for **their own swimmers**. Scope every swimmer and booking query to the signed-in member and test it.
 - Admin-only and instructor-only routes are protected by role middleware **and** policies.
 - **One admin only:** the admin is created by the seeder and nowhere else. Never write code that registers, creates, promotes, demotes or deletes an admin account. Sign-up and user-management forms must reject `role = admin`.
 
+# WHEN WRITING TELEGRAM, HOLIDAY API OR PAYMENT CODE
+
+- Call Telegram and the holidays API with Laravel's `Http` facade inside `app/Services/` (`TelegramService`, `HolidayService`). Do not add a Telegram SDK or a payment gateway package without asking.
+- Keys and tokens live in `.env` and are read through `config/services.php` only.
+- OTP, link and reminder messages go through the `MessageSender` interface: the Telegram sender in production, a local-only dev inbox locally. Never write message contents to the log.
+- The only inbound endpoint is `POST /webhooks/telegram`. It is CSRF-exempt and rate limited, and it is verified first (Telegram's secret-token header). If verification fails, return 403 and change nothing. The handler must be idempotent.
+- **Holidays:** pages read the `public_holidays` table and never call the holidays API. Only the sync (`holidays:sync`, the yearly scheduler entry, or the admin Sync button) calls the API, and a failed sync keeps the old rows.
+- **Payments are a manual bank transfer. There is no payment gateway.** Bank details and the QR image come from the one-row `payment_settings` table (admin only), never hard-coded. A member's proof upload only sets `pending_verification`; a payment becomes `paid` only when the admin marks it.
+- Payment proofs: accept only jpg, png or pdf up to 2 MB, store with a random name on the **private** disk, and open them only through a controller that checks the admin or the owning member.
+- The database keeps money as `decimal(8,2)` in ringgit.
+- Automated tests use `Http::fake()` and never call the real Telegram or holidays API.
+
 # WHEN WRITING TESTS
 
-- Every business rule has a feature test: conflict detection, capacity and waitlist, the one-day reschedule/cancel rule, OTP expiry and reuse, swimmer ownership, and the one-admin rule (a second admin cannot be created).
+- Every business rule has a feature test: conflict detection, capacity and waitlist, the one-day reschedule/cancel rule, OTP expiry and reuse, the Telegram secret check, payment proof upload rules, admin-only Paid status, holidays sync, the final test and certificate rules, swimmer ownership, and the one-admin rule (a second admin cannot be created).
 - Run `php artisan test` before saying a task is done.
 
 ---
@@ -78,10 +90,12 @@ The code must be split into many small files. A giant single file is a failure, 
 - A class session cannot overlap another session for the same instructor or the same pool.
 - Bookings cannot exceed capacity. When full, the swimmer can join the waitlist.
 - Reschedule or cancel only at least one day before the class.
-- Booking is for one swimmer, needs a package, and a payment option (pay now or pay later).
+- A package is a course of 10 classes (stored on the package) at one difficulty level. A swimmer enrolls in a package, books its classes, and pays once for the whole package (pay now by bank transfer with proof, or pay later). Booking is for one swimmer.
 - Attendance and progress are per swimmer and can only be set by the assigned instructor or an admin.
-- Every login needs a password and an OTP.
+- Every login needs a password and an OTP (sent through Telegram).
 - There is exactly one admin account (seeded, never created through the app).
+- A payment is Paid only when the admin marks it. Malaysia public holidays come from the stored holidays table and are marked on calendars (a session on a holiday shows a warning).
+- The enrolment's last class is the final test (computed). Only the assigned instructor or the admin can tick Pass, and only if the swimmer was Present in every class. Pass completes the enrolment and creates one certificate (swimmer name, date, difficulty from the package) in the same transaction. A member can open only their own swimmers' certificates.
 
 # COMMANDS (after the project is scaffolded)
 
@@ -102,7 +116,7 @@ A task is done only when: the code follows the modularity rules, tests pass, Pin
 # DO NOT
 
 - Do not put everything in one controller, service or view.
-- Do not add React, Vue, a separate API, Redis, Docker, a permissions package or an admin-panel generator unless asked.
+- Do not add React, Vue, a separate public API (the verified Telegram webhook is the only inbound endpoint), Redis, Docker, a permissions package or an admin-panel generator unless asked.
 - Do not skip the Policy or Form Request "because it is a small change".
 
 ---
@@ -117,4 +131,5 @@ A task is done only when: the code follows the modularity rules, tests pass, Pin
 | Database | Migrations, models, seeders, factories |
 | Blade / UI | Anything in `resources/views` or `resources/js` |
 | Security-sensitive | Auth, OTP, payments, policies, middleware |
+| Telegram, holidays and payment code | Phase J, the payment pages, and anything that calls Telegram or the holidays API |
 | Tests | Every feature or bug fix |

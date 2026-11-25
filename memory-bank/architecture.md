@@ -10,7 +10,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 |---|---|
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
 | Design system and layouts (Phase B) | in progress (B1–B12 done) |
-| Auth screens: register, verify email, reset password (Phase D) | not started |
+| Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | not started |
 | Migrations and seeders for the schema below | not started |
 | Login with OTP, role middleware | not started |
 | Seeder creates the single admin account; one-admin rule enforced | not started |
@@ -19,6 +19,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 | Instructor: availability, schedule, roster, attendance, leave | not started |
 | Member: swimmers, booking, waitlist, reschedule/cancel, payment | not started |
 | Reports, announcements, notifications | not started |
+| Integrations: Telegram bot (link, OTP, reminders, payment messages) and Malaysia public holidays sync (Phase J) | not started |
 
 ## 3. Database schema
 
@@ -30,9 +31,11 @@ Conventions: `id` is an unsigned big integer primary key; every table also has `
 | id | PK | |
 | username | string | UQ |
 | email | string | UQ |
-| email_verified_at | timestamp null | |
+| email_verified_at | timestamp null | Laravel default; not used (accounts are verified by linking Telegram) |
 | password | string | hashed |
 | phone | string null | |
+| telegram_chat_id | string null | UQ. Telegram chat that receives OTP codes and reminders |
+| telegram_linked_at | timestamp null | Set when the user presses Start in the bot; the account counts as verified |
 | role | enum | `admin`, `instructor`, `member`. Only one row may have `admin` (see Single admin rule) |
 | status | enum | `pending`, `active`, `inactive` (the admin approves registrations) |
 | remember_token | string null | |
@@ -46,6 +49,15 @@ Conventions: `id` is an unsigned big integer primary key; every table also has `
 | expires_at | timestamp | now + `OTP_EXPIRY_SECONDS` (60) |
 | attempts | unsigned tinyint | default 0, limit attempts |
 | consumed_at | timestamp null | single use |
+
+### telegram_link_tokens
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| user_id | FK -> users | cascade on delete |
+| token_hash | string | UQ; never store the plain token |
+| expires_at | timestamp | short-lived (for example 15 minutes) |
+| used_at | timestamp null | single use |
 
 ### admins
 Exactly **one row** (the single admin), created by the seeder.
@@ -73,7 +85,7 @@ Exactly **one row** (the single admin), created by the seeder.
 | id PK | name string UQ | lane_count unsigned int |
 
 ### packages
-| id PK | name string UQ | fee decimal(8,2) | classes_per_month unsigned int |
+| id PK | name string UQ | fee decimal(8,2) | total_classes unsigned int (default 10) | skill_level_id FK -> skill_levels (the difficulty shown on the certificate) |
 
 ### certifications
 | id PK | instructor_id FK | name string | issued_date date | expiry_date date |
@@ -105,13 +117,40 @@ Indexes: (`instructor_id`, `session_date`, `start_time`) and (`pool_id`, `sessio
 | id | PK | |
 | swimmer_id | FK -> swimmers | |
 | class_session_id | FK -> class_sessions | |
-| package_id | FK -> packages | |
+| enrolment_id | FK -> enrolments | the package this class belongs to |
 | status | enum | `pending`, `confirmed`, `cancelled` |
 | attendance_status | enum null | `present`, `absent` |
 | progress_remark | text null | |
+| test_result | enum null | `passed`, `not_passed`; used only on the enrolment's final test class |
 | booked_at | timestamp | |
 
 UQ (`swimmer_id`, `class_session_id`).
+
+### enrolments
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| swimmer_id | FK -> swimmers | |
+| package_id | FK -> packages | |
+| status | enum | `active`, `completed`, `cancelled` |
+| completed_at | timestamp null | set when the instructor ticks Pass |
+
+A swimmer has at most one `active` enrolment per package (checked in the service). One payment per enrolment. The **final test class** (the enrolment's non-cancelled booking with the latest session date) and each **class number** are computed, not stored.
+
+### swimmer_certificates
+Named to avoid the instructor `certifications` table. One row per completed enrolment.
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| enrolment_id | FK -> enrolments | UQ (one certificate per enrolment) |
+| swimmer_id | FK -> swimmers | |
+| swimmer_name | string | copy of the name at the time |
+| level_name | string | copy of the package's skill level name (the difficulty) |
+| package_name | string | copy of the package name |
+| issued_on | date | |
+| issued_by | FK -> users null | the instructor or admin who ticked Pass |
+
+The certificate number shown is `SS-C-` plus the `id` padded to six digits. It is not stored.
 
 ### reschedule_requests
 | id PK | booking_id FK | requested_date date | requested_time time | status enum (`pending`, `approved`, `rejected`) |
@@ -122,7 +161,35 @@ UQ (`swimmer_id`, `class_session_id`).
 UQ (`swimmer_id`, `class_session_id`).
 
 ### payments
-| id PK | booking_id FK UQ | amount decimal(8,2) | method string null | status enum (`unpaid`, `pay_later`, `paid`) | paid_at timestamp null |
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| enrolment_id | FK -> enrolments | UQ (one payment for the whole package) |
+| amount | decimal(8,2) | ringgit; the package fee |
+| method | string null | `bank_transfer`, `cash` or null |
+| status | enum | `unpaid`, `pay_later`, `pending_verification`, `paid`. Only the admin can set `paid` |
+| paid_at | timestamp null | set when the admin marks it paid |
+| proof_path | string null | proof of transfer on the **private** disk, random file name |
+| proof_uploaded_at | timestamp null | |
+| admin_note | string null | reason when the admin rejects a proof (status goes back to `unpaid`) |
+
+The payment reference shown to the member is `SS-` plus the payment `id` padded to six digits. It is not stored.
+
+### payment_settings
+Exactly **one row** (seeded with placeholder values, edited only by the admin).
+| id PK | account_name string | bank_name string | account_number string | qr_image_path string null (public disk) | instructions text null |
+
+### public_holidays
+Reference data synced from the holidays API; pages read this table only.
+| Column | Type | Notes |
+|---|---|---|
+| id | PK | |
+| holiday_date | date | |
+| name | string | English name |
+| local_name | string null | Malay name |
+| regions | string null | null = nationwide; otherwise state codes from the API, comma separated |
+
+UQ (`holiday_date`, `name`).
 
 ### announcements
 | id PK | admin_id FK | title string | message text | event_date date null | audience enum (`all`, `instructors`, `members`) |
@@ -134,20 +201,29 @@ Use Laravel's built-in database notifications table (`notifications`: uuid id, t
 `password_reset_tokens`, `sessions`, `jobs`, `failed_jobs`, `cache`, created by the default migrations.
 
 ## 4. Relationships (Eloquent)
-- `User` hasOne `Admin` | `Instructor` | `Member` (by role); `User` hasMany `LoginOtp`.
-- `Member` hasMany `Swimmer`. `Swimmer` belongsTo `SkillLevel`; hasMany `Booking`, `WaitlistEntry`.
+- `User` hasOne `Admin` | `Instructor` | `Member` (by role); `User` hasMany `LoginOtp` and `TelegramLinkToken`.
+- `Member` hasMany `Swimmer`. `Swimmer` belongsTo `SkillLevel`; hasMany `Enrolment`, `Booking`, `WaitlistEntry`, `SwimmerCertificate`.
 - `Instructor` hasMany `Certification`, `Availability`, `LeaveRequest`, `ClassSession`.
 - `ClassSession` belongsTo `Instructor`, `Pool`, `SkillLevel`, `Admin` (created_by); hasMany `Booking`, `WaitlistEntry`.
-- `Booking` belongsTo `Swimmer`, `ClassSession`, `Package`; hasOne `Payment`; hasMany `RescheduleRequest`.
+- `Package` belongsTo `SkillLevel`; hasMany `Enrolment`.
+- `Enrolment` belongsTo `Swimmer`, `Package`; hasMany `Booking`; hasOne `Payment` and `SwimmerCertificate`.
+- `Booking` belongsTo `Swimmer`, `ClassSession`, `Enrolment`; hasMany `RescheduleRequest`.
 - `Admin` hasMany `Announcement`, `ClassSession`.
+- `PaymentSetting` (one row) and `PublicHoliday` have no relationships; they are read-only reference data for pages.
 
 ## 5. Where logic lives
 | Concern | Location |
 |---|---|
 | Conflict check (instructor, pool, time) | `app/Services/ConflictChecker.php` |
 | Booking, capacity, waitlist promotion | `app/Services/BookingService.php`, `WaitlistService.php` |
+| Enrolment, package class cap, final test, Pass and certificate | `app/Services/EnrolmentService.php`, `CertificateService.php` |
 | One-day reschedule/cancel rule | `app/Services/RescheduleService.php` |
 | OTP create/verify/expire | `app/Services/OtpService.php` |
+| Send messages (OTP, link, reminders): `MessageSender` interface, Telegram sender, local dev-inbox sender | `app/Services/Messaging/` |
+| Telegram link tokens | `app/Services/TelegramLinkService.php` |
+| Payment proof upload, admin mark paid or reject, payment reference | `app/Services/PaymentService.php` |
+| Holidays API call and sync into `public_holidays` | `app/Services/HolidayService.php`, command `holidays:sync` |
+| Inbound webhook | `app/Http/Controllers/Webhooks/TelegramWebhookController.php` |
 | Role gate | `app/Http/Middleware/EnsureRole.php` |
 | OTP gate | `app/Http/Middleware/EnsureOtpVerified.php` |
 | Ownership checks (swimmer, booking) | `app/Policies/*` |
@@ -159,7 +235,21 @@ Use Laravel's built-in database notifications table (`notifications`: uuid id, t
 - `admins` is kept as a profile table so the ERD and foreign keys (`class_sessions.created_by`, `announcements.admin_id`) stay the same; it always has one row.
 - Test: creating a second admin, registering as admin and deleting the admin must all fail.
 
-## 7. File purposes
+## 7. External services and inbound endpoints
+
+| Service | Outbound calls | Inbound endpoint | Verified by |
+|---|---|---|---|
+| Telegram Bot API | `sendMessage` (OTP, link confirmation, reset codes, reminders, payment messages) | `POST /webhooks/telegram` (receives `/start <token>`) | Secret-token header set when the webhook is registered |
+| Malaysia public holidays API (Nager.Date) | `GET /api/v3/publicholidays/{year}/MY` (current and next year) | none | No key; read only; base URL in config |
+
+- Keys and tokens live in `.env`, read through `config/services.php`. They are never logged.
+- The Telegram webhook is CSRF-exempt, rate limited, idempotent, and changes nothing unless verification passes (otherwise 403). It is the only inbound endpoint.
+- There is no payment gateway. A payment becomes `paid` only when the admin marks it; a member's proof upload only sets `pending_verification`. Proof files are on the private disk and opened through a controller that checks the admin or the owner.
+- Pages read `public_holidays`. The holidays API is called only by the sync (command `holidays:sync`, the yearly scheduler entry, or the admin Sync button), and a failed sync keeps the existing rows.
+- Money is stored as `decimal(8,2)` ringgit.
+- Local development: a tunnel (ngrok or Cloudflare Tunnel) gives Telegram a public URL (no explicit port). Before Phase J, messages go to a local-only dev inbox (`/dev/messages`).
+
+## 8. File purposes
 
 Add one line per new file or folder as it is created (path: what it is for). Empty until the project is scaffolded.
 
@@ -205,10 +295,13 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/styleguide/previews/` | Local-only full-page previews: `/styleguide/layouts/guest` and `/styleguide/layouts/app?role=…&page=…` |
 | `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page) |
 
-## 8. Change log
+## 9. Change log
 | Date | Change |
 |---|---|
 | 2026-11-26 | B10–B12: guest (split screen) and app (sidebar) layouts on a shared `document` shell; `x-logo`, `x-sidebar`, `x-sidebar.item`, `x-page-header`; role sidebar links come from `config/navigation.php` (paths, because the role pages do not exist yet). Local-only layout previews under `/styleguide/layouts/`. No schema changes. |
+| 2026-11-26 | Scope change (documents only; no code or schema changes yet): a package is a course of 10 classes at one difficulty level, paid once; the last class is the final test; the instructor ticks Pass and the swimmer gets a certificate (name, date, difficulty from the package), shown on a printable page. Schema (to be created in Phase C): `packages` gains `total_classes` and `skill_level_id` (replacing `classes_per_month`); new tables `enrolments` and `swimmer_certificates`; `bookings` replaces `package_id` with `enrolment_id` and gains `test_result`; `payments` now belongs to an enrolment (`enrolment_id` replaces `booking_id`). Plan changes: C3, C6, C10, F8, G5, G6, H3, H4, H5, H8, J8, new steps H11 and H12. |
+| 2026-11-23 | Scope change (documents only; no code or schema changes yet), replacing the CHIP part of the 2026-11-19 scope row: no payment gateway; payment is a manual bank transfer. Schema changes (to be created in Phase C): `payments` drops the CHIP columns (they were never created) and gains `proof_path`, `proof_uploaded_at`, `admin_note` and the `pending_verification` status; new tables `payment_settings` (one row) and `public_holidays`. The Malaysia public holidays API (Nager.Date) feeds the calendars. Telegram stays. Only one inbound endpoint remains (`POST /webhooks/telegram`). Plan changes: F10, F13, F14, F17 and F18 (admin), G2, G4, H4, H5, H9, H10 (member) and a new Phase J. |
+| 2026-11-19 | Scope change (documents only; no code or schema changes yet): OTP, verification and reminders go through a Telegram bot instead of email; online payment uses CHIP Collect. Schema additions (to be created in Phase C): `users.telegram_chat_id`, `users.telegram_linked_at`, table `telegram_link_tokens`, `payments.chip_purchase_id`, `payments.checkout_url`. Added section 7 (external services and inbound endpoints) and Phase J in the plan. |
 | 2026-11-19 | B7–B9: card, stat card, banner, data table (empty state, row actions), chip, search input and filter bar components, all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B4–B6: button, form field (class components with a shared `FormField` base) and status badge components (`BadgeStatus` / `BadgeTone` enums), all on `/styleguide`. No schema changes. |
 | 2026-11-19 | B1–B3: design tokens in the `@theme` block of `resources/css/app.css` (colours `primary accent ink muted page card border success warning danger`, tints `*-soft` derived with `color-mix` because the Figma file defines no tint values, radius `control` 8px / `card` 12px, Tailwind default spacing because section 8 lists none); Inter font; local-only `/styleguide`. Decisions: no auth starter kit (auth screens hand-built in Phase D); temporary admin credentials kept for now. |
