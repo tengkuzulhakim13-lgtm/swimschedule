@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CertificationStatus;
 use Database\Factories\CertificationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,11 @@ class Certification extends Model
             'issued_date' => 'date',
             'expiry_date' => 'date',
         ];
+    }
+
+    public function status(): CertificationStatus
+    {
+        return CertificationStatus::forExpiry($this->expiry_date);
     }
 
     public function instructor(): BelongsTo

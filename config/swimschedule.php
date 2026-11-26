@@ -37,6 +37,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Instructor certifications
+    |--------------------------------------------------------------------------
+    |
+    | A certification that expires within this many days is shown as
+    | "expiring soon" on the admin Instructors page.
+    |
+    */
+
+    'certification_expiring_days' => 30,
+
+    /*
+    |--------------------------------------------------------------------------
     | Sample accounts (development only)
     |--------------------------------------------------------------------------
     |

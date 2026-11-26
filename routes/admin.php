@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -25,4 +26,6 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('/users/{user}/deactivate', [AccountStatusController::class, 'deactivate'])->name('users.deactivate');
         Route::post('/users/{user}/activate', [AccountStatusController::class, 'activate'])->name('users.activate');
+
+        Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
     });
