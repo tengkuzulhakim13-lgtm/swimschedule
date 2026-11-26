@@ -67,6 +67,17 @@ class User extends Authenticatable
         return $this->hasOne(Member::class);
     }
 
+    /** The profile row for this account's role (admins, instructors or members). */
+    public function roleProfile(): Admin|Instructor|Member|null
+    {
+        return match ($this->role) {
+            Role::Admin => $this->admin,
+            Role::Instructor => $this->instructor,
+            Role::Member => $this->member,
+            default => null,
+        };
+    }
+
     public function loginOtps(): HasMany
     {
         return $this->hasMany(LoginOtp::class);

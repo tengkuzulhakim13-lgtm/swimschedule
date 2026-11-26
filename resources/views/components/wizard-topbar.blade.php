@@ -28,10 +28,10 @@
             <x-logout-button variant="topbar" />
 
             @if ($initial() !== '')
-                <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" title="{{ $userName }}">
+                <a href="{{ route('profile.show') }}" class="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary hover:bg-primary/20" title="{{ $userName }}: profile">
                     <span aria-hidden="true">{{ $initial() }}</span>
-                    <span class="sr-only">Signed in as {{ $userName }}</span>
-                </span>
+                    <span class="sr-only">Profile of {{ $userName }}</span>
+                </a>
             @endif
         </div>
     </div>

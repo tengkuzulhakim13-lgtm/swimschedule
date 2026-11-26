@@ -24,18 +24,7 @@
             <x-form.input name="password_confirmation" label="Confirm password" type="password" placeholder="Re-enter password" autocomplete="new-password" required />
         </div>
 
-        <div id="password-rule" class="text-xs text-muted">
-            <p>Password needs at least 8 characters with upper and lower case letters, a number and a symbol. You will link Telegram next to verify your account.</p>
-            <ul class="mt-2 grid gap-1 sm:grid-cols-2" x-cloak x-show="password.length > 0" aria-live="polite">
-                <template x-for="rule in rules" :key="rule.label">
-                    <li class="flex items-center gap-1.5" :class="rule.met ? 'text-success' : 'text-muted'">
-                        <span aria-hidden="true" x-text="rule.met ? '✓' : '•'"></span>
-                        <span x-text="rule.label"></span>
-                        <span class="sr-only" x-text="rule.met ? '(done)' : '(not yet)'"></span>
-                    </li>
-                </template>
-            </ul>
-        </div>
+        <x-password-rules>You will link Telegram next to verify your account.</x-password-rules>
 
         <x-button class="w-full">Create account</x-button>
     </form>

@@ -56,7 +56,7 @@ class RoleDashboardTest extends TestCase
 
         $this->assertStringNotContainsString('href="'.url('user/swimmers').'"', $html);
         $this->assertMatchesRegularExpression('#<span aria-disabled="true"[^>]*>.*?data-nav-label>Swimmers</span>\s*<span class="text-xs">\(soon\)</span>#s', $html);
-        $this->assertSame(7, substr_count($html, '(soon)'), 'Every member item except Dashboard should be "(soon)" for now.');
+        $this->assertSame(6, substr_count($html, '(soon)'), 'Every member item except Dashboard and Profile should be "(soon)" for now.');
     }
 
     public function test_a_member_is_shown_as_user(): void

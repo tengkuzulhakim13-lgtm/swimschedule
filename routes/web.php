@@ -9,6 +9,7 @@ Route::get('/', function () {
 
 require __DIR__.'/auth.php';
 require __DIR__.'/dashboard.php';
+require __DIR__.'/profile.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/instructor.php';
 require __DIR__.'/member.php';
