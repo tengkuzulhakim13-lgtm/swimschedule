@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Member\BookPackageController;
 use App\Http\Controllers\Member\DashboardController;
 use App\Http\Controllers\Member\SwimmerController;
 use Illuminate\Support\Facades\Route;
@@ -20,4 +21,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::post('/swimmers', [SwimmerController::class, 'store'])->name('swimmers.store');
         Route::get('/swimmers/{swimmer}/edit', [SwimmerController::class, 'edit'])->name('swimmers.edit');
         Route::put('/swimmers/{swimmer}', [SwimmerController::class, 'update'])->name('swimmers.update');
+
+        Route::get('/book/package', [BookPackageController::class, 'show'])->name('book.package');
+        Route::post('/book/package', [BookPackageController::class, 'store'])->name('book.package.store');
     });

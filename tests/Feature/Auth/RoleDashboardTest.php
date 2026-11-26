@@ -56,7 +56,7 @@ class RoleDashboardTest extends TestCase
 
         $this->assertStringNotContainsString('href="'.url('user/progress').'"', $html);
         $this->assertMatchesRegularExpression('#<span aria-disabled="true"[^>]*>.*?data-nav-label>Progress</span>\s*<span class="text-xs">\(soon\)</span>#s', $html);
-        $this->assertSame(4, substr_count($html, '(soon)'), 'Book class, My schedule, Payments and Progress are not built yet.');
+        $this->assertSame(3, substr_count($html, '(soon)'), 'My schedule, Payments and Progress are not built yet.');
     }
 
     public function test_a_member_is_shown_as_user(): void
