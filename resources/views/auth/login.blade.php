@@ -7,7 +7,10 @@
     <form method="POST" action="{{ route('login.store') }}" class="space-y-4" novalidate>
         @csrf
         <x-form.input name="login" label="Username or email" placeholder="Enter your username or email" autocomplete="username" autofocus required />
-        <x-form.input name="password" label="Password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+        <div>
+            <x-form.input name="password" label="Password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <p class="mt-1.5 text-right text-xs"><a href="{{ route('password.request') }}" class="font-medium text-primary hover:underline">Forgot password?</a></p>
+        </div>
         <x-button class="w-full">Log in</x-button>
     </form>
 

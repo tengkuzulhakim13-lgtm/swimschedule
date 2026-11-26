@@ -26,6 +26,10 @@ class RateLimitServiceProvider extends ServiceProvider
             ->by($request->session()->get(PendingAccount::KEY).'|'.$request->ip())
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('code', $headers)));
 
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->ip())
+            ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('email', $headers)));
+
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip())
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('email', $headers)));

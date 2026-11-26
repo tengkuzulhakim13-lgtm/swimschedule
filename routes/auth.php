@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SimulateTelegramLinkController;
 use App\Http\Controllers\Auth\TelegramLinkController;
@@ -18,6 +19,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/verify-otp', [OtpController::class, 'show'])->name('otp.show');
     Route::post('/verify-otp', [OtpController::class, 'verify'])->middleware('throttle:otp')->name('otp.verify');
     Route::post('/verify-otp/resend', [OtpController::class, 'resend'])->middleware('throttle:otp')->name('otp.resend');
+
+    Route::get('/reset-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/reset-password/code', [PasswordResetController::class, 'sendCode'])->middleware('throttle:password-reset')->name('password.code');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:otp')->name('password.update');
 
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
