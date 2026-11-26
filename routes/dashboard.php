@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AccountStatusController;
+use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', LogoutController::class)->name('logout');
+
     Route::get('/account/pending', [AccountStatusController::class, 'pending'])->name('account.pending');
     Route::get('/account/inactive', [AccountStatusController::class, 'inactive'])->name('account.inactive');
 

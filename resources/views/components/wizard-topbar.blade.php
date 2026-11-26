@@ -20,11 +20,15 @@
             </ul>
         </nav>
 
-        @if ($initial() !== '')
-            <span class="ml-auto inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" title="{{ $userName }}">
-                <span aria-hidden="true">{{ $initial() }}</span>
-                <span class="sr-only">Signed in as {{ $userName }}</span>
-            </span>
-        @endif
+        <div class="ml-auto flex items-center gap-4">
+            <x-logout-button variant="topbar" />
+
+            @if ($initial() !== '')
+                <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" title="{{ $userName }}">
+                    <span aria-hidden="true">{{ $initial() }}</span>
+                    <span class="sr-only">Signed in as {{ $userName }}</span>
+                </span>
+            @endif
+        </div>
     </div>
 </header>

@@ -12,4 +12,6 @@
             <dd><x-badge :status="$user->status->value" /></dd>
         </div>
     </dl>
+
+    <x-logout-button variant="button" class="mt-5" />
 </x-layouts::guest>
