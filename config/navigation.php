@@ -28,6 +28,7 @@ return [
             ['label' => 'Payment details', 'path' => 'admin/payment-settings'],
             ['label' => 'Announcements', 'path' => 'admin/announcements'],
             ['label' => 'Reports', 'path' => 'admin/reports'],
+            ['label' => 'Public holidays', 'path' => 'admin/holidays'],
             ['label' => 'Profile', 'path' => 'profile'],
         ],
     ],

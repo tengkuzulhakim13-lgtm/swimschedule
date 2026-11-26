@@ -23,7 +23,7 @@ class RoleSidebarTest extends TestCase
 
     /** The B12 lists from implementation-plan.md, in order. */
     private const EXPECTED = [
-        'admin' => ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Profile'],
+        'admin' => ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Public holidays', 'Profile'],
         'instructor' => ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile'],
         'member' => ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Announcements', 'Profile'],
     ];
