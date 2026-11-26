@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
+use App\Http\Controllers\Admin\CertificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
@@ -28,4 +29,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/users/{user}/activate', [AccountStatusController::class, 'activate'])->name('users.activate');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
+        Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
+        Route::post('/instructors/{instructor}/certifications', [CertificationController::class, 'store'])->name('certifications.store');
+        Route::get('/certifications/{certification}/edit', [CertificationController::class, 'edit'])->name('certifications.edit');
+        Route::put('/certifications/{certification}', [CertificationController::class, 'update'])->name('certifications.update');
+        Route::delete('/certifications/{certification}', [CertificationController::class, 'destroy'])->name('certifications.destroy');
     });

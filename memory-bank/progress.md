@@ -66,9 +66,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F5: Instructors page `/admin/instructors` (Figma A2): `Admin\InstructorController@index` with `InstructorIndexRequest` (`?instructor=id`, must exist) authorised by the new `InstructorPolicy`, and `Admin\InstructorOverview`. List: name, profile status badge, the most urgent certification state ("1 expired" red, "1 expiring soon" amber, otherwise "N valid", or "None"), workload "N classes / week" (sessions this week, Monday to Sunday, not cancelled), View (selects the instructor) and Edit (the F4 user edit page). Detail panel for the selected instructor (default: the first in the list): name, status, bio and only that instructor's certifications, soonest expiry first, each with a Valid / Expiring soon / Expired badge. Certification status is computed by the new `App\Enums\CertificationStatus` (setting `swimschedule.certification_expiring_days` = 30), never stored. Figma's Add instructor button and the panel's Weekly availability are not built (not in the plan; the admin does not create accounts). Look: screenshot at 1440 px matches Figma A2. `InstructorPageTest` (panel shows only the chosen instructor's certifications, default selection, unknown id refused, summary states, workload counting, sidebar link) passes; 266 tests. (2026-11-26)
 
+- [x] F6: Add, edit and delete certifications from the Instructors detail panel (Add certification button; Edit and Delete per item, Delete behind `<x-confirm-action>`). Pages `/admin/instructors/{instructor}/certifications/create` and `/admin/certifications/{certification}/edit` share one form (name, issue date, expiry date); `CertificationRequest` requires the expiry date to be after the issue date; `CertificationPolicy` (admin only), `CertificationService`; every save returns to that instructor's panel. Look: panel and form screenshots at 1440 px. `CertificationTest` (add, expiry before issue refused on add and edit, required fields, edit, delete after the confirmation dialog leaves the other certification, panel links) passes; `AdminAccessTest` now covers the certification routes too; 272 tests. architecture.md updated (status, build status, file list, change log). (2026-11-26)
+
 ## Current step
 
-F6: Add and edit certifications
+F7: Class setup page (not started; waiting for review of F1–F6)
 
 ## Notes and blockers
 

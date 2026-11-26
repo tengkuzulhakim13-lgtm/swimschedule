@@ -18,4 +18,8 @@
             <li class="py-3 text-sm text-muted">No certifications yet.</li>
         @endforelse
     </ul>
+
+    @can('create', App\Models\Certification::class)
+        <x-button variant="secondary" :href="route('admin.certifications.create', $instructor)" class="mt-4 w-full">Add certification</x-button>
+    @endcan
 </x-card>
