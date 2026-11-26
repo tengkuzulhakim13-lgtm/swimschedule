@@ -8,7 +8,7 @@
                     <p class="text-xs text-muted">Quota {{ $daySlot->quota }}</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    @includeWhen(Route::has('instructor.availability.edit'), 'instructor.availability.partials.slot-actions')
+                    @include('instructor.availability.partials.slot-actions')
                 </div>
             </li>
         @empty

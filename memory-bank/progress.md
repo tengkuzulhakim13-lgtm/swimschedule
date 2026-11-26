@@ -98,9 +98,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] G2: Set availability page `/instructor/availability` (Figma 03): `Instructor\AvailabilityController@index` with `AvailabilityPageRequest` (`?month=YYYY-MM`, `?date=YYYY-MM-DD`) and `Instructor\AvailabilityService`. Month calendar (`<x-calendar.month>`, which gained an optional `day-href` so each day number links to `?date=`) with the instructor's own slots ("4 - 5 PM") and the month's public holidays by name from `public_holidays` (via `HolidayLookup`, never the API); previous/next month. Right column: the add form for the chosen day (date from today on, start and end time with end after start, quota 1–50; `AvailabilityRequest`, new `AvailabilityPolicy`) and "Your slots on <day>". The add form already saves (`POST /instructor/availability`, always for the signed-in instructor); edit and delete come in G3. Decision: Figma's "Location" and "Class type" fields are not built, because `availabilities` has no columns for them (asked to ask before adding columns). Look: screenshot as aisha at 1440 px matches Figma 03 (holidays on 11 and 25 Dec). `AvailabilityPageTest` (holiday name on the calendar, no HTTP call, own slots only, chosen day, save for the signed-in instructor ignoring a posted instructor id, sidebar link) passes; 369 tests. (2026-11-26)
 
+- [x] G3: Save, edit and delete own availability: `GET /instructor/availability/{availability}/edit` (the same page with the form filled in), `PUT` and `DELETE` (`<x-confirm-action>` from "Your slots on <day>"). `AvailabilityPolicy` lets only the slot's own instructor edit or delete it (403 otherwise); new slots always belong to the signed-in instructor. Rules: date from today on, end after start, quota 1–50. Deleting a slot does not change sessions already scheduled. `AvailabilityCrudTest` (saves for the signed-in instructor only, end after start and other rules, edit and delete own with confirmation, another instructor's slot: edit page, update and delete all 403) passes; 373 tests. (2026-11-26)
+
 ## Current step
 
-G3: Save, edit and delete availability
+G4: My schedule page
 
 ## Notes and blockers
 
