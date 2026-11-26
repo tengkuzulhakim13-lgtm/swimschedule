@@ -92,9 +92,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F18: Public holidays page `/admin/holidays` (sidebar "Public holidays", after Reports): `Admin\HolidayController@index` with `HolidayIndexRequest` (`?year=`, 2000–2100, default this year), new `PublicHolidayPolicy` (admin only), `HolidayLookup::forYear()` (date order, then name) and `years()` (years in the table plus this year, as chips). Table: date, weekday, name, and a "Date subject to change" badge when `is_subject_to_change`. "Sync from the holidays API" is shown disabled (J7 connects it). Reads the table only. Look: screenshot at 1440 px. `HolidayPageTest` (seeded holidays per year in date order, default year, empty year, bad year refused, subject-to-change mark, `Http::fake()` + `assertNothingSent`, disabled Sync, admin only, sidebar link) passes; sidebar tests updated; 357 tests. (2026-11-26)
 
+- [x] Milestone 4 (Phase F) done: the admin interface is complete (F1–F18: dashboard, user management, instructors and certifications, class setup, class sessions, bookings and reschedule requests, payments and proof checks, announcements, reports, payment details, public holidays). Every admin route is `auth` + `active` + `role:admin` and covered by `AdminAccessTest`. `php artisan test` passes (357 tests), Pint clean, `npm run build` succeeds, no file over the size limits. architecture.md updated (status, build status, file list, `payment_settings.qr_image_path` now private disk, change log); web-design-document.md payment note updated to match. (2026-11-26)
+
 ## Current step
 
-Milestone 4: admin interface complete
+Phase G: Instructor interface (not started; waiting for review of Milestone 4)
 
 ## Notes and blockers
 

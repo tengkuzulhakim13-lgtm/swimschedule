@@ -272,7 +272,7 @@ The stack is **Laravel** (PHP, MVC).
 - Never log message contents (they contain OTP codes).
 
 ### Payment notes
-- The details live in the one-row `payment_settings` table, edited by the admin: account name, bank, account number, optional instructions and the QR image (public disk, so members can see it).
+- The details live in the one-row `payment_settings` table, edited by the admin: account name, bank, account number, optional instructions and the QR image (private disk under a random name, shown to signed-in users only through the `/payment-qr` route; decided in F17).
 - The page shows a payment reference, `SS-` plus the payment ID padded to six digits, so the admin can match the transfer. It is not stored.
 - Proof upload: jpg, png or pdf, at most 2 MB, saved with a random file name on the **private** disk and opened only through a controller that checks the admin or the owning member.
 - Statuses: `unpaid` -> `pending_verification` (after the upload) -> `paid` (admin only), or back to `unpaid` with an `admin_note` (rejected). `pay_later` stays until the member pays or the admin records a payment. The Pending badge is reused for `pending_verification`.
