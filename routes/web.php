@@ -6,6 +6,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+require __DIR__.'/auth.php';
+
 // Developer-only component gallery and layout previews; 404 outside the local environment.
 Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group(function () {
     Route::view('/', 'styleguide.index');
