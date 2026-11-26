@@ -65,7 +65,7 @@ class SchemaMatchesArchitectureTest extends TestCase
     public function test_documented_unique_rules_exist(): void
     {
         $unique = [
-            'users' => [['username'], ['email'], ['telegram_chat_id']],
+            'users' => [['username'], ['email'], ['telegram_chat_id'], ['admin_slot']],
             'telegram_link_tokens' => [['token_hash']],
             'admins' => [['user_id']],
             'instructors' => [['user_id']],

@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Enums\UserStatus;
+use App\Observers\SingleAdminGuard;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -13,8 +15,10 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * Login account. "role" and "status" are not mass assignable: they are set
- * explicitly (one-admin rule; the admin approves registrations).
+ * explicitly (one-admin rule; the admin approves registrations). SingleAdminGuard
+ * refuses a second admin and any demotion, deactivation or deletion of the admin.
  */
+#[ObservedBy(SingleAdminGuard::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

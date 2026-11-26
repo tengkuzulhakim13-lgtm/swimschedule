@@ -39,6 +39,7 @@ Conventions: `id` is an unsigned big integer primary key; every table also has `
 | role | enum | `admin`, `instructor`, `member`. Only one row may have `admin` (see Single admin rule) |
 | status | enum | `pending`, `active`, `inactive` (the admin approves registrations) |
 | remember_token | string null | |
+| admin_slot | tinyint null, generated | 1 when `role = admin`, otherwise NULL; UQ. Database guard for the single admin rule (section 6) |
 
 ### login_otps
 | Column | Type | Notes |

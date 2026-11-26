@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Enums\AnnouncementAudience;
-use App\Models\Admin;
 use App\Models\Announcement;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +17,7 @@ class AnnouncementFactory extends Factory
     public function definition(): array
     {
         return [
-            'admin_id' => Admin::factory(),
+            'admin_id' => fn () => AdminFactory::existingOrNewId(),
             'title' => fake()->sentence(4),
             'message' => fake()->paragraph(),
             'event_date' => fake()->optional()->dateTimeBetween('now', '+1 month')?->format('Y-m-d'),

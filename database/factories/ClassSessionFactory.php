@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Enums\ClassSessionStatus;
-use App\Models\Admin;
 use App\Models\ClassSession;
 use App\Models\Instructor;
 use App\Models\Pool;
@@ -26,7 +25,7 @@ class ClassSessionFactory extends Factory
             'instructor_id' => Instructor::factory(),
             'pool_id' => Pool::factory(),
             'skill_level_id' => SkillLevel::factory(),
-            'created_by' => Admin::factory(),
+            'created_by' => fn () => AdminFactory::existingOrNewId(),
             'session_date' => fake()->dateTimeBetween('now', '+2 weeks')->format('Y-m-d'),
             'start_time' => sprintf('%02d:00:00', $hour),
             'end_time' => sprintf('%02d:00:00', $hour + 1),
