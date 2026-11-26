@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
+use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CertificationController;
 use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\ClassSetupController;
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::get('/sessions/{session}/edit', [ClassSessionController::class, 'edit'])->name('sessions.edit');
         Route::put('/sessions/{session}', [ClassSessionController::class, 'update'])->name('sessions.update');
         Route::post('/sessions/{session}/cancel', SessionCancellationController::class)->name('sessions.cancel');
+
+        Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
