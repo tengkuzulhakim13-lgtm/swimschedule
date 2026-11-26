@@ -45,6 +45,7 @@ Conventions: `id` is an unsigned big integer primary key; every table also has `
 |---|---|---|
 | id | PK | |
 | user_id | FK -> users | cascade on delete |
+| purpose | enum | `login` or `reset`, default `login`. The same table holds login codes and password reset codes |
 | code_hash | string | never store the plain code |
 | expires_at | timestamp | now + `OTP_EXPIRY_SECONDS` (60) |
 | attempts | unsigned tinyint | default 0, limit attempts |
@@ -309,6 +310,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | `login_otps` gains `purpose` enum (`login`, `reset`; default `login`): the same table holds login codes and password reset codes, with the same rules for both (hashed, single use, valid 60 seconds). Documents only. |
 | 2026-11-26 | C1–C5 migrations (5 files) run on MySQL and SQLite. `users`: added username, phone, telegram_chat_id, telegram_linked_at, role, status; dropped the scaffold `name` (not in this schema). Created admins, instructors, members, skill_levels, pools, packages, certifications, availabilities, leave_requests, class_sessions exactly as in section 3. Decisions (section 3 is silent): profile tables cascade on user delete, and certifications/availabilities/leave_requests cascade on instructor delete; packages and class_sessions foreign keys restrict deletes (keeps history); no column defaults except `packages.total_classes` = 10; the database enforces class session end after start. |
 | 2026-11-26 | Holidays source changed from Nager.Date to the Malaysia Holiday API, Selangor (SGR). `public_holidays` loses `local_name` and `regions` and gains `is_subject_to_change`. Documents only. |
 | 2026-11-26 | Milestone 1 done (A1 to B14): style guide shows every component (new "Navigation and page parts" and "Calendars" sections; full layouts on the preview pages); 64 tests pass; Pint clean. B13: booking wizard layout with top bar and step indicator; active-link matching moved to `App\Navigation\NavigationMenu`. B14: month calendar and week grid that mark public holidays (`App\Calendar\HolidayList`). Plan: F17, F18 and H12 now also add their sidebar links (Payment details, Public holidays, Certificates); admin Payments no longer highlights on `/admin/payment-settings`. No schema changes. |
