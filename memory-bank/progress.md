@@ -108,9 +108,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] G7: Request leave page `/instructor/leave` (Figma I5): info banner "Classes that fall on leave days will be reassigned by the admin.", new leave request form (from date today or later, to date not before from date, optional reason up to 255; `LeaveRequestRequest`) and the instructor's own leave history (dates, reason, status badge) with Cancel (`<x-confirm-action>`) on pending requests (`POST /instructor/leave/{leaveRequest}/cancel`). `LeaveController`, new `LeaveRequestPolicy` (create: instructor with a profile; cancel: the owner, only while pending), `Instructor\LeaveService` (a request always saves as `pending`; cancel sets `cancelled`). Not built: Figma's "Leave type" (no column) and admin approval of leave (not in the plan; the admin has no page that shows leave requests yet). Look: screenshot as aisha at 1440 px matches Figma I5. `LeaveRequestTest` (saves as pending for the signed-in instructor ignoring posted status and id, end not before start, start not in the past, only the owner cancels and only pending, own history with Cancel only on pending, banner, sidebar link) passes; 400 tests. (2026-11-26)
 
+- [x] Milestone 5 (Phase G) done: the instructor interface is complete (G1–G7: dashboard, set availability, schedule, roster, attendance and the final test with certificates, leave). Every instructor route is `auth` + `active` + `role:instructor`, takes no instructor id, and is covered by `InstructorAccessTest`. `php artisan test` passes (400 tests), Pint clean, `npm run build` succeeds, no file over the size limits. architecture.md updated (status, build status, file list, change log). (2026-11-26)
+
 ## Current step
 
-Milestone 5: instructor interface complete
+Phase H: Member (user) interface (not started; waiting for review of Milestone 5)
 
 ## Notes and blockers
 
