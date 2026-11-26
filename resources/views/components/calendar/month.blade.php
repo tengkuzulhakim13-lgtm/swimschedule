@@ -25,7 +25,11 @@
                                         'border-border bg-card' => ! $day['selected'],
                                     ])
                                 >
-                                    <span class="font-medium text-ink">{{ $day['date']->day }}</span>
+                                    @if ($linkFor($day['date']))
+                                        <a href="{{ $linkFor($day['date']) }}" class="font-medium text-ink hover:text-primary hover:underline" aria-label="{{ $day['date']->format('l j F Y') }}">{{ $day['date']->day }}</a>
+                                    @else
+                                        <span class="font-medium text-ink">{{ $day['date']->day }}</span>
+                                    @endif
                                     <div class="mt-1 space-y-1">
                                         @if ($day['holiday'])
                                             <x-calendar.holiday-label :name="$day['holiday']" />

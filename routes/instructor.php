@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Instructor\AvailabilityController;
 use App\Http\Controllers\Instructor\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,4 +15,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Instructor->value])
     ->name('instructor.')
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
+
+        Route::get('/availability', [AvailabilityController::class, 'index'])->name('availability.index');
+        Route::post('/availability', [AvailabilityController::class, 'store'])->name('availability.store');
     });
