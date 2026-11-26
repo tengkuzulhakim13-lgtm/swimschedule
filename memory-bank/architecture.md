@@ -1,6 +1,6 @@
 # Architecture: SwimSchedule
 
-> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Milestone 1 done (Phase A foundation and Phase B design system and layouts, 2026-11-26); all 24 tables in section 3 created (C1–C7); no seed data and no role pages yet. Next: C8 (seed the single admin).
+> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Milestone 1 done (Phase A foundation and Phase B design system and layouts, 2026-11-26); Milestone 2 done (Phase C: all 24 tables, the one-admin guard and sample data, 2026-11-26); no role pages yet. Next: Phase D (authentication screens).
 
 ## 1. Overview
 Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report). **There is exactly one admin account.** One member account can manage many swimmers (children or self). See `web-design-document.md` for features and business rules and `tech-stack.md` for the stack.
@@ -11,9 +11,9 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
 | Design system and layouts (Phase B; Milestone 1 = A1 to B14) | done (2026-11-26) |
 | Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | not started |
-| Migrations and seeders for the schema below | migrations done: C1–C7 (all 24 tables, checked column by column against this file by `SchemaMatchesArchitectureTest`); seeders C8–C10 not started |
+| Migrations and seeders for the schema below (Phase C; Milestone 2) | done (2026-11-26): C1–C7 migrations (all 24 tables, checked column by column against this file by `SchemaMatchesArchitectureTest`), C8 admin seeder, C10 sample data for every table |
 | Login with OTP, role middleware | not started |
-| Seeder creates the single admin account; one-admin rule enforced | not started |
+| Seeder creates the single admin account; one-admin rule enforced | data layer done (C8, C9): `AdminSeeder`, `users.admin_slot` unique guard and `SingleAdminGuard` observer. Rejecting `role = admin` in sign-up and Form Requests comes with those screens (Phase D, F) |
 | Admin: users, instructors, class setup | not started |
 | Admin: class sessions with conflict check | not started |
 | Instructor: availability, schedule, roster, attendance, leave | not started |
@@ -305,12 +305,17 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `app/Enums/{Role,UserStatus,InstructorStatus,LeaveStatus,ClassSessionStatus,EnrolmentStatus,BookingStatus,AttendanceStatus,TestResult,WaitlistStatus,PaymentStatus,RescheduleStatus,AnnouncementAudience,OtpPurpose}.php` | Status, role and purpose values, cast on the models |
 | `app/Models/` | One model per table with the section 4 relationships: `User` (`role` and `status` not mass assignable), `Admin`, `Instructor`, `Member`, `Swimmer` (`member_id` not mass assignable; create through `$member->swimmers()`), `SkillLevel`, `Pool`, `Package`, `Certification`, `Availability`, `LeaveRequest`, `ClassSession`, `Enrolment`, `Booking`, `WaitlistEntry`, `Payment`, `RescheduleRequest`, `SwimmerCertificate`, `Announcement`, `LoginOtp`, `TelegramLinkToken` (hashes hidden), `PaymentSetting`, `PublicHoliday`. Status and outcome columns are set explicitly by services, never mass assigned |
 | `database/factories/` | One factory per model (`UserFactory` states: `admin`, `instructor`, `pending`, `telegramLinked`) |
+| `database/migrations/2026_11_26_000009_add_admin_slot_to_users_table.php` | C9 database guard: generated `users.admin_slot` (1 for the admin) with a unique index |
+| `app/Observers/SingleAdminGuard.php`, `app/Exceptions/SingleAdminViolation.php` | C9 application check on `User` (`#[ObservedBy]`): no second admin (create or promote); the admin is never demoted, deactivated or deleted |
+| `database/seeders/AdminSeeder.php` | C8: the only place an admin is created, from `config('swimschedule.admin.*')` (`ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`); does nothing if an admin exists |
+| `database/seeders/SampleDataSeeder.php`, `database/seeders/SampleData/` | C10 development sample data (never in production): reference data, instructors, members, sessions, the finished enrolment, enrolments/bookings/payments/waitlist, announcements, settings and holidays. Sample accounts share `config('swimschedule.sample_password')` (`SAMPLE_PASSWORD`, set only in `.env`) |
 | `tests/Feature/Database/` | Schema tests per step: columns, enums, uniques, relationships, defaults, end-after-start guard, conflict indexes, delete rules. `SchemaMatchesArchitectureTest` parses section 3 of this file and checks every table's columns, nullability and unique rules, and that no undocumented table exists |
 | `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page), wizard layout (step states, top bar) |
 
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | Milestone 2 done (C8–C10). C8: `AdminSeeder` (new setting `swimschedule.admin.username`, default `admin`). C9: `users.admin_slot` generated column with a unique index (works on MySQL and SQLite) plus the `SingleAdminGuard` observer; factories reuse the one admin. C10: `SampleDataSeeder` fills all 24 tables; sample passwords live only in `.env` (`SAMPLE_PASSWORD`, new setting `swimschedule.sample_password`), never in these files. `php artisan migrate:fresh --seed` runs cleanly on local MySQL. |
 | 2026-11-26 | C6 and C7: the remaining 13 tables (swimmers, enrolments, bookings, waitlist_entries, payments, reschedule_requests, swimmer_certificates, announcements, login_otps with `purpose`, telegram_link_tokens, payment_settings, public_holidays, notifications), matching section 3 column by column on SQLite and MySQL. Delete rules: every foreign key restricts deletes except `login_otps` and `telegram_link_tokens` (cascade with the user, as documented). `payment_settings` "one row" is not a database constraint; F17 enforces it. Notifications `data` is a json column as documented (Laravel's stub uses text). |
 | 2026-11-26 | `login_otps` gains `purpose` enum (`login`, `reset`; default `login`): the same table holds login codes and password reset codes, with the same rules for both (hashed, single use, valid 60 seconds). Documents only. |
 | 2026-11-26 | C1–C5 migrations (5 files) run on MySQL and SQLite. `users`: added username, phone, telegram_chat_id, telegram_linked_at, role, status; dropped the scaffold `name` (not in this schema). Created admins, instructors, members, skill_levels, pools, packages, certifications, availabilities, leave_requests, class_sessions exactly as in section 3. Decisions (section 3 is silent): profile tables cascade on user delete, and certifications/availabilities/leave_requests cascade on instructor delete; packages and class_sessions foreign keys restrict deletes (keeps history); no column defaults except `packages.total_classes` = 10; the database enforces class session end after start. |
