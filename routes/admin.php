@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\BookingActionController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CertificationController;
@@ -67,6 +68,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::get('/payments/{payment}/proof', PaymentProofController::class)->name('payments.proof');
         Route::post('/payments/{payment}/mark-paid', [PaymentVerificationController::class, 'markPaid'])->name('payments.mark-paid');
         Route::post('/payments/{payment}/reject', [PaymentVerificationController::class, 'reject'])->name('payments.reject');
+
+        Route::resource('announcements', AnnouncementController::class)->except(['create', 'show']);
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');

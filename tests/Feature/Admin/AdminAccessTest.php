@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\Announcement;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\Package;
@@ -76,6 +77,7 @@ class AdminAccessTest extends TestCase
             'booking' => Booking::factory()->create()->id,
             'rescheduleRequest' => RescheduleRequest::factory()->create()->id,
             'payment' => Payment::factory()->create()->id,
+            'announcement' => Announcement::factory()->create()->id,
         ];
     }
 }
