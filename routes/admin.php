@@ -3,12 +3,14 @@
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
 use App\Http\Controllers\Admin\CertificationController;
+use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\ClassSetupController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
+use App\Http\Controllers\Admin\SessionCancellationController;
 use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +40,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
             Route::resource('pools', PoolController::class)->only(['create', 'store', 'edit', 'update']);
             Route::resource('packages', PackageController::class)->only(['create', 'store', 'edit', 'update']);
         });
+
+        Route::get('/sessions', [ClassSessionController::class, 'index'])->name('sessions.index');
+        Route::post('/sessions/{session}/cancel', SessionCancellationController::class)->name('sessions.cancel');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
