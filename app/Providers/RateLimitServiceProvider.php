@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Auth\PendingAccount;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -19,6 +20,11 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(Str::lower((string) $request->input('login')).'|'.$request->ip())
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('login', $headers)));
+
+        // A second guard on the code page, on top of the 5-wrong-tries lock per code.
+        RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(10)
+            ->by($request->session()->get(PendingAccount::KEY).'|'.$request->ip())
+            ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('code', $headers)));
 
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip())

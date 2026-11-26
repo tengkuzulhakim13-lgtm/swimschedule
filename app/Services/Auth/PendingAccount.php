@@ -10,7 +10,7 @@ use App\Models\User;
  */
 class PendingAccount
 {
-    private const KEY = 'auth.pending_user_id';
+    public const KEY = 'auth.pending_user_id';
 
     public function remember(User $user): void
     {

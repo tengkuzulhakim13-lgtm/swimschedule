@@ -60,11 +60,11 @@ class LoginTest extends TestCase
 
         foreach (['farah', 'farah@example.test'] as $login) {
             $this->post(route('login.store'), ['login' => $login, 'password' => 'password'])
-                ->assertRedirect(route('login'))
-                ->assertSessionHasNoErrors()
-                ->assertSessionHas('status', 'Password accepted. The one-time code step comes next (D5).');
+                ->assertRedirect(route('otp.show'))
+                ->assertSessionHasNoErrors();
 
             $this->assertGuest();
+            $this->travel(31)->seconds(); // past the wait between two codes (D6)
         }
     }
 

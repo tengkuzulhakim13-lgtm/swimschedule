@@ -37,7 +37,7 @@
                 </div>
 
                 @isset($footer)
-                    <p class="mt-5 text-center text-sm text-muted">{{ $footer }}</p>
+                    <div class="mt-5 text-center text-sm text-muted">{{ $footer }}</div>
                 @endisset
             </div>
         </x-card>

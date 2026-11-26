@@ -14,6 +14,9 @@ return [
 
     'otp_expiry_seconds' => (int) env('OTP_EXPIRY_SECONDS', 60),
 
+    // Wrong tries allowed on one code before it is locked (a new code is then needed).
+    'otp_max_attempts' => 5,
+
     /*
     |--------------------------------------------------------------------------
     | Local dev inbox
