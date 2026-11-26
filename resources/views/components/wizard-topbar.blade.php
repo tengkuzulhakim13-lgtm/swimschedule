@@ -6,15 +6,19 @@
             <ul class="flex flex-wrap gap-x-7 gap-y-2 text-sm">
                 @foreach ($items as $item)
                     <li>
-                        <a
-                            href="{{ $item['href'] }}"
-                            @if ($item['active']) aria-current="page" @endif
-                            @class([
-                                'transition-colors hover:text-primary',
-                                'font-medium text-primary' => $item['active'],
-                                'text-muted' => ! $item['active'],
-                            ])
-                        >{{ $item['label'] }}</a>
+                        @if ($item['available'])
+                            <a
+                                href="{{ $item['href'] }}"
+                                @if ($item['active']) aria-current="page" @endif
+                                @class([
+                                    'transition-colors hover:text-primary',
+                                    'font-medium text-primary' => $item['active'],
+                                    'text-muted' => ! $item['active'],
+                                ])
+                            ><span data-nav-label>{{ $item['label'] }}</span></a>
+                        @else
+                            <span aria-disabled="true" class="cursor-not-allowed text-muted/60"><span data-nav-label>{{ $item['label'] }}</span> <span class="text-xs">(soon)</span></span>
+                        @endif
                     </li>
                 @endforeach
             </ul>

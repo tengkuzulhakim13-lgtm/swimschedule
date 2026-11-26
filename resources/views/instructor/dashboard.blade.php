@@ -1,2 +1,2 @@
-{{-- Instructor dashboard (D9 placeholder; D10 puts it in the app layout). --}}
-<x-layouts::guest title="Instructor dashboard" heading="Instructor dashboard" />
+{{-- Instructor dashboard (D10 placeholder: title only; the content comes in Phase G). --}}
+<x-layouts::app title="Dashboard" subtitle="Your classes and schedule" />

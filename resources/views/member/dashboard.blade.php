@@ -1,2 +1,2 @@
-{{-- Member dashboard (D9 placeholder; D10 puts it in the app layout). --}}
-<x-layouts::guest title="Member dashboard" heading="Member dashboard" />
+{{-- Member ("User") dashboard (D10 placeholder: title only; the content comes in Phase H). --}}
+<x-layouts::app title="Dashboard" subtitle="Your swimmers, classes and payments" />

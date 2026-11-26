@@ -3,11 +3,24 @@
 namespace Tests\Feature\Layouts;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\ViewException;
 use Tests\TestCase;
 
 class RoleSidebarTest extends TestCase
 {
+    /** These tests are about highlighting and the link lists, so every sidebar page is given a stand-in route. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach (config('navigation') as $menu) {
+            foreach ($menu['items'] as $item) {
+                Route::get($item['path'], fn () => '');
+            }
+        }
+    }
+
     /** The B12 lists from implementation-plan.md, in order. */
     private const EXPECTED = [
         'admin' => ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Announcements', 'Reports', 'Profile'],
@@ -31,7 +44,7 @@ class RoleSidebarTest extends TestCase
         $this->assertStringContainsString('href="'.url('user/swimmers').'"', $html);
         $this->assertStringContainsString('href="'.url('user/book/package').'"', $html);
         $this->assertStringContainsString('href="'.url('notifications').'"', $html);
-        $this->assertStringContainsString('Parent / Swimmer', $html);
+        $this->assertStringContainsString('User', $html);
     }
 
     public function test_the_current_page_is_highlighted(): void
@@ -67,7 +80,7 @@ class RoleSidebarTest extends TestCase
     private function linkLabels(string $role): array
     {
         preg_match('#<nav aria-label="Main".*?</nav>#s', $this->render($role), $nav);
-        preg_match_all('#<a\b[^>]*>.*?</span>\s*(.*?)\s*</a>#s', $nav[0], $links);
+        preg_match_all('#data-nav-label>([^<]*)<#', $nav[0], $links);
 
         return $links[1];
     }
@@ -75,7 +88,7 @@ class RoleSidebarTest extends TestCase
     /** @return list<string> */
     private function activeLabels(string $role, ?string $current = null): array
     {
-        preg_match_all('#<a\b[^>]*aria-current="page"[^>]*>.*?</span>\s*(.*?)\s*</a>#s', $this->render($role, $current), $links);
+        preg_match_all('#aria-current="page"[^>]*>.*?data-nav-label>([^<]*)<#s', $this->render($role, $current), $links);
 
         return $links[1];
     }

@@ -45,7 +45,7 @@ return [
     ],
 
     'member' => [
-        'label' => 'Parent / Swimmer',
+        'label' => 'User',
         'items' => [
             ['label' => 'Dashboard', 'path' => 'user', 'match' => ['user'], 'topbar' => true],
             ['label' => 'Swimmers', 'path' => 'user/swimmers'],

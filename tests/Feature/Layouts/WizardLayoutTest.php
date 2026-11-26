@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Layouts;
 
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class WizardLayoutTest extends TestCase
@@ -33,14 +34,15 @@ class WizardLayoutTest extends TestCase
 
     public function test_wizard_has_top_bar_heading_and_content(): void
     {
+        Route::get('user/book/package', fn () => ''); // the booking page is built in Phase H
         $html = (string) $this->blade(
             '<x-layouts::wizard :step="1" title="Select a package" subtitle="Pick one" user-name="Aina" current-path="user/book/package"><p>Packages</p></x-layouts::wizard>'
         );
 
         preg_match_all('#<nav aria-label="Main".*?</nav>#s', $html, $nav);
-        preg_match_all('#<a\b[^>]*>\s*(.*?)\s*</a>#s', $nav[0][0], $links);
+        preg_match_all('#data-nav-label>([^<]*)<#', $nav[0][0], $links);
         $this->assertSame(['Dashboard', 'Book class', 'My schedule', 'Payments'], $links[1]);
-        $this->assertMatchesRegularExpression('#aria-current="page"[^>]*>Book class</a>#', $html);
+        $this->assertMatchesRegularExpression('#aria-current="page"[^>]*><span data-nav-label>Book class</span></a>#', $html);
         $this->assertStringContainsString('Signed in as Aina', $html);
         $this->assertMatchesRegularExpression('#<main.*Booking steps.*<h1[^>]*>Select a package</h1>.*Pick one.*<p>Packages</p>.*</main>#s', $html);
         $this->assertStringNotContainsString('<aside', $html);
