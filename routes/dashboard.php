@@ -6,8 +6,8 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Signed-in pages. Every dashboard route uses "active", so pending and inactive accounts
-| are sent to their status page instead (D4). Role dashboards come in D9 and D10.
+| Signed-in pages shared by every role. Role pages are in admin.php, instructor.php and
+| member.php (auth + active + role). /dashboard sends each account to its own dashboard.
 */
 
 Route::middleware('auth')->group(function () {

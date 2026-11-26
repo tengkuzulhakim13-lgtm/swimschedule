@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureLocalEnvironment;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'local.only' => EnsureLocalEnvironment::class,
             'active' => EnsureAccountIsActive::class,
+            'role' => EnsureRole::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

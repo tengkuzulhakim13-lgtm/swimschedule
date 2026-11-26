@@ -56,7 +56,7 @@ class OtpLoginTest extends TestCase
         $this->enter($this->codeFromInbox())->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($this->user);
-        $this->get(route('dashboard'))->assertOk()->assertSee('farah');
+        $this->get(route('dashboard'))->assertRedirect(route('member.dashboard'));
     }
 
     public function test_a_wrong_code_does_not_log_in(): void

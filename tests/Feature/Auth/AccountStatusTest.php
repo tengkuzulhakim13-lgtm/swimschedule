@@ -56,7 +56,8 @@ class AccountStatusTest extends TestCase
         $user = User::factory()->telegramLinked()->create();
 
         $this->actingAs($user)->get('/test-dashboard')->assertOk()->assertSee('dashboard content');
-        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee($user->username);
+        $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('member.dashboard'));
+        $this->actingAs($user)->get(route('member.dashboard'))->assertOk();
     }
 
     public function test_each_status_page_shows_only_for_its_own_status(): void

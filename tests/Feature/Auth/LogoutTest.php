@@ -21,7 +21,7 @@ class LogoutTest extends TestCase
     public function test_logging_out_ends_the_session_and_the_dashboard_then_needs_login(): void
     {
         $user = User::factory()->telegramLinked()->create();
-        $this->actingAs($user)->get(route('dashboard'))->assertSuccessful();
+        $this->actingAs($user)->get(route('member.dashboard'))->assertOk();
         $tokenBefore = session()->token();
 
         $this->post(route('logout'))
@@ -31,6 +31,7 @@ class LogoutTest extends TestCase
         $this->assertGuest();
         $this->assertNotSame($tokenBefore, session()->token(), 'The CSRF token must be regenerated.');
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('member.dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_logout_is_only_a_post(): void
