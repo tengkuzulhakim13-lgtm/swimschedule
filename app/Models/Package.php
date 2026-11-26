@@ -6,6 +6,7 @@ use Database\Factories\PackageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A course of total_classes classes (default 10) at one skill level, paid once (fee in ringgit). */
 class Package extends Model
@@ -26,5 +27,10 @@ class Package extends Model
     public function skillLevel(): BelongsTo
     {
         return $this->belongsTo(SkillLevel::class);
+    }
+
+    public function enrolments(): HasMany
+    {
+        return $this->hasMany(Enrolment::class);
     }
 }
