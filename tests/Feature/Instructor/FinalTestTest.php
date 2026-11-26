@@ -69,6 +69,20 @@ class FinalTestTest extends TestCase
         $this->assertSame(1, SwimmerCertificate::count());
     }
 
+    public function test_nothing_is_saved_and_no_one_is_told_when_the_certificate_insert_fails(): void
+    {
+        [$enrolment, $classes] = $this->course(total: 2);
+        $this->mark($classes, ['present', 'present']);
+        SwimmerCertificate::creating(fn () => throw new \RuntimeException('Certificate insert failed.'));
+
+        $this->pass($classes->last())->assertServerError();
+
+        $this->assertRefusedCleanly($enrolment, $classes->last());
+        $this->assertNull($enrolment->fresh()->completed_at);
+        $this->assertSame(0, $enrolment->swimmer->member->user->notifications()->count());
+        $this->assertSame([], app(DevInbox::class)->messages());
+    }
+
     public function test_pass_is_refused_if_an_earlier_class_was_missed(): void
     {
         [$enrolment, $classes] = $this->course(total: 3);
