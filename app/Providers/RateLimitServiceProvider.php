@@ -19,6 +19,10 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(Str::lower((string) $request->input('login')).'|'.$request->ip())
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('login', $headers)));
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->ip())
+            ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('email', $headers)));
     }
 
     private function tooManyAttempts(string $field, array $headers)
@@ -27,6 +31,6 @@ class RateLimitServiceProvider extends ServiceProvider
 
         return back()
             ->withErrors([$field => __('Too many attempts. Try again in :seconds seconds.', ['seconds' => $seconds])])
-            ->onlyInput($field);
+            ->withInput(request()->except(['password', 'password_confirmation']));
     }
 }

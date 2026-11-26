@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +23,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Page layouts live in resources/views/layouts and are used as <x-layouts::name>.
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
+        // The password rule shown on sign-up and reset (Figma 05): 8+ characters,
+        // upper and lower case letters, a number and a symbol.
+        Password::defaults(fn () => Password::min(8)->mixedCase()->numbers()->symbols());
     }
 }

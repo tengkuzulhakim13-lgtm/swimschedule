@@ -12,6 +12,6 @@
     </form>
 
     <x-slot:footer>
-        New here? <a href="{{ url('/register') }}" class="font-semibold text-primary hover:underline">Sign up</a>
+        New here? <a href="{{ route('register') }}" class="font-semibold text-primary hover:underline">Sign up</a>
     </x-slot>
 </x-layouts::guest>
