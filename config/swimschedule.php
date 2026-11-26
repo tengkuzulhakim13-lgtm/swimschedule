@@ -20,11 +20,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | Used only by the database seeder to create the one admin account.
-    | There is no default: both values must be set in .env.
+    | Email and password have no default and must be set in .env;
+    | the username defaults to "admin".
     |
     */
 
     'admin' => [
+        'username' => env('ADMIN_USERNAME', 'admin'),
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
     ],
