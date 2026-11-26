@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AccountStatusController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
 use App\Http\Controllers\Admin\UserController;
@@ -19,4 +20,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users/{user}/approve', [RegistrationReviewController::class, 'approve'])->name('users.approve');
         Route::post('/users/{user}/reject', [RegistrationReviewController::class, 'reject'])->name('users.reject');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/users/{user}/deactivate', [AccountStatusController::class, 'deactivate'])->name('users.deactivate');
+        Route::post('/users/{user}/activate', [AccountStatusController::class, 'activate'])->name('users.activate');
     });

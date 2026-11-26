@@ -62,9 +62,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F3: Approve and Reject on pending rows of `/admin/users`: `POST /admin/users/{user}/approve` and `/reject` (`Admin\RegistrationReviewController`, `UserPolicy::review`: admin only, target must be an instructor or member and pending, otherwise 403). `Admin\AccountStatusService`: approve sets the account active and an instructor's profile active; reject stores the account as `inactive` (decided: no new status or column; the person sees the "inactive" page and cannot use the app) and the instructor profile stays inactive. When Telegram is linked, the person gets a message through the `MessageSender` (dev inbox for now; never logged). `RegistrationReviewTest` (approve then log in with password + code and reach the dashboard; instructor profile activated; reject keeps them on the inactive page; Telegram message only when linked; only pending accounts; the admin cannot be reviewed; buttons only on pending rows) passes; 249 tests. (2026-11-26)
 
+- [x] F4: Edit, Deactivate, Activate and Delete for instructors and members on `/admin/users`. Edit page `/admin/users/{user}/edit` (account card with read-only username, role and status; the profile page's Personal information form reused with another action, `UpdateUserRequest` extends `UpdateProfileRequest` with the edited account as subject, saved by `ProfileService`); role, status and username are never accepted, so nothing can become an admin. `POST .../deactivate` and `.../activate` (`AccountStatusController`, `AccountStatusService`; an instructor's profile follows). Decision: Activate added so a deactivated (or rejected) account can be let back in; without it deactivation could not be undone. `DELETE /admin/users/{user}` via the new `<x-confirm-action>` Alpine dialog (also used for Reject): `UserDeletionService` deletes the account, its profile (cascade), the member's swimmers without history and the user's notifications; history (an instructor's class sessions, a swimmer's enrolments, bookings, waitlist places or certificates, certificates the user issued) refuses with "...cannot be deleted. Deactivate it instead." (a restricting foreign key gives the same answer). `UserPolicy` refuses every action on the admin account (403) and status actions that do not fit the current status. `<x-table.action>` gained `type`. `UserManagementTest` passes; 260 tests. (2026-11-26)
+
 ## Current step
 
-F4: Edit, deactivate and delete users
+F5: Instructors page
 
 ## Notes and blockers
 

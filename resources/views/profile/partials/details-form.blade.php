@@ -1,6 +1,9 @@
-{{-- Personal information (Figma 08). Instructors also edit their bio, members their emergency contact. --}}
+{{--
+    Personal information (Figma 08). Instructors also edit their bio, members their emergency contact.
+    Also used by the admin's user edit page with $action and $cancelUrl (defaults: the signed-in user's profile).
+--}}
 <x-card title="Personal information">
-    <form method="POST" action="{{ route('profile.update') }}" class="space-y-4" novalidate>
+    <form method="POST" action="{{ $action ?? route('profile.update') }}" class="space-y-4" novalidate>
         @csrf
         @method('PUT')
 
@@ -18,7 +21,7 @@
         @endif
 
         <div class="flex justify-end gap-3">
-            <x-button variant="secondary" :href="route('profile.show')">Cancel</x-button>
+            <x-button variant="secondary" :href="$cancelUrl ?? route('profile.show')">Cancel</x-button>
             <x-button>Save changes</x-button>
         </div>
     </form>

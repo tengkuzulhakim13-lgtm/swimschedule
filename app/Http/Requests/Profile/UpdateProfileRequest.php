@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Profile;
 
 use App\Enums\Role;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,6 +11,7 @@ use Illuminate\Validation\Rule;
  * Personal information on the profile page (Figma 08). Only these fields are accepted:
  * role, status and username are not in the rules, so they never reach the service.
  * Instructors also edit their bio, members their emergency contact.
+ * The admin's user edit form reuses these rules for another account (UpdateUserRequest).
  */
 class UpdateProfileRequest extends FormRequest
 {
@@ -17,6 +19,12 @@ class UpdateProfileRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() !== null;
+    }
+
+    /** The account whose details are being saved. */
+    public function subject(): User
+    {
+        return $this->user();
     }
 
     /**
@@ -27,7 +35,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->subject()->id)],
             'phone' => ['nullable', 'string', 'regex:/^\+?[0-9][0-9\s-]{7,14}$/'],
             ...$this->roleRules(),
         ];
@@ -47,7 +55,7 @@ class UpdateProfileRequest extends FormRequest
     /** @return array<string, list<string>> */
     private function roleRules(): array
     {
-        return match ($this->user()->role) {
+        return match ($this->subject()->role) {
             Role::Instructor => ['bio' => ['nullable', 'string', 'max:1000']],
             Role::Member => ['emergency_contact' => ['nullable', 'string', 'max:255']],
             default => [],

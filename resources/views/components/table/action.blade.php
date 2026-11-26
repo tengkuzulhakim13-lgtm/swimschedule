@@ -1,8 +1,9 @@
 {{--
     Text action in a table row: <x-table.action href="/users/1/edit">Edit</x-table.action>
-    variant="danger" for Delete, Cancel, Reject, Remove. Without href it is a submit button (put it in a form).
+    variant="danger" for Delete, Cancel, Reject, Remove. Without href it is a button: submit by default
+    (put it in a form), or type="button" to open something such as a confirmation dialog.
 --}}
-@props(['href' => null, 'variant' => 'primary'])
+@props(['href' => null, 'variant' => 'primary', 'type' => 'submit'])
 
 @php
     $variants = [
@@ -17,5 +18,5 @@
 @if ($href)
     <a href="{{ $href }}" {{ $attributes->class($classes) }}>{{ $slot }}</a>
 @else
-    <button type="submit" {{ $attributes->class($classes) }}>{{ $slot }}</button>
+    <button type="{{ $type }}" {{ $attributes->class($classes) }}>{{ $slot }}</button>
 @endif
