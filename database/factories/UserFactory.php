@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -18,28 +20,44 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * An active member by default; use admin(), instructor() or pending() to change it.
      *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'email_verified_at' => null,
             'password' => static::$password ??= Hash::make('password'),
+            'phone' => fake()->numerify('01#-#######'),
+            'role' => Role::Member,
+            'status' => UserStatus::Active,
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        return $this->state(fn () => ['role' => Role::Admin]);
+    }
+
+    public function instructor(): static
+    {
+        return $this->state(fn () => ['role' => Role::Instructor]);
+    }
+
+    public function pending(): static
+    {
+        return $this->state(fn () => ['status' => UserStatus::Pending]);
+    }
+
+    public function telegramLinked(): static
+    {
+        return $this->state(fn () => [
+            'telegram_chat_id' => (string) fake()->unique()->numberBetween(100000000, 999999999),
+            'telegram_linked_at' => now(),
         ]);
     }
 }
