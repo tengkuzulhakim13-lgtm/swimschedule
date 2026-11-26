@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\OtpPurpose;
 use App\Enums\OtpResult;
+use App\Exceptions\OtpThrottled;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Models\User;
@@ -32,6 +33,7 @@ class OtpController extends Controller
 
         return view('auth.verify-otp', [
             'secondsLeft' => $current ? max(0, (int) now()->diffInSeconds($current->expires_at)) : 0,
+            'resendIn' => $this->otps->secondsUntilNextCode($user, OtpPurpose::Login),
         ]);
     }
 
@@ -62,7 +64,11 @@ class OtpController extends Controller
             return $user;
         }
 
-        $this->otps->issue($user, OtpPurpose::Login);
+        try {
+            $this->otps->issue($user, OtpPurpose::Login);
+        } catch (OtpThrottled $wait) {
+            return redirect()->route('otp.show')->withErrors(['resend' => $wait->userMessage()]);
+        }
 
         return redirect()->route('otp.show')->with('status', __('A new code has been sent to your Telegram.'));
     }

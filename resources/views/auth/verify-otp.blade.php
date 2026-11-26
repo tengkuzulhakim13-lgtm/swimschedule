@@ -9,6 +9,9 @@
     @if (session('status'))
         <x-banner class="mb-4">{{ session('status') }}</x-banner>
     @endif
+    @error('resend')
+        <x-banner type="warning" class="mb-4">{{ $message }}</x-banner>
+    @enderror
 
     <form method="POST" action="{{ route('otp.verify') }}" x-data="otpInput" novalidate>
         @csrf
@@ -54,10 +57,14 @@
     </form>
 
     <x-slot:footer>
-        <form method="POST" action="{{ route('otp.resend') }}" class="inline">
+        {{-- The wait is shown live; the server enforces it either way (D6). --}}
+        <form method="POST" action="{{ route('otp.resend') }}" class="inline" x-data="countdown({{ $resendIn }})">
             @csrf
             Didn't get a code?
-            <button type="submit" class="font-semibold text-primary hover:underline">Resend code</button>
+            <button type="submit" x-bind:disabled="left > 0" class="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted disabled:no-underline">
+                <span x-show="left === 0">Resend code</span>
+                <span x-show="left > 0" x-cloak>Resend in <span x-text="left"></span> s</span>
+            </button>
         </form>
     </x-slot>
 </x-layouts::guest>

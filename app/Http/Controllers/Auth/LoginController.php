@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\OtpPurpose;
+use App\Exceptions\OtpThrottled;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\PendingAccount;
 use App\Services\OtpService;
@@ -35,7 +37,17 @@ class LoginController extends Controller
             return redirect()->route('telegram.link')->with('status', __('Link Telegram before you log in. Your login codes are sent there.'));
         }
 
-        $otps->issue($user, OtpPurpose::Login);
+        return $this->sendCode($otps, $user);
+    }
+
+    private function sendCode(OtpService $otps, User $user): RedirectResponse
+    {
+        try {
+            $otps->issue($user, OtpPurpose::Login);
+        } catch (OtpThrottled $wait) {
+            // Too soon for another code: the latest code (if still valid) keeps working.
+            return redirect()->route('otp.show')->withErrors(['resend' => $wait->userMessage()]);
+        }
 
         return redirect()->route('otp.show')->with('status', __('We sent a 6-digit code to your Telegram.'));
     }

@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\OtpPurpose;
 use App\Enums\OtpResult;
+use App\Exceptions\OtpThrottled;
 use App\Models\LoginOtp;
 use App\Models\User;
 use App\Services\Messaging\MessageSender;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -21,11 +23,20 @@ class OtpService
 {
     public function __construct(private readonly MessageSender $messages) {}
 
-    /** Creates a new code, invalidates older ones and sends it to the user's Telegram chat. */
+    /**
+     * Creates a new code, invalidates older ones and sends it to the user's Telegram chat.
+     *
+     * @throws OtpThrottled when a code was sent too recently or too often (D6)
+     */
     public function issue(User $user, OtpPurpose $purpose): void
     {
         if (blank($user->telegram_chat_id)) {
             throw new RuntimeException('A one-time code needs a linked Telegram chat.');
+        }
+
+        $wait = $this->secondsUntilNextCode($user, $purpose);
+        if ($wait > 0) {
+            throw new OtpThrottled($wait);
         }
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -78,6 +89,28 @@ class OtpService
         return $this->unused($user, $purpose)->where('expires_at', '>', now())->latest('id')->first();
     }
 
+    /**
+     * Seconds until another code may be sent: config('swimschedule.otp_resend_seconds') after
+     * the last code, and no more than config('swimschedule.otp_max_per_hour') codes an hour.
+     */
+    public function secondsUntilNextCode(User $user, OtpPurpose $purpose): int
+    {
+        $max = config('swimschedule.otp_max_per_hour');
+        $recent = $user->loginOtps()->where('purpose', $purpose)
+            ->where('created_at', '>', now()->subHour())
+            ->latest('id')->limit($max)->pluck('created_at');
+
+        $waits = [0];
+        if ($recent->isNotEmpty()) {
+            $waits[] = config('swimschedule.otp_resend_seconds') - $this->secondsSince($recent->first());
+        }
+        if ($recent->count() >= $max) {
+            $waits[] = 3600 - $this->secondsSince($recent->last());
+        }
+
+        return max($waits);
+    }
+
     public function triesLeftFor(User $user, OtpPurpose $purpose): int
     {
         $otp = $user->loginOtps()->where('purpose', $purpose)->latest('id')->first();
@@ -88,6 +121,11 @@ class OtpService
     private function triesLeft(LoginOtp $otp): int
     {
         return max(0, config('swimschedule.otp_max_attempts') - $otp->attempts);
+    }
+
+    private function secondsSince(CarbonInterface $moment): int
+    {
+        return now()->getTimestamp() - $moment->getTimestamp();
     }
 
     private function unused(User $user, OtpPurpose $purpose)

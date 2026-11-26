@@ -17,6 +17,11 @@ return [
     // Wrong tries allowed on one code before it is locked (a new code is then needed).
     'otp_max_attempts' => 5,
 
+    // Resend limits: wait this many seconds between two codes, and send at most
+    // this many codes per hour (password logins and Resend both count).
+    'otp_resend_seconds' => 30,
+    'otp_max_per_hour' => 5,
+
     /*
     |--------------------------------------------------------------------------
     | Local dev inbox
