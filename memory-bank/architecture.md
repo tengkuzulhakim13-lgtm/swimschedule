@@ -1,6 +1,6 @@
 # Architecture: SwimSchedule
 
-> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Milestone 1 done (Phase A foundation and Phase B design system and layouts, 2026-11-26); no SwimSchedule schema or role pages yet. Next: Phase C (database and sample data).
+> The AI must read this file before writing any code. It holds the **entire database schema**. Update it after every major feature or milestone (see AGENTS.md). Status: Milestone 1 done (Phase A foundation and Phase B design system and layouts, 2026-11-26); C1–C5 tables created (users, role profiles, reference, instructor and class session tables); no role pages yet. Next: C6.
 
 ## 1. Overview
 Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `instructor`, `member` (the "User" in the report). **There is exactly one admin account.** One member account can manage many swimmers (children or self). See `web-design-document.md` for features and business rules and `tech-stack.md` for the stack.
@@ -11,7 +11,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
 | Design system and layouts (Phase B; Milestone 1 = A1 to B14) | done (2026-11-26) |
 | Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | not started |
-| Migrations and seeders for the schema below | not started |
+| Migrations and seeders for the schema below | in progress: C1–C5 done (users, admins, instructors, members, skill_levels, pools, packages, certifications, availabilities, leave_requests, class_sessions); C6 onwards not started |
 | Login with OTP, role middleware | not started |
 | Seeder creates the single admin account; one-admin rule enforced | not started |
 | Admin: users, instructors, class setup | not started |
@@ -109,7 +109,8 @@ Exactly **one row** (the single admin), created by the seeder.
 | capacity | unsigned int | |
 | status | enum | `scheduled`, `cancelled`, `completed` |
 
-Indexes: (`instructor_id`, `session_date`, `start_time`) and (`pool_id`, `session_date`, `start_time`) to support the conflict check.
+Indexes: (`instructor_id`, `session_date`, `start_time`) and (`pool_id`, `session_date`, `start_time`) to support the conflict check (named `class_sessions_instructor_conflict_index` and `class_sessions_pool_conflict_index`).
+The database refuses `end_time <= start_time`: CHECK constraint `class_sessions_end_after_start` on MySQL, `BEFORE INSERT/UPDATE` triggers on SQLite (tests).
 
 ### bookings
 | Column | Type | Notes |
@@ -298,11 +299,17 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `app/Calendar/HolidayList.php` | Public holidays by date for calendars; accepts a `date => name` map or rows with `date` and `name` |
 | `app/View/Components/Calendar/{Month,Week}.php` | `<x-calendar.month>` (Sunday-first days, slot labels, selected day) and `<x-calendar.week>` (Monday-first, time rows, session cells); both mark holidays; views in `components/calendar/` with the shared `header` and `holiday-label` |
 | `resources/views/styleguide/previews/` | Local-only full-page previews: `/styleguide/layouts/guest`, `/styleguide/layouts/app?role=…&page=…` and `/styleguide/layouts/wizard?step=1|2|3` |
+| `database/migrations/2026_11_26_00000{1..5}_*.php` | C1 users (role, status, Telegram columns; `name` dropped), C2 role profiles, C3 reference tables, C4 instructor tables, C5 class sessions |
+| `app/Enums/{Role,UserStatus,InstructorStatus,LeaveStatus,ClassSessionStatus}.php` | Status and role values, cast on the models |
+| `app/Models/` | `User` (hasOne admin/instructor/member; `role` and `status` not mass assignable), `Admin`, `Instructor`, `Member`, `SkillLevel`, `Pool`, `Package`, `Certification`, `Availability`, `LeaveRequest`, `ClassSession` |
+| `database/factories/` | One factory per model (`UserFactory` states: `admin`, `instructor`, `pending`, `telegramLinked`) |
+| `tests/Feature/Database/` | Schema tests per step: columns, enums, uniques, relationships, defaults, end-after-start guard, conflict indexes |
 | `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page), wizard layout (step states, top bar) |
 
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | C1–C5 migrations (5 files) run on MySQL and SQLite. `users`: added username, phone, telegram_chat_id, telegram_linked_at, role, status; dropped the scaffold `name` (not in this schema). Created admins, instructors, members, skill_levels, pools, packages, certifications, availabilities, leave_requests, class_sessions exactly as in section 3. Decisions (section 3 is silent): profile tables cascade on user delete, and certifications/availabilities/leave_requests cascade on instructor delete; packages and class_sessions foreign keys restrict deletes (keeps history); no column defaults except `packages.total_classes` = 10; the database enforces class session end after start. |
 | 2026-11-26 | Holidays source changed from Nager.Date to the Malaysia Holiday API, Selangor (SGR). `public_holidays` loses `local_name` and `regions` and gains `is_subject_to_change`. Documents only. |
 | 2026-11-26 | Milestone 1 done (A1 to B14): style guide shows every component (new "Navigation and page parts" and "Calendars" sections; full layouts on the preview pages); 64 tests pass; Pint clean. B13: booking wizard layout with top bar and step indicator; active-link matching moved to `App\Navigation\NavigationMenu`. B14: month calendar and week grid that mark public holidays (`App\Calendar\HolidayList`). Plan: F17, F18 and H12 now also add their sidebar links (Payment details, Public holidays, Certificates); admin Payments no longer highlights on `/admin/payment-settings`. No schema changes. |
 | 2026-11-26 | B10–B12: guest (split screen) and app (sidebar) layouts on a shared `document` shell; `x-logo`, `x-sidebar`, `x-sidebar.item`, `x-page-header`; role sidebar links come from `config/navigation.php` (paths, because the role pages do not exist yet). Local-only layout previews under `/styleguide/layouts/`. No schema changes. |

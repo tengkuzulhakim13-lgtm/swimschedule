@@ -43,4 +43,9 @@ class Instructor extends Model
     {
         return $this->hasMany(LeaveRequest::class);
     }
+
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
 }
