@@ -100,9 +100,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] G3: Save, edit and delete own availability: `GET /instructor/availability/{availability}/edit` (the same page with the form filled in), `PUT` and `DELETE` (`<x-confirm-action>` from "Your slots on <day>"). `AvailabilityPolicy` lets only the slot's own instructor edit or delete it (403 otherwise); new slots always belong to the signed-in instructor. Rules: date from today on, end after start, quota 1–50. Deleting a slot does not change sessions already scheduled. `AvailabilityCrudTest` (saves for the signed-in instructor only, end after start and other rules, edit and delete own with confirmation, another instructor's slot: edit page, update and delete all 403) passes; 373 tests. (2026-11-26)
 
+- [x] G4: My schedule page `/instructor/schedule` (Figma I3): `Instructor\ScheduleController` with `ScheduleRequest` (`?view=week|month|list`, default week; `?date=`), `Instructor\ScheduleService`. Week: `<x-calendar.week>` Monday–Sunday with own sessions at their start times (rows = the week's start times, or 4 PM and 5 PM when empty), holidays in the week header. Month: `<x-calendar.month>` with "16:00 Beginner" labels and holidays. List: the month's own sessions (date with holiday note, time, class, pool, booked / capacity, status badge). Previous/next week or month. Cancelled sessions are shown as cancelled (week: greyed, dashed, struck through via a new optional `cancelled` flag on week events; month: "(cancelled)"; list: Cancelled badge). Holidays come from `public_holidays` only. Look: week and month screenshots as aisha at 1440 px match Figma I3. `SchedulePageTest` (only own sessions in all three views, week period and times, cancelled shown, holidays in week header and month with no HTTP call, bad view refused, sidebar link) passes; 378 tests. (2026-11-26)
+
 ## Current step
 
-G4: My schedule page
+G5: Class roster page
 
 ## Notes and blockers
 

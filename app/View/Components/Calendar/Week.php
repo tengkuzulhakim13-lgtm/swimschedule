@@ -18,7 +18,7 @@ class Week extends Component
     /** @var list<array{date: CarbonImmutable, holiday: ?string}> */
     public array $days = [];
 
-    /** @var array<string, array{title: string, subtitle: ?string}> "Y-m-d H:i" => event */
+    /** @var array<string, array{title: string, subtitle: ?string, cancelled: bool}> "Y-m-d H:i" => event (optional 'cancelled' => true greys it out) */
     public array $events = [];
 
     public function __construct(
@@ -41,6 +41,7 @@ class Week extends Component
             $this->events[HolidayList::key($event['date']).' '.$event['time']] = [
                 'title' => $event['title'],
                 'subtitle' => $event['subtitle'] ?? null,
+                'cancelled' => (bool) ($event['cancelled'] ?? false),
             ];
         }
     }

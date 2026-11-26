@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Instructor\AvailabilityController;
 use App\Http\Controllers\Instructor\DashboardController;
+use App\Http\Controllers\Instructor\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,4 +22,6 @@ Route::middleware(['auth', 'active', 'role:'.Role::Instructor->value])
         Route::get('/availability/{availability}/edit', [AvailabilityController::class, 'edit'])->name('availability.edit');
         Route::put('/availability/{availability}', [AvailabilityController::class, 'update'])->name('availability.update');
         Route::delete('/availability/{availability}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+
+        Route::get('/schedule', ScheduleController::class)->name('schedule');
     });

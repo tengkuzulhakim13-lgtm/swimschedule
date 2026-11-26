@@ -22,13 +22,14 @@
                         <th scope="row" class="text-left text-xs font-medium text-muted">{{ $timeLabel($time) }}</th>
                         @foreach ($days as $day)
                             @php($cell = $eventAt($day['date'], $time))
-                            <td @class([
+                            <td @if ($cell && $cell['cancelled']) data-cancelled @endif @class([
                                 'h-16 rounded-control px-2 py-2 align-top',
-                                'bg-primary-soft' => $cell,
+                                'bg-primary-soft' => $cell && ! $cell['cancelled'],
+                                'border border-dashed border-border bg-page' => $cell && $cell['cancelled'],
                                 'border border-border bg-card' => ! $cell,
                             ])>
                                 @if ($cell)
-                                    <p class="truncate text-sm font-semibold text-primary">{{ $cell['title'] }}</p>
+                                    <p @class(['truncate text-sm font-semibold', 'text-primary' => ! $cell['cancelled'], 'text-muted line-through' => $cell['cancelled']])>{{ $cell['title'] }}</p>
                                     @if ($cell['subtitle'])
                                         <p class="truncate text-xs text-muted">{{ $cell['subtitle'] }}</p>
                                     @endif
