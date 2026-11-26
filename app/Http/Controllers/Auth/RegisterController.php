@@ -23,6 +23,6 @@ class RegisterController extends Controller
 
         $pending->remember($user);
 
-        return redirect(url('/register/telegram'));
+        return redirect()->route('telegram.link');
     }
 }

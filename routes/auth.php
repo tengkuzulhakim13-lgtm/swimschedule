@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\SimulateTelegramLinkController;
+use App\Http\Controllers\Auth\TelegramLinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,4 +16,11 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
+
+    Route::get('/register/telegram', [TelegramLinkController::class, 'show'])->name('telegram.link');
+
+    // Development only: link the pending account without the Telegram bot (404 outside local).
+    Route::post('/register/telegram/simulate', SimulateTelegramLinkController::class)
+        ->middleware('local.only')
+        ->name('telegram.simulate');
 });

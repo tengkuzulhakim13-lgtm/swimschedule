@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Telegram bot (Phase J). Until then OTP, link and reminder messages go to the local dev inbox.
+    'telegram' => [
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+    ],
+
 ];

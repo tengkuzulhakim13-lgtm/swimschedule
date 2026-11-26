@@ -39,7 +39,7 @@ class RegisterTest extends TestCase
     public function test_a_user_signs_up_as_a_pending_member_and_goes_to_link_telegram(): void
     {
         $this->post(route('register.store'), $this->form(['role' => 'member']))
-            ->assertRedirect(url('/register/telegram'))
+            ->assertRedirect(route('telegram.link'))
             ->assertSessionHasNoErrors();
 
         $user = User::where('email', 'nur.aina@example.test')->sole();
@@ -58,7 +58,7 @@ class RegisterTest extends TestCase
     public function test_an_instructor_signs_up_with_an_inactive_instructor_profile(): void
     {
         $this->post(route('register.store'), $this->form(['role' => 'instructor', 'email' => 'coach@example.test']))
-            ->assertRedirect(url('/register/telegram'));
+            ->assertRedirect(route('telegram.link'));
 
         $user = User::where('email', 'coach@example.test')->sole();
         $this->assertSame(Role::Instructor, $user->role);

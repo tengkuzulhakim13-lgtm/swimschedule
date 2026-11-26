@@ -16,6 +16,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Local dev inbox
+    |--------------------------------------------------------------------------
+    |
+    | Before the Telegram bot exists (Phase J), messages are kept in the cache
+    | for this many minutes and shown at /dev/messages (local only).
+    | They are never written to the log.
+    |
+    */
+
+    'dev_inbox_minutes' => 10,
+
+    /*
+    |--------------------------------------------------------------------------
     | Sample accounts (development only)
     |--------------------------------------------------------------------------
     |

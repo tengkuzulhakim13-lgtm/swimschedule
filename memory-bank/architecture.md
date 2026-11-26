@@ -10,7 +10,7 @@ Laravel MVC web app, server-rendered Blade pages, MySQL. Three roles: `admin`, `
 |---|---|
 | Phase A: project foundation (Laravel 13 scaffold, `.env` and `config/swimschedule.php`, MySQL, Mailpit, Tailwind 4 + Alpine via Vite, Pint, smoke test) | done (2026-11-19) |
 | Design system and layouts (Phase B; Milestone 1 = A1 to B14) | done (2026-11-26) |
-| Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | not started |
+| Auth screens: register, link Telegram, reset password (Phase D; messages go to a local dev inbox until Phase J) | in progress: D1 login (password step), D2 sign-up, D3 Link Telegram page and local dev inbox done; D4 onwards not started |
 | Migrations and seeders for the schema below (Phase C; Milestone 2) | done (2026-11-26): C1–C7 migrations (all 24 tables, checked column by column against this file by `SchemaMatchesArchitectureTest`), C8 admin seeder, C10 sample data for every table |
 | Login with OTP, role middleware | not started |
 | Seeder creates the single admin account; one-admin rule enforced | data layer done (C8, C9): `AdminSeeder`, `users.admin_slot` unique guard and `SingleAdminGuard` observer. Rejecting `role = admin` in sign-up and Form Requests comes with those screens (Phase D, F) |
@@ -309,12 +309,24 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `app/Observers/SingleAdminGuard.php`, `app/Exceptions/SingleAdminViolation.php` | C9 application check on `User` (`#[ObservedBy]`): no second admin (create or promote); the admin is never demoted, deactivated or deleted |
 | `database/seeders/AdminSeeder.php` | C8: the only place an admin is created, from `config('swimschedule.admin.*')` (`ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`); does nothing if an admin exists |
 | `database/seeders/SampleDataSeeder.php`, `database/seeders/SampleData/` | C10 development sample data (never in production): reference data, instructors, members, sessions, the finished enrolment, enrolments/bookings/payments/waitlist, announcements, settings and holidays. Sample accounts share `config('swimschedule.sample_password')` (`SAMPLE_PASSWORD`, set only in `.env`) |
+| `routes/auth.php` | Login, sign-up and Link Telegram routes (guest), throttled; `telegram.simulate` is local only. Included from `routes/web.php`, which also holds the local-only `/dev/messages` |
+| `app/Http/Controllers/Auth/` | Thin controllers: `LoginController`, `RegisterController`, `TelegramLinkController`, `SimulateTelegramLinkController` (local only) |
+| `app/Http/Controllers/Dev/DevMessagesController.php` | Local-only dev inbox page (`/dev/messages`) |
+| `app/Http/Requests/Auth/{Login,Register}Request.php` | Login (username or email, password) and sign-up rules; sign-up role must be `instructor` or `member` |
+| `app/Services/Auth/` | `LoginService` (password step, same answer and timing for unknown accounts), `RegistrationService` (user + profile in one transaction, role from a fixed map, status pending), `UsernameGenerator` (username from the email), `PendingAccount` (session key for the account not yet logged in) |
+| `app/Services/TelegramLinkService.php` | Telegram deep link with a hashed 15-minute token; `complete()` links the chat and sends a confirmation; `simulate()` for local development |
+| `app/Services/Messaging/` | `MessageSender` interface; `DevInboxSender` (local and testing only) and `DevInbox` (newest 50 messages in the cache for `swimschedule.dev_inbox_minutes`, never logged) |
+| `app/Providers/{RateLimit,Messaging}ServiceProvider.php` | Named `login` and `register` rate limits; the `MessageSender` binding (dev inbox until Phase J) |
+| `resources/views/auth/`, `resources/views/dev/messages.blade.php` | Login, sign-up and Link Telegram pages (guest layout); dev inbox page |
+| `resources/js/password-rules.js` | Alpine `passwordRules`: live password checklist on sign-up |
+| `tests/Feature/Auth/` | Login, sign-up and Link Telegram tests (including the production 404s and no logging of messages) |
 | `tests/Feature/Database/` | Schema tests per step: columns, enums, uniques, relationships, defaults, end-after-start guard, conflict indexes, delete rules. `SchemaMatchesArchitectureTest` parses section 3 of this file and checks every table's columns, nullability and unique rules, and that no undocumented table exists |
 | `tests/Feature/Layouts/` | Layout tests: guest layout, app layout, role sidebar (exact links per role, active page), wizard layout (step states, top bar) |
 
 ## 9. Change log
 | Date | Change |
 |---|---|
+| 2026-11-26 | D1–D3 (no schema changes). Login password step (nobody is logged in before the OTP, D5); sign-up creates a pending instructor (profile inactive until approved) or member with a username generated from the email (decided: no username field); Link Telegram page; `MessageSender` with a local-only dev inbox in the cache. New settings: `services.telegram.bot_username` (`TELEGRAM_BOT_USERNAME`, Phase J) and `swimschedule.dev_inbox_minutes` (10). `Password::defaults()`: 8+ characters, mixed case, a number and a symbol. `<x-badge>` gained an optional `label`; the guest layout gained `brand-heading`, `brand-text` and `wide`. |
 | 2026-11-26 | Milestone 2 done (C8–C10). C8: `AdminSeeder` (new setting `swimschedule.admin.username`, default `admin`). C9: `users.admin_slot` generated column with a unique index (works on MySQL and SQLite) plus the `SingleAdminGuard` observer; factories reuse the one admin. C10: `SampleDataSeeder` fills all 24 tables; sample passwords live only in `.env` (`SAMPLE_PASSWORD`, new setting `swimschedule.sample_password`), never in these files. `php artisan migrate:fresh --seed` runs cleanly on local MySQL. |
 | 2026-11-26 | C6 and C7: the remaining 13 tables (swimmers, enrolments, bookings, waitlist_entries, payments, reschedule_requests, swimmer_certificates, announcements, login_otps with `purpose`, telegram_link_tokens, payment_settings, public_holidays, notifications), matching section 3 column by column on SQLite and MySQL. Delete rules: every foreign key restricts deletes except `login_otps` and `telegram_link_tokens` (cascade with the user, as documented). `payment_settings` "one row" is not a database constraint; F17 enforces it. Notifications `data` is a json column as documented (Laravel's stub uses text). |
 | 2026-11-26 | `login_otps` gains `purpose` enum (`login`, `reset`; default `login`): the same table holds login codes and password reset codes, with the same rules for both (hashed, single use, valid 60 seconds). Documents only. |

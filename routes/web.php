@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dev\DevMessagesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,3 +16,6 @@ Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group
     Route::view('/layouts/app', 'styleguide.previews.app')->name('.app');
     Route::view('/layouts/wizard', 'styleguide.previews.wizard')->name('.wizard');
 });
+
+// Developer-only inbox for messages that would go to Telegram (before Phase J); 404 outside local.
+Route::get('/dev/messages', DevMessagesController::class)->middleware('local.only')->name('dev.messages');
