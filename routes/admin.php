@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\PaymentRecordController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RescheduleDecisionController;
 use App\Http\Controllers\Admin\SessionCancellationController;
 use App\Http\Controllers\Admin\SkillLevelController;
@@ -70,6 +71,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/payments/{payment}/reject', [PaymentVerificationController::class, 'reject'])->name('payments.reject');
 
         Route::resource('announcements', AnnouncementController::class)->except(['create', 'show']);
+        Route::get('/reports', ReportController::class)->name('reports');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
