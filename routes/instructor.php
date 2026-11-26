@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Instructor\AttendanceController;
 use App\Http\Controllers\Instructor\AvailabilityController;
 use App\Http\Controllers\Instructor\DashboardController;
+use App\Http\Controllers\Instructor\LeaveController;
 use App\Http\Controllers\Instructor\RosterController;
 use App\Http\Controllers\Instructor\ScheduleController;
 use App\Http\Controllers\Instructor\TestResultController;
@@ -31,4 +32,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Instructor->value])
         Route::get('/roster', RosterController::class)->name('roster');
         Route::post('/roster/{session}/attendance', AttendanceController::class)->name('attendance.store');
         Route::post('/bookings/{booking}/test-result', TestResultController::class)->name('test-result.store');
+
+        Route::get('/leave', [LeaveController::class, 'index'])->name('leave.index');
+        Route::post('/leave', [LeaveController::class, 'store'])->name('leave.store');
+        Route::post('/leave/{leaveRequest}/cancel', [LeaveController::class, 'cancel'])->name('leave.cancel');
     });
