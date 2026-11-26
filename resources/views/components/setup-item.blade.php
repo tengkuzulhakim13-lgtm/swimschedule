@@ -1,9 +1,8 @@
 {{--
     One row in a class setup card (Figma A3): title, a muted detail line and an Edit link.
-    <x-setup-item title="Pool A" detail="6 lanes" :edit-route="['admin.pools.edit', $pool]" />
-    The Edit link shows once its route exists.
+    <x-setup-item title="Pool A" detail="6 lanes" :edit-href="route('admin.pools.edit', $pool)" />
 --}}
-@props(['title', 'detail' => null, 'editRoute' => null])
+@props(['title', 'detail' => null, 'editHref' => null])
 
 <li {{ $attributes->class('flex items-center justify-between gap-4 py-3') }}>
     <div class="min-w-0">
@@ -13,7 +12,7 @@
         @endif
     </div>
 
-    @if ($editRoute && Route::has($editRoute[0]))
-        <x-table.action :href="route(...$editRoute)">Edit</x-table.action>
+    @if ($editHref)
+        <x-table.action :href="$editHref">Edit</x-table.action>
     @endif
 </li>

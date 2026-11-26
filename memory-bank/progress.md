@@ -70,9 +70,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F7: Class setup page `/admin/class-setup` (Figma A3): `Admin\ClassSetupController` (authorised by the new `SkillLevelPolicy`, `PoolPolicy` and `PackagePolicy`, all extending `AdminOnlyPolicy`: admin only, no delete ability) and `Admin\ClassSetupService`. Three cards with the seeded rows: skill levels (name, description), pools (name, lanes), packages and fees (name, "RM fee · N classes · difficulty"), using the new `<x-setup-item>`. The Edit links and Add buttons appear only once their routes exist (F8 adds them). Look: screenshot at 1440 px matches Figma A3. `ClassSetupPageTest` (seeded rows per card, package fee/classes/difficulty, lanes, sidebar link) passes; 276 tests. (2026-11-26)
 
+- [x] F8: Add and edit forms for skill levels (name, description), pools (name, lanes 1–50) and packages (name, fee in RM `numeric`, at most 2 decimals, not negative; number of classes at least 1, default 10; difficulty chosen from the skill levels) under `/admin/class-setup/{skill-levels,pools,packages}` (create, store, edit, update only; no delete). `SkillLevelController`, `PoolController` (saved by `ClassSetupService`) and `PackageController` (`PackageService`), Form Requests per type, the new `App\Rules\UniqueName` (name unique ignoring case; a row may keep or recase its own name). Decision: enrolments do not store their own class count (they read the package's), so once a package has enrolments its number of classes is locked: the field is read-only with a hint and the service refuses a change (`PackageClassCountLocked`, shown under the field); name, fee and difficulty can still change. Look: class setup and package form screenshots at 1440 px. `ClassSetupFormsTest` (create and edit each, case-insensitive duplicates, negative fee, 0 classes, 3 decimals, unknown level, locked class count) passes; `AdminAccessTest` covers the new routes; 283 tests. (2026-11-26)
+
 ## Current step
 
-F8: Class setup forms
+F9: Class sessions list
 
 ## Notes and blockers
 

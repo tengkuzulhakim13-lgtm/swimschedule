@@ -3,6 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\ClassSession;
+use App\Models\Package;
+use App\Models\Pool;
+use App\Models\SkillLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
@@ -58,6 +62,14 @@ class AdminAccessTest extends TestCase
         $certification = $instructor->certifications()->create(['name' => 'Lifeguard', 'issued_date' => '2026-01-01', 'expiry_date' => '2027-01-01']);
         User::where('role', Role::Admin)->first() ?? User::factory()->admin()->create();
 
-        return ['user' => $target->id, 'instructor' => $instructor->id, 'certification' => $certification->id];
+        return [
+            'user' => $target->id,
+            'instructor' => $instructor->id,
+            'certification' => $certification->id,
+            'skillLevel' => SkillLevel::factory()->create()->id,
+            'pool' => Pool::factory()->create()->id,
+            'package' => Package::factory()->create()->id,
+            'session' => ClassSession::factory()->create()->id,
+        ];
     }
 }
