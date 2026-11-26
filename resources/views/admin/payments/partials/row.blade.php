@@ -19,6 +19,6 @@
     </x-table.cell>
     <x-table.cell><x-badge :status="$payment->status->badge()" /></x-table.cell>
     <x-table.actions>
-        @includeIf('admin.payments.partials.actions')
+        @include('admin.payments.partials.actions')
     </x-table.actions>
 </tr>

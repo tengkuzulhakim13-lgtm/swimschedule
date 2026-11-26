@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\Pool;
 use App\Models\RescheduleRequest;
 use App\Models\SkillLevel;
@@ -74,6 +75,7 @@ class AdminAccessTest extends TestCase
             'session' => ClassSession::factory()->create()->id,
             'booking' => Booking::factory()->create()->id,
             'rescheduleRequest' => RescheduleRequest::factory()->create()->id,
+            'payment' => Payment::factory()->create()->id,
         ];
     }
 }

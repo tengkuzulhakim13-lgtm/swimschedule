@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PaymentProofController;
+use App\Http\Controllers\Admin\PaymentRecordController;
+use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
 use App\Http\Controllers\Admin\RescheduleDecisionController;
@@ -59,6 +62,11 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/reschedule-requests/{rescheduleRequest}/reject', [RescheduleDecisionController::class, 'reject'])->name('reschedule-requests.reject');
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('/payments/{payment}/edit', [PaymentRecordController::class, 'edit'])->name('payments.edit');
+        Route::put('/payments/{payment}', [PaymentRecordController::class, 'update'])->name('payments.update');
+        Route::get('/payments/{payment}/proof', PaymentProofController::class)->name('payments.proof');
+        Route::post('/payments/{payment}/mark-paid', [PaymentVerificationController::class, 'markPaid'])->name('payments.mark-paid');
+        Route::post('/payments/{payment}/reject', [PaymentVerificationController::class, 'reject'])->name('payments.reject');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');

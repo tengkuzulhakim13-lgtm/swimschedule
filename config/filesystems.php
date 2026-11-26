@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: private files (payment proofs) open only through controllers that check
+            // the admin or the owner, never through Laravel's /storage/{path} signed URLs.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
