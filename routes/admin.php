@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
 use App\Http\Controllers\Admin\CertificationController;
+use App\Http\Controllers\Admin\ClassSetupController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('/users/{user}/deactivate', [AccountStatusController::class, 'deactivate'])->name('users.deactivate');
         Route::post('/users/{user}/activate', [AccountStatusController::class, 'activate'])->name('users.activate');
+
+        Route::get('/class-setup', ClassSetupController::class)->name('class-setup');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');

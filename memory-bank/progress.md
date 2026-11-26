@@ -68,9 +68,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F6: Add, edit and delete certifications from the Instructors detail panel (Add certification button; Edit and Delete per item, Delete behind `<x-confirm-action>`). Pages `/admin/instructors/{instructor}/certifications/create` and `/admin/certifications/{certification}/edit` share one form (name, issue date, expiry date); `CertificationRequest` requires the expiry date to be after the issue date; `CertificationPolicy` (admin only), `CertificationService`; every save returns to that instructor's panel. Look: panel and form screenshots at 1440 px. `CertificationTest` (add, expiry before issue refused on add and edit, required fields, edit, delete after the confirmation dialog leaves the other certification, panel links) passes; `AdminAccessTest` now covers the certification routes too; 272 tests. architecture.md updated (status, build status, file list, change log). (2026-11-26)
 
+- [x] F7: Class setup page `/admin/class-setup` (Figma A3): `Admin\ClassSetupController` (authorised by the new `SkillLevelPolicy`, `PoolPolicy` and `PackagePolicy`, all extending `AdminOnlyPolicy`: admin only, no delete ability) and `Admin\ClassSetupService`. Three cards with the seeded rows: skill levels (name, description), pools (name, lanes), packages and fees (name, "RM fee · N classes · difficulty"), using the new `<x-setup-item>`. The Edit links and Add buttons appear only once their routes exist (F8 adds them). Look: screenshot at 1440 px matches Figma A3. `ClassSetupPageTest` (seeded rows per card, package fee/classes/difficulty, lanes, sidebar link) passes; 276 tests. (2026-11-26)
+
 ## Current step
 
-F7: Class setup page (not started; waiting for review of F1–F6)
+F8: Class setup forms
 
 ## Notes and blockers
 
