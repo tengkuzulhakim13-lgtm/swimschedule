@@ -33,4 +33,16 @@ class Payment extends Model
     {
         return $this->belongsTo(Enrolment::class);
     }
+
+    /** The reference shown to members and the admin: "SS-" and the id padded to six digits (not stored). */
+    public function reference(): string
+    {
+        return 'SS-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /** The payment id in a reference such as "SS-000123", "ss000123" or "123"; null if it is not one. */
+    public static function idFromReference(string $text): ?int
+    {
+        return preg_match('/^\s*(?:ss-?)?0*(\d{1,9})\s*$/i', $text, $match) ? (int) $match[1] : null;
+    }
 }

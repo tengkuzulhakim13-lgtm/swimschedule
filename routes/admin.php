@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ClassSetupController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
 use App\Http\Controllers\Admin\RescheduleDecisionController;
@@ -56,6 +57,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->name('bookings.cancel');
         Route::post('/reschedule-requests/{rescheduleRequest}/approve', [RescheduleDecisionController::class, 'approve'])->name('reschedule-requests.approve');
         Route::post('/reschedule-requests/{rescheduleRequest}/reject', [RescheduleDecisionController::class, 'reject'])->name('reschedule-requests.reject');
+
+        Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
