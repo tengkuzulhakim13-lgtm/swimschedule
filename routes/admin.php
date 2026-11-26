@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentProofController;
 use App\Http\Controllers\Admin\PaymentRecordController;
+use App\Http\Controllers\Admin\PaymentSettingsController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
@@ -64,6 +65,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/reschedule-requests/{rescheduleRequest}/reject', [RescheduleDecisionController::class, 'reject'])->name('reschedule-requests.reject');
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('/payment-settings', [PaymentSettingsController::class, 'edit'])->name('payment-settings.edit');
+        Route::put('/payment-settings', [PaymentSettingsController::class, 'update'])->name('payment-settings.update');
         Route::get('/payments/{payment}/edit', [PaymentRecordController::class, 'edit'])->name('payments.edit');
         Route::put('/payments/{payment}', [PaymentRecordController::class, 'update'])->name('payments.update');
         Route::get('/payments/{payment}/proof', PaymentProofController::class)->name('payments.proof');

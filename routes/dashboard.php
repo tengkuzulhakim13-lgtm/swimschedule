@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AccountStatusController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentQrController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,5 +19,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('active')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+        // The club's payment QR image (private disk), for every signed-in user; members pay with it (H10).
+        Route::get('/payment-qr', PaymentQrController::class)->name('payment-qr');
     });
 });

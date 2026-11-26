@@ -25,6 +25,7 @@ return [
             ['label' => 'Class sessions', 'path' => 'admin/sessions'],
             ['label' => 'Bookings', 'path' => 'admin/bookings'],
             ['label' => 'Payments', 'path' => 'admin/payments'],
+            ['label' => 'Payment details', 'path' => 'admin/payment-settings'],
             ['label' => 'Announcements', 'path' => 'admin/announcements'],
             ['label' => 'Reports', 'path' => 'admin/reports'],
             ['label' => 'Profile', 'path' => 'profile'],

@@ -14,7 +14,7 @@ class RoleDashboardTest extends TestCase
 
     /** role => [dashboard route, sidebar label, sidebar items (from config/navigation.php)] */
     private const ROLES = [
-        'admin' => ['admin.dashboard', 'Admin', ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Announcements', 'Reports', 'Profile']],
+        'admin' => ['admin.dashboard', 'Admin', ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Profile']],
         'instructor' => ['instructor.dashboard', 'Instructor', ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile']],
         'member' => ['member.dashboard', 'User', ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Announcements', 'Profile']],
     ];
