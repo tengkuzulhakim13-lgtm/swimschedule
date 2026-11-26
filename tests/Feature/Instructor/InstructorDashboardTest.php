@@ -47,7 +47,9 @@ class InstructorDashboardTest extends TestCase
         $this->classFor($me, today()->addWeek(), '16:00:00');         // next week
         $cancelled = $this->classFor($me, today()->addDay(), '16:00:00');
         $cancelled->forceFill(['status' => ClassSessionStatus::Cancelled])->save();
-        $this->classFor($other, today()->addDay(), '17:00:00');       // someone else's
+        $theirs = $this->classFor($other, today()->addDay(), '17:00:00'); // someone else's
+        Booking::factory()->create(['class_session_id' => $theirs->id]); // B's swimmer: not in A's Swimmers
+        Booking::factory()->create(['class_session_id' => $this->classFor($other, today()->subDay(), '17:00:00')->id]); // B's unmarked class: not in A's Attendance to mark
 
         $past = $this->classFor($me, today()->subDay(), '16:00:00');  // this week, yesterday
         Booking::factory()->create(['class_session_id' => $past->id]); // attendance not marked yet
