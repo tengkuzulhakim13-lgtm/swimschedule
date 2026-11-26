@@ -12,7 +12,7 @@
                 <x-table.cell muted><x-date-time :date="$reschedule->requested_date" :time="$reschedule->requested_time" /></x-table.cell>
                 <x-table.cell><x-badge :status="$reschedule->status->value" /></x-table.cell>
                 <x-table.actions>
-                    @includeIf('admin.bookings.partials.reschedule-actions')
+                    @include('admin.bookings.partials.reschedule-actions')
                 </x-table.actions>
             </tr>
         @endforeach

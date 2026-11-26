@@ -18,7 +18,7 @@
                 </x-table.cell>
                 <x-table.cell><x-badge :status="$booking->status->value" /></x-table.cell>
                 <x-table.actions>
-                    @includeIf('admin.bookings.partials.booking-actions')
+                    @include('admin.bookings.partials.booking-actions')
                 </x-table.actions>
             </tr>
         @endforeach

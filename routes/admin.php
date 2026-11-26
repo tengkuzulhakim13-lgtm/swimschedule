@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AccountStatusController;
+use App\Http\Controllers\Admin\BookingActionController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CertificationController;
 use App\Http\Controllers\Admin\ClassSessionController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
+use App\Http\Controllers\Admin\RescheduleDecisionController;
 use App\Http\Controllers\Admin\SessionCancellationController;
 use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\Admin\UserController;
@@ -49,6 +51,11 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::post('/sessions/{session}/cancel', SessionCancellationController::class)->name('sessions.cancel');
 
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/{booking}/edit', [BookingActionController::class, 'edit'])->name('bookings.edit');
+        Route::put('/bookings/{booking}', [BookingActionController::class, 'update'])->name('bookings.update');
+        Route::post('/bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->name('bookings.cancel');
+        Route::post('/reschedule-requests/{rescheduleRequest}/approve', [RescheduleDecisionController::class, 'approve'])->name('reschedule-requests.approve');
+        Route::post('/reschedule-requests/{rescheduleRequest}/reject', [RescheduleDecisionController::class, 'reject'])->name('reschedule-requests.reject');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');

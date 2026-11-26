@@ -19,9 +19,12 @@ class BookingPolicy
         return $actor->role === Role::Admin;
     }
 
+    /** Not once attendance is marked: moving an attended class would rewrite the swimmer's history. */
     public function update(User $actor, Booking $booking): bool
     {
-        return $actor->role === Role::Admin && $booking->status !== BookingStatus::Cancelled;
+        return $actor->role === Role::Admin
+            && $booking->status !== BookingStatus::Cancelled
+            && $booking->attendance_status === null;
     }
 
     public function cancel(User $actor, Booking $booking): bool
