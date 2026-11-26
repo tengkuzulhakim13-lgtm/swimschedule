@@ -60,9 +60,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F2: User management list `/admin/users` (Figma A1): `Admin\UserController@index` with `UserIndexRequest` (search up to 100 characters, role `instructor` or `member`, anything else refused) authorised by the new `UserPolicy` (`viewAny`), and `Admin\UserDirectory` (instructor and member accounts only, so the admin is never listed; search on username, email or the profile's full name; pending accounts first; 20 a page). Warning banner "N new registrations are waiting for approval", search box and All roles / Instructor / User chips (`<x-filter-bar>`, `<x-chip>`), status badge per row. Figma's Add user button and Status filter are not built (not in the plan; the admin does not create accounts). Look: screenshot at 1440 px matches Figma A1. `UserListTest` (all eight sample accounts, admin never listed even when searched, search by name, email and username, role chips, banner count, pending first, sidebar link) passes; 241 tests. (2026-11-26)
 
+- [x] F3: Approve and Reject on pending rows of `/admin/users`: `POST /admin/users/{user}/approve` and `/reject` (`Admin\RegistrationReviewController`, `UserPolicy::review`: admin only, target must be an instructor or member and pending, otherwise 403). `Admin\AccountStatusService`: approve sets the account active and an instructor's profile active; reject stores the account as `inactive` (decided: no new status or column; the person sees the "inactive" page and cannot use the app) and the instructor profile stays inactive. When Telegram is linked, the person gets a message through the `MessageSender` (dev inbox for now; never logged). `RegistrationReviewTest` (approve then log in with password + code and reach the dashboard; instructor profile activated; reject keeps them on the inactive page; Telegram message only when linked; only pending accounts; the admin cannot be reviewed; buttons only on pending rows) passes; 249 tests. (2026-11-26)
+
 ## Current step
 
-F3: Approve and reject registrations
+F4: Edit, deactivate and delete users
 
 ## Notes and blockers
 
