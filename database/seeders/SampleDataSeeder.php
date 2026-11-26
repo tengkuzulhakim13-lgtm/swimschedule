@@ -11,6 +11,7 @@ use Database\Seeders\SampleData\MemberSeeder;
 use Database\Seeders\SampleData\NotificationSeeder;
 use Database\Seeders\SampleData\ReferenceDataSeeder;
 use Database\Seeders\SampleData\SettingsSeeder;
+use Database\Seeders\SampleData\TodaySessionSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -29,6 +30,7 @@ class SampleDataSeeder extends Seeder
             ClassSessionSeeder::class,
             FinishedEnrolmentSeeder::class,
             EnrolmentSeeder::class,
+            TodaySessionSeeder::class,
             AnnouncementSeeder::class,
             NotificationSeeder::class,
             SettingsSeeder::class,

@@ -93,7 +93,7 @@ class SampleDataSeederTest extends TestCase
 
     public function test_twenty_upcoming_sessions_without_overlaps_or_overbooking(): void
     {
-        $upcoming = ClassSession::where('session_date', '>', today()->toDateString())->get();
+        $upcoming = ClassSession::whereDate('session_date', '>', today())->get();
         $this->assertCount(20, $upcoming);
         $this->assertTrue($upcoming->every(fn ($s) => $s->session_date->lte(today()->addDays(14))));
 

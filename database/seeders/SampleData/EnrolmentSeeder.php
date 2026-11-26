@@ -105,7 +105,7 @@ class EnrolmentSeeder extends Seeder
     private function upcomingSessions(int $skillLevelId)
     {
         return ClassSession::where('skill_level_id', $skillLevelId)
-            ->where('session_date', '>', today()->toDateString())
+            ->whereDate('session_date', '>', today())
             ->orderBy('session_date')->orderBy('start_time')
             ->get();
     }
