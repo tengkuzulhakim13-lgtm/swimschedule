@@ -8,6 +8,7 @@ Route::get('/', function () {
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/dashboard.php';
 
 // Developer-only component gallery and layout previews; 404 outside the local environment.
 Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group(function () {
