@@ -103,7 +103,7 @@ memory-bank/             # AI context files (design doc, architecture, tech stac
 1. Install a local PHP + MySQL environment (for example Laravel Herd, Laragon or XAMPP) and Composer and Node.
 2. `composer create-project laravel/laravel swimschedule`
 3. (No auth starter kit; auth screens are built by hand in Phase D.)
-4. Configure `.env`: database, `APP_TIMEZONE`, and `OTP_EXPIRY_SECONDS=60`. The Telegram keys are added in Phase J (bot token and webhook secret). The holidays API needs no key, only a base URL setting.
+4. Configure `.env`: database, `APP_TIMEZONE`, and `OTP_EXPIRY_SECONDS=60`. The Telegram keys are added in Phase J (bot token and webhook secret). The holidays API needs no key, a base URL setting and `HOLIDAY_STATE_CODE=SGR`.
 5. `php artisan migrate`, then `npm install` and `npm run dev`.
 6. Run tests with `php artisan test` and format with `./vendor/bin/pint`.
 7. (Phase J only) Start a tunnel (ngrok or Cloudflare Tunnel) so Telegram can reach your computer (webhook only).
