@@ -33,6 +33,12 @@ class SwimmerCertificate extends Model
         ];
     }
 
+    /** The certificate number shown: "SS-C-" and the id padded to six digits (not stored). */
+    public function number(): string
+    {
+        return 'SS-C-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+    }
+
     public function enrolment(): BelongsTo
     {
         return $this->belongsTo(Enrolment::class);

@@ -1,10 +1,12 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Instructor\AttendanceController;
 use App\Http\Controllers\Instructor\AvailabilityController;
 use App\Http\Controllers\Instructor\DashboardController;
 use App\Http\Controllers\Instructor\RosterController;
 use App\Http\Controllers\Instructor\ScheduleController;
+use App\Http\Controllers\Instructor\TestResultController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,4 +29,6 @@ Route::middleware(['auth', 'active', 'role:'.Role::Instructor->value])
         Route::get('/schedule', ScheduleController::class)->name('schedule');
 
         Route::get('/roster', RosterController::class)->name('roster');
+        Route::post('/roster/{session}/attendance', AttendanceController::class)->name('attendance.store');
+        Route::post('/bookings/{booking}/test-result', TestResultController::class)->name('test-result.store');
     });

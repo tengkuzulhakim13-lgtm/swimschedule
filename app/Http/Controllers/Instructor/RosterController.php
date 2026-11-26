@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Instructor;
 
 use App\Http\Requests\Instructor\RosterRequest;
+use App\Models\SkillLevel;
 use App\Services\Instructor\RosterService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,8 @@ class RosterController extends InstructorPageController
             'session' => $session,
             'choices' => $roster->choices($instructor, $session),
             'rows' => $session ? $roster->rows($session) : [],
+            'canMark' => $session !== null && Gate::allows('markAttendance', $session),
+            'levels' => SkillLevel::orderBy('id')->pluck('name', 'id')->all(),
         ]);
     }
 }

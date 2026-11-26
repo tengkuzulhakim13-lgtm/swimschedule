@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Database\Seeders\SampleData\AnnouncementSeeder;
+use Database\Seeders\SampleData\AttendanceWalkthroughSeeder;
 use Database\Seeders\SampleData\ClassSessionSeeder;
 use Database\Seeders\SampleData\EnrolmentSeeder;
 use Database\Seeders\SampleData\FinishedEnrolmentSeeder;
@@ -31,6 +32,7 @@ class SampleDataSeeder extends Seeder
             FinishedEnrolmentSeeder::class,
             EnrolmentSeeder::class,
             TodaySessionSeeder::class,
+            AttendanceWalkthroughSeeder::class,
             AnnouncementSeeder::class,
             NotificationSeeder::class,
             SettingsSeeder::class,

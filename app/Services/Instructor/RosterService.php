@@ -7,6 +7,7 @@ use App\Enums\ClassSessionStatus;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\Instructor;
+use App\Services\CertificateService;
 use App\Services\EnrolmentService;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class RosterService
 {
-    public function __construct(private readonly EnrolmentService $enrolments) {}
+    public function __construct(private readonly EnrolmentService $enrolments, private readonly CertificateService $certificates) {}
 
     /** The session shown when none is chosen: the next own class from today, else the latest past one. */
     public function defaultSession(Instructor $instructor): ?ClassSession
@@ -46,7 +47,7 @@ class RosterService
         return $choices->sortBy(fn (ClassSession $session) => $session->session_date->toDateString().' '.$session->start_time)->values();
     }
 
-    /** @return list<array{booking: Booking, number: ?int, total: int, final: bool}> */
+    /** @return list<array{booking: Booking, number: ?int, total: int, final: bool, passBlocker: ?string}> */
     public function rows(ClassSession $session): array
     {
         return $session->bookings()
@@ -62,7 +63,8 @@ class RosterService
                 'booking' => $booking,
                 'number' => $this->enrolments->classNumber($booking),
                 'total' => $this->enrolments->totalClasses($booking->enrolment),
-                'final' => $this->enrolments->isFinalTest($booking),
+                'final' => $final = $this->enrolments->isFinalTest($booking),
+                'passBlocker' => $final ? $this->certificates->passBlocker($booking) : null,
             ])
             ->values()->all();
     }

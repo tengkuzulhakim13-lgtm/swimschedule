@@ -1,26 +1,36 @@
-{{-- The booked swimmers (bookings not cancelled): skill level, "Class N of M" with a Final test tag, attendance and remark. --}}
+{{--
+    The booked swimmers (bookings not cancelled) of the chosen session: class number and Final test tag, Present / Absent,
+    a remark and the skill level, all saved by one Save attendance button. Pass / Not passed sit on the final test row.
+--}}
 <x-card :title="'Swimmers ('.count($rows).' / '.$session->capacity.')'" :padded="false" data-roster="{{ $session->id }}">
-    <x-table :headers="['Swimmer', 'Skill level', 'Class', 'Attendance', 'Progress remark']" empty-message="Nobody is booked on this class.">
+    @if ($canMark && count($rows) > 0)
+        <x-slot:actions>
+            <x-button form="attendance-form" data-save-attendance>Save attendance</x-button>
+        </x-slot>
+    @endif
+
+    @unless ($canMark)
+        <p class="border-t border-border px-5 py-3 text-xs text-muted" data-not-yet>Attendance can be marked from the day of the class.</p>
+    @endunless
+
+    <form id="attendance-form" method="POST" action="{{ route('instructor.attendance.store', $session) }}">
+        @csrf
+    </form>
+
+    <x-table :headers="['Swimmer', 'Class', 'Attendance', 'Progress remark', 'Skill level']" empty-message="Nobody is booked on this class.">
         @foreach ($rows as $row)
-            @php($booking = $row['booking'])
-            <tr data-booking="{{ $booking->id }}">
-                <x-table.cell>
-                    {{ $booking->swimmer->full_name }}
-                    <span class="block text-xs text-muted">{{ $booking->swimmer->member->full_name }}</span>
-                </x-table.cell>
-                <x-table.cell muted>{{ $booking->swimmer->skillLevel->name }}</x-table.cell>
-                <x-table.cell class="whitespace-nowrap">
-                    @include('instructor.roster.partials.class-number')
-                </x-table.cell>
-                <x-table.cell>
-                    @if ($booking->attendance_status)
-                        <x-badge :status="$booking->attendance_status->value" />
-                    @else
-                        <span class="text-xs text-muted">Not marked</span>
-                    @endif
-                </x-table.cell>
-                <x-table.cell muted>{{ $booking->progress_remark ?? '-' }}</x-table.cell>
-            </tr>
+            @include('instructor.roster.partials.row', ['booking' => $row['booking']])
         @endforeach
     </x-table>
 </x-card>
+
+@foreach ($rows as $row)
+    @if ($row['final'] && $canMark)
+        @foreach (['passed', 'not_passed'] as $result)
+            <form id="test-{{ $result }}-{{ $row['booking']->id }}" method="POST" action="{{ route('instructor.test-result.store', $row['booking']) }}" class="hidden">
+                @csrf
+                <input type="hidden" name="result" value="{{ $result }}">
+            </form>
+        @endforeach
+    @endif
+@endforeach
