@@ -16,6 +16,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sample accounts (development only)
+    |--------------------------------------------------------------------------
+    |
+    | One password shared by every sample account that SampleDataSeeder
+    | creates outside production. No default: set SAMPLE_PASSWORD in .env.
+    |
+    */
+
+    'sample_password' => env('SAMPLE_PASSWORD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Single admin account
     |--------------------------------------------------------------------------
     |
