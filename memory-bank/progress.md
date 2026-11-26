@@ -58,9 +58,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] F1: Admin dashboard `/admin` (Figma 02), `Admin\DashboardController` (also checks the new `access-admin` gate) and `Admin\DashboardService`: active instructors (instructor profile active and account active), classes today (not cancelled), bookings this week (not cancelled, sessions Monday to Sunday of this week), pending payments = `pending_verification` only (proofs waiting for the admin's check; caption with their RM total; unpaid and pay later are not counted). Today's classes table (time, level, instructor, pool, booked / capacity, `<x-session-status-badge>`: Scheduled, Full, Cancelled or Completed). Figma's Export report and New class buttons wait for their pages. Sample data: new `TodaySessionSeeder` (three sessions today with bookings, one full) so the table has rows. Fixed date comparisons on `session_date` to use `whereDate` (SQLite stores the date cast with a time). Look: screenshot at 1440 px matches Figma 02. `AdminDashboardTest` (numbers equal seeded counts, cancelled not counted, today only, Dashboard link) and `AdminAccessTest` (every `admin.*` route: 403 for instructors and members, login for guests) pass; 234 tests. (2026-11-26)
 
+- [x] F2: User management list `/admin/users` (Figma A1): `Admin\UserController@index` with `UserIndexRequest` (search up to 100 characters, role `instructor` or `member`, anything else refused) authorised by the new `UserPolicy` (`viewAny`), and `Admin\UserDirectory` (instructor and member accounts only, so the admin is never listed; search on username, email or the profile's full name; pending accounts first; 20 a page). Warning banner "N new registrations are waiting for approval", search box and All roles / Instructor / User chips (`<x-filter-bar>`, `<x-chip>`), status badge per row. Figma's Add user button and Status filter are not built (not in the plan; the admin does not create accounts). Look: screenshot at 1440 px matches Figma A1. `UserListTest` (all eight sample accounts, admin never listed even when searched, search by name, email and username, role chips, banner count, pending first, sidebar link) passes; 241 tests. (2026-11-26)
+
 ## Current step
 
-F2: User management list
+F3: Approve and reject registrations
 
 ## Notes and blockers
 
