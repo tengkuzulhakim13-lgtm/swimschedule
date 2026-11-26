@@ -21,6 +21,7 @@ class LogoutTest extends TestCase
     public function test_logging_out_ends_the_session_and_the_dashboard_then_needs_login(): void
     {
         $user = User::factory()->telegramLinked()->create();
+        $user->member()->create(['full_name' => 'Test Parent']);
         $this->actingAs($user)->get(route('member.dashboard'))->assertOk();
         $tokenBefore = session()->token();
 

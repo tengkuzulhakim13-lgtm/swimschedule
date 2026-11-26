@@ -54,6 +54,7 @@ class AccountStatusTest extends TestCase
     public function test_an_active_account_reaches_the_dashboard(): void
     {
         $user = User::factory()->telegramLinked()->create();
+        $user->member()->create(['full_name' => 'Test Parent']);
 
         $this->actingAs($user)->get('/test-dashboard')->assertOk()->assertSee('dashboard content');
         $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('member.dashboard'));

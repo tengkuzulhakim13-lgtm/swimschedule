@@ -1,15 +1,17 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Member\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Member pages: signed in, approved (active) and role member only (403 for other roles).
+| Member ("User") pages: signed in, approved (active) and role member only (403 for other roles).
+| No route takes a member id: every page works on the signed-in member's own profile and swimmers.
 */
 
 Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
     ->prefix('user')
     ->name('member.')
     ->group(function () {
-        Route::view('/', 'member.dashboard')->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
     });

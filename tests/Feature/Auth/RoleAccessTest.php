@@ -103,7 +103,7 @@ class RoleAccessTest extends TestCase
         return match (Role::from($role)) {
             Role::Admin => User::where('role', Role::Admin)->first() ?? $factory->admin()->create(),
             Role::Instructor => tap($factory->instructor()->create(), fn (User $user) => $user->instructor()->create(['full_name' => 'Test Coach', 'status' => 'active'])),
-            Role::Member => $factory->create(),
+            Role::Member => tap($factory->create(), fn (User $user) => $user->member()->create(['full_name' => 'Test Parent'])),
         };
     }
 }
