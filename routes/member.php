@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Member\BookPackageController;
+use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\DashboardController;
 use App\Http\Controllers\Member\SwimmerController;
 use Illuminate\Support\Facades\Route;
@@ -24,4 +25,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
 
         Route::get('/book/package', [BookPackageController::class, 'show'])->name('book.package');
         Route::post('/book/package', [BookPackageController::class, 'store'])->name('book.package.store');
+        Route::get('/book/sessions', [BookSessionsController::class, 'show'])->name('book.sessions');
+        Route::post('/book/sessions/select', [BookSessionsController::class, 'select'])->name('book.sessions.select');
+        Route::post('/book/sessions/remove', [BookSessionsController::class, 'remove'])->name('book.sessions.remove');
     });

@@ -4,6 +4,9 @@
     @if (session('status'))
         <x-banner>{{ session('status') }}</x-banner>
     @endif
+    @if (session('error'))
+        <x-banner type="error">{{ session('error') }}</x-banner>
+    @endif
     @if ($errors->has('package_id'))
         <x-banner type="error" data-package-error>{{ $errors->first('package_id') }}</x-banner>
     @endif
