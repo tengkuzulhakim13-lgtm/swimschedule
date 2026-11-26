@@ -55,6 +55,19 @@ class SampleDataSeederTest extends TestCase
         }
     }
 
+    public function test_every_role_has_sample_notifications_with_a_title_and_unread_rows(): void
+    {
+        foreach ([Role::Admin, Role::Instructor, Role::Member] as $role) {
+            $notifications = DB::table('notifications')
+                ->whereIn('notifiable_id', User::where('role', $role)->pluck('id'))
+                ->get();
+
+            $this->assertNotEmpty($notifications, "No sample notifications for [{$role->value}].");
+            $this->assertTrue($notifications->contains(fn ($row) => $row->read_at === null), "No unread sample notification for [{$role->value}].");
+            $this->assertTrue($notifications->every(fn ($row) => filled(json_decode($row->data, true)['title'] ?? null)));
+        }
+    }
+
     public function test_accounts_reference_data_and_people(): void
     {
         $this->assertSame(1, User::where('role', Role::Admin)->count());

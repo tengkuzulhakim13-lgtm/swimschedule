@@ -8,6 +8,7 @@ use Database\Seeders\SampleData\EnrolmentSeeder;
 use Database\Seeders\SampleData\FinishedEnrolmentSeeder;
 use Database\Seeders\SampleData\InstructorSeeder;
 use Database\Seeders\SampleData\MemberSeeder;
+use Database\Seeders\SampleData\NotificationSeeder;
 use Database\Seeders\SampleData\ReferenceDataSeeder;
 use Database\Seeders\SampleData\SettingsSeeder;
 use Illuminate\Database\Seeder;
@@ -29,6 +30,7 @@ class SampleDataSeeder extends Seeder
             FinishedEnrolmentSeeder::class,
             EnrolmentSeeder::class,
             AnnouncementSeeder::class,
+            NotificationSeeder::class,
             SettingsSeeder::class,
         ]));
     }
