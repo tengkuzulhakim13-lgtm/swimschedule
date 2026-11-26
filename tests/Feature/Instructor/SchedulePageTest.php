@@ -43,6 +43,7 @@ class SchedulePageTest extends TestCase
         }
 
         $this->assertStringContainsString('data-session="'.$mine->id.'"', $this->page(['view' => 'list'])->getContent());
+        $this->assertStringContainsString(route('instructor.roster', ['session' => $mine->id]), $this->page(['view' => 'list'])->getContent(), 'Each listed class links to its roster.');
         $this->assertStringNotContainsString('data-session="'.$theirs->id.'"', $this->page(['view' => 'list'])->getContent());
     }
 
