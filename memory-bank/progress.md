@@ -94,9 +94,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] Milestone 4 (Phase F) done: the admin interface is complete (F1–F18: dashboard, user management, instructors and certifications, class setup, class sessions, bookings and reschedule requests, payments and proof checks, announcements, reports, payment details, public holidays). Every admin route is `auth` + `active` + `role:admin` and covered by `AdminAccessTest`. `php artisan test` passes (357 tests), Pint clean, `npm run build` succeeds, no file over the size limits. architecture.md updated (status, build status, file list, `payment_settings.qr_image_path` now private disk, change log); web-design-document.md payment note updated to match. (2026-11-26)
 
+- [x] G1: Instructor dashboard `/instructor` (Figma I1): `Instructor\DashboardController` on the new base `Instructor\InstructorPageController` (every instructor page uses the signed-in user's own profile; no route takes an instructor id; an instructor account without a profile gets 403) and `Instructor\InstructorDashboardService`. Cards ("classes" = own sessions not cancelled): Classes this week (Monday–Sunday; caption: on how many days), Swimmers (different swimmers with a booking not cancelled in own classes from today on), Attendance to mark (own classes before today with a booking still without attendance), Next class (first own class from now: today at or after the current time, or a later date; time, then day and pool). Upcoming classes: the next five own classes with booked / capacity (Roster link once G5 exists). Alerts and announcements: the instructor's three newest notifications and three newest announcements for instructors, with a link to `/notifications`. "Set availability" and "View schedule" links appear once those pages exist. Older role tests now give their test instructors a profile (as sign-up does). Look: screenshot as aisha at 1440 px matches Figma I1. `InstructorDashboardTest` (own classes only, each number, announcements for instructors only, no profile → 403) and `InstructorAccessTest` (every `instructor.*` route: 403 for members and the admin, login for guests, no route takes an instructor id) pass; 364 tests. (2026-11-26)
+
 ## Current step
 
-Phase G: Instructor interface (not started; waiting for review of Milestone 4)
+G2: Set availability page
 
 ## Notes and blockers
 
