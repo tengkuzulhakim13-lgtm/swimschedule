@@ -66,6 +66,10 @@ class InstructorDashboardTest extends TestCase
         $this->assertCard($html, 'Swimmers', '1', 'In your classes from today');
         $this->assertCard($html, 'Attendance to mark', '1', 'Past classes');
         $this->assertCard($html, 'Next class', '4:00 PM', 'Today, ');
+
+        $session = $upcoming->classSession;
+        $this->assertMatchesRegularExpression('#data-session="'.$session->id.'".*?>\s*1 / '.$session->capacity.'\s*<#s', $html, 'Upcoming table: the cancelled booking is not counted as booked.');
+        $this->assertStringNotContainsString('data-session="'.$cancelled->id.'"', $html, 'Upcoming table: a cancelled class is not listed.');
     }
 
     public function test_alerts_and_instructor_announcements_are_shown(): void
