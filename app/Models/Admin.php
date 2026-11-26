@@ -26,4 +26,9 @@ class Admin extends Model
     {
         return $this->hasMany(ClassSession::class, 'created_by');
     }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
 }
