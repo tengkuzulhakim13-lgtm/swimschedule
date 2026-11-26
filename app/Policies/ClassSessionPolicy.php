@@ -29,4 +29,11 @@ class ClassSessionPolicy
     {
         return $actor->role === Role::Admin && $session->status === ClassSessionStatus::Scheduled;
     }
+
+    /** The roster and attendance of a session: only its assigned instructor or the admin (business rule 6). */
+    public function viewRoster(User $actor, ClassSession $session): bool
+    {
+        return $actor->role === Role::Admin
+            || ($actor->role === Role::Instructor && $actor->instructor !== null && $session->instructor_id === $actor->instructor->id);
+    }
 }

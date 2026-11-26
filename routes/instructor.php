@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Instructor\AvailabilityController;
 use App\Http\Controllers\Instructor\DashboardController;
+use App\Http\Controllers\Instructor\RosterController;
 use App\Http\Controllers\Instructor\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,6 @@ Route::middleware(['auth', 'active', 'role:'.Role::Instructor->value])
         Route::delete('/availability/{availability}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
 
         Route::get('/schedule', ScheduleController::class)->name('schedule');
+
+        Route::get('/roster', RosterController::class)->name('roster');
     });

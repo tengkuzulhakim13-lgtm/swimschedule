@@ -102,9 +102,11 @@ Format: `- [x] Step ID: short note (date)`
 
 - [x] G4: My schedule page `/instructor/schedule` (Figma I3): `Instructor\ScheduleController` with `ScheduleRequest` (`?view=week|month|list`, default week; `?date=`), `Instructor\ScheduleService`. Week: `<x-calendar.week>` Monday–Sunday with own sessions at their start times (rows = the week's start times, or 4 PM and 5 PM when empty), holidays in the week header. Month: `<x-calendar.month>` with "16:00 Beginner" labels and holidays. List: the month's own sessions (date with holiday note, time, class, pool, booked / capacity, status badge). Previous/next week or month. Cancelled sessions are shown as cancelled (week: greyed, dashed, struck through via a new optional `cancelled` flag on week events; month: "(cancelled)"; list: Cancelled badge). Holidays come from `public_holidays` only. Look: week and month screenshots as aisha at 1440 px match Figma I3. `SchedulePageTest` (only own sessions in all three views, week period and times, cancelled shown, holidays in week header and month with no HTTP call, bad view refused, sidebar link) passes; 378 tests. (2026-11-26)
 
+- [x] G5: Class roster page `/instructor/roster?session=id` (Figma I4): `Instructor\RosterController` with `RosterRequest` (unknown id → 404), `ClassSessionPolicy::viewRoster` (the session's assigned instructor or the admin; another instructor's session → 403), `Instructor\RosterService`, and the new `App\Services\EnrolmentService` (class numbers and the final test, computed, never stored: an enrolment's classes are its bookings that are not cancelled, ordered by session date, start time, then id; "Class N of M" = place in that order of the package's `total_classes`; the final test = the last one). Default session: the next own class from today, else the latest past one. Chips: own classes from a week back to two weeks ahead (up to 10) plus the chosen one. Table: booked swimmers (bookings not cancelled) with member, skill level, "Class N of M" with a Final test tag (and its result once given), attendance and remark. Look: screenshot as aisha at 1440 px matches Figma I4. `RosterPageTest` (another instructor's roster 403, unknown 404, cancelled bookings hidden, class numbers by date skipping a cancelled booking, Final test only on the last class, default session and own chips only, sidebar link) passes; 382 tests. (2026-11-26)
+
 ## Current step
 
-G5: Class roster page
+G6: Attendance and progress
 
 ## Notes and blockers
 
