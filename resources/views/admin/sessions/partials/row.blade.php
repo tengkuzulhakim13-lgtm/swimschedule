@@ -12,6 +12,9 @@
     <x-table.cell muted class="whitespace-nowrap">{{ $session->bookings_count }} / {{ $session->capacity }}</x-table.cell>
     <x-table.cell><x-session-status-badge :session="$session" /></x-table.cell>
     <x-table.actions>
+        @can('update', $session)
+            <x-table.action :href="route('admin.sessions.edit', $session)">Edit</x-table.action>
+        @endcan
         @can('cancel', $session)
             <x-confirm-action :action="route('admin.sessions.cancel', $session)" label="Cancel" title="Cancel this session?" confirm="Cancel session">
                 {{ $session->skillLevel->name }} on {{ $session->session_date->format('D j M') }} at {{ substr($session->start_time, 0, 5) }} ({{ $session->pool->name }}).

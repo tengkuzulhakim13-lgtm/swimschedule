@@ -42,6 +42,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         });
 
         Route::get('/sessions', [ClassSessionController::class, 'index'])->name('sessions.index');
+        Route::post('/sessions', [ClassSessionController::class, 'store'])->name('sessions.store');
+        Route::get('/sessions/{session}/edit', [ClassSessionController::class, 'edit'])->name('sessions.edit');
+        Route::put('/sessions/{session}', [ClassSessionController::class, 'update'])->name('sessions.update');
         Route::post('/sessions/{session}/cancel', SessionCancellationController::class)->name('sessions.cancel');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
