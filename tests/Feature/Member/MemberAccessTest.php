@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Enrolment;
 use App\Models\Payment;
 use App\Models\Swimmer;
+use App\Models\SwimmerCertificate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
@@ -58,6 +59,6 @@ class MemberAccessTest extends TestCase
 
     private function parameters(): array
     {
-        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id, 'booking' => Booking::factory()->create()->id, 'enrolment' => Enrolment::factory()->create()->id];
+        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id, 'booking' => Booking::factory()->create()->id, 'enrolment' => Enrolment::factory()->create()->id, 'certificate' => SwimmerCertificate::factory()->create()->id];
     }
 }

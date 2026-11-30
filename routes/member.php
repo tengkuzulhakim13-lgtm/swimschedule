@@ -7,6 +7,7 @@ use App\Http\Controllers\Member\BookPackageController;
 use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\CancelBookingController;
+use App\Http\Controllers\Member\CertificateController;
 use App\Http\Controllers\Member\DashboardController;
 use App\Http\Controllers\Member\PayByTransferController;
 use App\Http\Controllers\Member\PaymentController;
@@ -47,6 +48,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');
 
         Route::get('/progress', ProgressController::class)->name('progress');
+
+        Route::get('/certificates', [CertificateController::class, 'index'])->name('certificates.index');
+        Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments');
         Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');

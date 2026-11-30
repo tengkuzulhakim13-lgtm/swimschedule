@@ -55,6 +55,7 @@ return [
             ['label' => 'My schedule', 'path' => 'user/schedule', 'topbar' => true],
             ['label' => 'Payments', 'path' => 'user/payments', 'topbar' => true],
             ['label' => 'Progress', 'path' => 'user/progress'],
+            ['label' => 'Certificates', 'path' => 'user/certificates'],
             ['label' => 'Announcements', 'path' => 'notifications'],
             ['label' => 'Profile', 'path' => 'profile'],
         ],

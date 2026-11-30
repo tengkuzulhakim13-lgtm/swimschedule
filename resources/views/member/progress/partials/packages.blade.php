@@ -24,6 +24,9 @@
                     Final test: the last of the {{ $total }} classes, once they are booked.
                 @endif
             </p>
+            @if ($enrolment->certificate)
+                <a href="{{ route('member.certificates.show', $enrolment->certificate) }}" class="inline-block text-sm font-semibold text-primary hover:underline" data-certificate-link>View certificate {{ $enrolment->certificate->number() }}</a>
+            @endif
         </div>
     @empty
         <p class="text-sm text-muted">No packages yet.</p>

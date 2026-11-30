@@ -5,8 +5,8 @@ namespace App\Http\Requests\Member;
 use App\Models\Swimmer;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The member's Payments page (H9): a member with a profile. Every query is scoped to their own swimmers. */
-class PaymentsPageRequest extends FormRequest
+/** A member page that takes no input (Payments, pay by transfer, certificates): a member with a profile. Every query is scoped to their own swimmers. */
+class MemberPageRequest extends FormRequest
 {
     public function authorize(): bool
     {

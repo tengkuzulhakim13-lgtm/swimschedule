@@ -16,7 +16,7 @@ class RoleDashboardTest extends TestCase
     private const ROLES = [
         'admin' => ['admin.dashboard', 'Admin', ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Public holidays', 'Profile']],
         'instructor' => ['instructor.dashboard', 'Instructor', ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile']],
-        'member' => ['member.dashboard', 'User', ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Announcements', 'Profile']],
+        'member' => ['member.dashboard', 'User', ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Announcements', 'Profile']],
     ];
 
     protected function setUp(): void

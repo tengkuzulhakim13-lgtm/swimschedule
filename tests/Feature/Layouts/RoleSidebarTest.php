@@ -25,7 +25,7 @@ class RoleSidebarTest extends TestCase
     private const EXPECTED = [
         'admin' => ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Public holidays', 'Profile'],
         'instructor' => ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile'],
-        'member' => ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Announcements', 'Profile'],
+        'member' => ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Announcements', 'Profile'],
     ];
 
     public function test_each_role_shows_exactly_its_links_and_no_others(): void

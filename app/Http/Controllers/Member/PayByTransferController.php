@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Member;
 
 use App\Exceptions\PaymentProofRefused;
-use App\Http\Requests\Member\PaymentsPageRequest;
+use App\Http\Requests\Member\MemberPageRequest;
 use App\Http\Requests\Member\UploadProofRequest;
 use App\Models\Payment;
 use App\Services\PaymentProofService;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
 /** Pay by bank transfer (H10): the club's bank details and QR, the reference, and the proof upload for an own payment. */
 class PayByTransferController extends MemberPageController
 {
-    public function show(PaymentsPageRequest $request, Payment $payment, PaymentSettingsService $settings): View
+    public function show(MemberPageRequest $request, Payment $payment, PaymentSettingsService $settings): View
     {
         Gate::authorize('pay', $payment);
 

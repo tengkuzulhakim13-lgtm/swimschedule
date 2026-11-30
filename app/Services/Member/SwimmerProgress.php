@@ -52,7 +52,7 @@ class SwimmerProgress
     private function packages(Swimmer $swimmer): array
     {
         return $swimmer->enrolments()->where('status', '!=', EnrolmentStatus::Cancelled)
-            ->with(['package.skillLevel', 'bookings.classSession'])->latest('id')->get()
+            ->with(['package.skillLevel', 'bookings.classSession', 'certificate'])->latest('id')->get()
             ->map(function (Enrolment $enrolment) {
                 $classes = $this->enrolments->classes($enrolment);
 
