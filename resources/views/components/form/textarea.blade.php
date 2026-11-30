@@ -9,7 +9,7 @@
             'block w-full rounded-control border bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-muted',
             'focus:outline-2 focus:outline-offset-1 focus:outline-primary',
             'border-danger focus:border-danger' => $error,
-            'border-border focus:border-primary' => ! $error,
+            'border-field focus:border-primary' => ! $error,
         ]) }}
     >{{ $oldValue($value) }}</textarea>
 </x-form.field>

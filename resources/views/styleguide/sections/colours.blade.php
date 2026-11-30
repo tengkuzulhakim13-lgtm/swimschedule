@@ -2,12 +2,14 @@
     // Full class names are written out so Tailwind can find them.
     $colours = [
         ['Primary', 'primary', 'bg-primary'],
-        ['Accent', 'accent', 'bg-accent'],
+        ['Accent (bars, graphics)', 'accent', 'bg-accent'],
+        ['Accent text', 'accent-ink', 'bg-accent-ink'],
         ['Text (ink)', 'ink', 'bg-ink'],
         ['Muted text', 'muted', 'bg-muted'],
         ['Page background', 'page', 'bg-page'],
         ['Card background', 'card', 'bg-card'],
-        ['Border', 'border', 'bg-border'],
+        ['Border (cards, tables)', 'border', 'bg-border'],
+        ['Field border', 'field', 'bg-field'],
         ['Success', 'success', 'bg-success'],
         ['Warning', 'warning', 'bg-warning'],
         ['Danger', 'danger', 'bg-danger'],

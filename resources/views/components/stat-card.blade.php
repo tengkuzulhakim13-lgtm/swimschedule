@@ -5,6 +5,6 @@
     <p class="text-sm text-muted">{{ $label }}</p>
     <p class="mt-1 text-3xl font-bold text-ink">{{ $value }}</p>
     @if ($caption)
-        <p class="mt-1.5 text-xs text-accent">{{ $caption }}</p>
+        <p class="mt-1.5 text-xs text-accent-ink">{{ $caption }}</p>
     @endif
 </div>

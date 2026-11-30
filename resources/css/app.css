@@ -9,8 +9,9 @@
 }
 
 /*
- * SwimSchedule design tokens (web-design-document.md, section 8). I6: accent, muted, success, warning and
- * danger were darkened slightly so all text reaches 4.5:1 on white, the page colour and their own light tints.
+ * SwimSchedule design tokens (web-design-document.md, section 8). I6: muted, success, warning and danger were
+ * darkened slightly so all text reaches 4.5:1 on white, the page colour and their own light tints; teal text
+ * uses accent-ink (the bright accent stays for bars); form fields use the field border (3:1).
  * This block is the Tailwind config: use the generated classes
  * (bg-primary, text-ink, border-border, rounded-card, ...) and never
  * write hex colours in views. Spacing uses Tailwind's default 4px scale.
@@ -20,12 +21,14 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-primary: #0b6e99;
-    --color-accent: #14746c;
+    --color-accent: #1fb5a8; /* bars and graphics only */
+    --color-accent-ink: #14746c; /* teal TEXT (4.5:1 on white) */
     --color-ink: #0f2a3d;
     --color-muted: #576c7e;
     --color-page: #f3f7fa;
     --color-card: #ffffff;
-    --color-border: #d7e2ea;
+    --color-border: #d7e2ea; /* cards, tables, dividers */
+    --color-field: #868d92; /* input, select and textarea borders (3:1 on white and the page) */
     --color-success: #18784b;
     --color-warning: #916008;
     --color-danger: #c13131;

@@ -163,12 +163,14 @@ Figma updated 2026-11-19: the OTP timer now reads 01:00, the sign-up role field 
 | Token | Value |
 |---|---|
 | Primary | `#0B6E99` (water blue) |
-| Accent | `#14746C` (teal; Figma `#1FB5A8`, darkened in I6 so teal text reaches 4.5:1) |
+| Accent | `#1FB5A8` (teal) for bars and graphics only |
+| Accent text | `#14746C` (darker teal, token `accent-ink`) for teal TEXT such as stat-card captions; 5.61:1 on white |
 | Text (ink) | `#0F2A3D` |
 | Muted text | `#576C7E` (Figma `#5B7083`, darkened in I6 for 4.5:1 on tinted backgrounds) |
 | Page background | `#F3F7FA` |
 | Card background | `#FFFFFF` |
-| Border | `#D7E2EA` |
+| Border | `#D7E2EA` for cards, tables and dividers |
+| Field border | `#868D92` (token `field`) for input, select and textarea borders only; 3.37:1 on white, 3.12:1 on the page background |
 | Success / warning / danger | green `#18784B`, amber `#916008`, red `#C13131` (text; Figma `#1A8050`, `#996608`, `#C73333`, darkened in I6 so badge and banner text reaches 4.5:1 on its tint); light tints for badge backgrounds |
 | Font | Inter (fallback: system sans-serif) |
 | Corner radius | 8 px for inputs and buttons, 12 px for cards |

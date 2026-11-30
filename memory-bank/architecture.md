@@ -265,7 +265,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 |---|---|
 | `memory-bank/` | AI context: design document, tech stack, plan, progress, architecture |
 | `config/swimschedule.php` | App settings read via `config()`: `otp_expiry_seconds` (60), `admin.email`, `admin.password` (seeder only) |
-| `resources/css/app.css` | Tailwind v4 entry; the `@theme` block holds design tokens (accent, muted, success, warning, danger darkened in I6 for 4.5:1 text contrast); `[x-cloak]` rule for Alpine |
+| `resources/css/app.css` | Tailwind v4 entry; the `@theme` block holds design tokens (muted, success, warning, danger darkened in I6 for 4.5:1 text contrast; `accent-ink` for teal text, the bright `accent` for bars only; `field` for form field borders at 3:1); `[x-cloak]` rule for Alpine |
 | `resources/js/app.js` | Vite JS entry; starts Alpine.js. Feature modules are imported from here |
 | `tests/Feature/ConfigurationTest.php` | Confirms OTP expiry is 60 s, time zone is Asia/Kuala_Lumpur, admin seed keys exist |
 | `tests/Feature/HomePageSmokeTest.php` | Smoke test: the home page returns 200 OK |

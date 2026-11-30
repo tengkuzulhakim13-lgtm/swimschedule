@@ -57,7 +57,7 @@ class FormFieldComponentsTest extends TestCase
 
         $this->assertStringNotContainsString('aria-invalid', $html);
         $this->assertStringNotContainsString('text-danger', $html);
-        $this->assertStringContainsString('border-border', $html);
+        $this->assertStringContainsString('border-field', $html);
     }
 
     public function test_validation_errors_from_the_request_are_shown(): void

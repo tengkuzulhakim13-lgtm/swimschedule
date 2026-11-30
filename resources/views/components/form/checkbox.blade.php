@@ -8,7 +8,7 @@
             @checked($isChecked())
             @if ($describedBy()) aria-describedby="{{ $describedBy() }}" @endif
             @if ($error) aria-invalid="true" @endif
-            {{ $attributes->class('size-4 rounded border-border accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary') }}
+            {{ $attributes->class('size-4 rounded border-field accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary') }}
         >
         <label for="{{ $id }}" class="text-sm text-ink">{{ $label }}</label>
     </div>

@@ -34,7 +34,7 @@
                             'size-12 rounded-control border bg-card text-center text-xl font-semibold text-ink sm:size-13',
                             'focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary',
                             'border-danger' => $errors->has('code'),
-                            'border-border' => ! $errors->has('code'),
+                            'border-field' => ! $errors->has('code'),
                         ])
                     >
                 @endforeach

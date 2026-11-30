@@ -9,7 +9,7 @@
         <section class="flex aspect-[297/210] w-full flex-col items-center justify-between rounded-card border-8 border-double border-primary bg-card px-12 py-10 text-center" data-certificate data-print-landscape>
             <div>
                 <x-logo />
-                <p class="mt-6 text-sm font-semibold tracking-[0.3em] text-accent uppercase">Certificate of completion</p>
+                <p class="mt-6 text-sm font-semibold tracking-[0.3em] text-accent-ink uppercase">Certificate of completion</p>
             </div>
 
             <div class="space-y-4">
