@@ -418,7 +418,31 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/member/` | Figma S1, S2, 04, S3, S4, S5, S6 pages and partials (`dashboard`, `swimmers/`, `book/package`, `book/sessions`, `book/payment`, `book/confirmation`, `schedule/` with `print`, `bookings/reschedule`, `bookings/cancel`, `progress/`, `payments/` (index, receipt, pay), `certificates/` (index, printable show)); the print-only stylesheet has a named A4 landscape page for `[data-print-landscape]` (the certificate) |
 | `tests/Feature/Member/` | H1–H12 tests and `MemberAccessTest` (every `member.*` route: 403 for instructors and the admin, login for guests, no member or user id) |
 
-## 9. Change log
+## 9. Walkthrough (I9)
+
+Run on 2026-11-30 in headless Chrome, driven by a small Node script over the Chrome DevTools protocol (nothing installed), against a throwaway SQLite copy seeded with `migrate:fresh --seed` (sample data; never the MySQL database or `.env`; passwords for the copy set by environment variables). Messages went to the dev inbox; logins used the real flow (password, then the code from `/dev/messages`). One clean run, all 17 steps passed; no 5xx responses in the server log and no errors logged. No bugs found, so no fixes were needed.
+
+| # | Step | Result |
+|---|---|---|
+| 1 | Admin logs in with password and OTP | Pass: `/admin` |
+| 2 | Admin creates a class session (Beginner, Aisha, Pool A, in three days, 19:00–20:00, 6 seats) | Pass: "The session was created." and listed |
+| 3 | Instructor (aisha) logs in | Pass: `/instructor` |
+| 4 | Instructor sets availability (in four days, 08:00–09:00, quota 4) | Pass: "The time slot was saved." |
+| 5 | A new member signs up | Pass: Link Telegram page, "Your account was created…" |
+| 6 | The new member links Telegram (Simulate link, local only) | Pass: "Telegram linked (simulated)…" |
+| 7 | Before approval, login leads only to "Waiting for approval" | Pass: `/account/pending` |
+| 8 | Admin approves the registration | Pass: "walk.tester is approved and can now log in." |
+| 9 | The member logs in with the OTP from `/dev/messages` | Pass: member dashboard `/user` |
+| 10 | The member adds a swimmer | Pass: "Walk Junior was added." |
+| 11 | The member books a class (Learn to Swim (Beginner), one class) and chooses Pay later | Pass: "Booking confirmed" |
+| 12 | The member pays by bank transfer: Pay now, uploads a PNG proof | Pass: "Thanks, your proof was received…" (Pending) |
+| 13 | Admin opens the payment waiting for check and marks it paid | Pass: "Payment SS-000010 is marked as paid…" |
+| 14 | The member sees Paid and opens the receipt | Pass: "Payment receipt" |
+| 15 | Instructor marks Iman Raj Present on all ten classes of the course (from the schedule list's Roster links) | Pass: 10 classes saved |
+| 16 | Instructor ticks Pass on the final test | Pass: "Iman Raj passed. Certificate SS-C-000002 was issued…" |
+| 17 | The parent (kumar) opens the certificate | Pass: certificate page with Iman Raj, Learn to Swim (Beginner), Beginner |
+
+## 10. Change log
 | Date | Change |
 |---|---|
 | 2026-11-30 | I1–I6 (Phase I, no schema changes). I1: `<x-flash>` in the guest, app and wizard layouts is the only place session messages show (success, refused, validation summary; escaped); sign-up and booking step 1 now confirm the save. I2: friendly 403, 404, 419 and 500 pages in the app layout when signed in and the guest layout otherwise, no exception details; `Route::fallback(FallbackController)` keeps the session for unknown addresses and 405 for other verbs. I3: `<x-empty-state>`, every list says when it is empty and offers the next step; a test opens every GET page of each role on an empty database. I4: `<x-confirm-action>` with the `confirmDialog` Alpine module is the one dialog for delete, cancel, reject and deactivate (focus trapped and returned, Escape closes); Deactivate, Reject proof and the member's cancel now ask first. I5: below `lg` the sidebar is a top bar with a Menu button; the table scroll box is `relative`; no page scrolls sideways at 390 px. I6: tokens accent, muted, success, warning and danger darkened so all text reaches 4.5:1 (web-design-document.md §8 updated); 2 px primary focus outline on fields and booking cards; skip link; the role in the page title. Checked in headless Chrome on a throwaway SQLite copy (not MySQL). `php artisan test`: 502 tests pass; Pint clean; `npm run build` succeeds. |
