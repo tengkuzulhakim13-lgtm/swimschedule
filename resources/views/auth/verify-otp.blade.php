@@ -32,7 +32,7 @@
                         x-on:paste="paste($event)"
                         @class([
                             'size-12 rounded-control border bg-card text-center text-xl font-semibold text-ink sm:size-13',
-                            'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft',
+                            'focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary',
                             'border-danger' => $errors->has('code'),
                             'border-border' => ! $errors->has('code'),
                         ])

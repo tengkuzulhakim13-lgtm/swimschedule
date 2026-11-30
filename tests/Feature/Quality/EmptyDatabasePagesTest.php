@@ -10,8 +10,6 @@ use App\Models\Package;
 use App\Models\Swimmer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\Route;
-use Illuminate\Support\Facades\Route as Router;
 use Tests\TestCase;
 
 /**
@@ -21,22 +19,11 @@ use Tests\TestCase;
 class EmptyDatabasePagesTest extends TestCase
 {
     use RefreshDatabase;
-
-    /** Pages that are not HTML pages (files) and need a record to exist. */
-    private const NOT_PAGES = ['payment-qr'];
+    use VisitsRolePages;
 
     /** Pages that hold only a form, no list, so they have no empty state. */
     private const FORM_PAGES = [
         'admin.skill-levels.create', 'admin.pools.create', 'admin.packages.create', 'admin.payment-settings.edit', 'profile.show',
-    ];
-
-    /** Extra query strings: tabs and views of pages that show different lists. */
-    private const VARIANTS = [
-        'admin.bookings.index' => [['tab' => 'reschedule'], ['tab' => 'waitlist']],
-        'admin.users.index' => [['role' => 'instructor'], ['role' => 'member'], ['search' => 'nobody']],
-        'admin.payments.index' => [['status' => 'pending_verification'], ['search' => 'nobody']],
-        'instructor.schedule' => [['view' => 'week'], ['view' => 'month'], ['view' => 'list']],
-        'member.schedule' => [['tab' => 'upcoming'], ['tab' => 'past'], ['tab' => 'cancelled']],
     ];
 
     protected function setUp(): void
@@ -109,33 +96,18 @@ class EmptyDatabasePagesTest extends TestCase
     {
         $visited = 0;
 
-        foreach ($this->pagesFor($prefix) as $name) {
-            foreach ([[], ...self::VARIANTS[$name] ?? []] as $query) {
-                $url = route($name, $query);
-                $response = $this->actingAs($user)->followingRedirects()->get($url);
+        foreach ($this->urlsFor($prefix) as [$name, $url]) {
+            $response = $this->actingAs($user)->followingRedirects()->get($url);
 
-                $this->assertSame(200, $response->status(), "{$url} answered {$response->status()} on an empty database.");
-                $this->assertStringNotContainsString('data-error-page', $response->getContent(), "{$url} ended on an error page.");
+            $this->assertSame(200, $response->status(), "{$url} answered {$response->status()} on an empty database.");
+            $this->assertStringNotContainsString('data-error-page', $response->getContent(), "{$url} ended on an error page.");
 
-                if (! in_array($name, self::FORM_PAGES, true)) {
-                    $this->assertStringContainsString('data-empty-state', $response->getContent(), "{$url} shows no empty-state message.");
-                }
-                $visited++;
+            if (! in_array($name, self::FORM_PAGES, true)) {
+                $this->assertStringContainsString('data-empty-state', $response->getContent(), "{$url} shows no empty-state message.");
             }
+            $visited++;
         }
 
         $this->assertGreaterThan(5, $visited);
-    }
-
-    /** @return list<string> GET route names of the role, plus the shared pages, that need no record. */
-    private function pagesFor(string $prefix): array
-    {
-        return collect(Router::getRoutes()->getRoutes())
-            ->filter(fn (Route $route) => in_array('GET', $route->methods(), true) && $route->getName() !== null)
-            ->filter(fn (Route $route) => str_starts_with($route->getName(), $prefix) || in_array($route->getName(), ['dashboard', 'profile.show', 'notifications.index'], true))
-            ->reject(fn (Route $route) => in_array($route->getName(), self::NOT_PAGES, true) || $route->parameterNames() !== [])
-            ->map(fn (Route $route) => $route->getName())
-            ->values()
-            ->all();
     }
 }

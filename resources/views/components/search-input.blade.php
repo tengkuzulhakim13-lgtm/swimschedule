@@ -14,7 +14,7 @@
         placeholder="{{ $placeholder }}"
         {{ $attributes->except('class')->class(
             'block w-full rounded-control border border-border bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-muted '
-            .'focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none'
+            .'focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary'
         ) }}
     >
 </div>

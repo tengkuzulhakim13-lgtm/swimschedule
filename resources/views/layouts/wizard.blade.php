@@ -9,9 +9,10 @@
 @endphp
 
 <x-layouts::document :title="$title">
+    <x-skip-link />
     <x-wizard-topbar :user-name="$userName" :current="$currentPath" />
 
-    <main class="mx-auto w-full max-w-250 px-4 py-8 sm:px-6 sm:py-10">
+    <main id="main" tabindex="-1" class="focus:outline-none mx-auto w-full max-w-250 px-4 py-8 sm:px-6 sm:py-10">
         <x-step-indicator :steps="$steps" :current="$step" />
 
         <x-page-header :title="$title" :subtitle="$subtitle" class="mt-6" />

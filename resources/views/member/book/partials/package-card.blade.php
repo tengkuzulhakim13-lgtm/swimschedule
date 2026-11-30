@@ -1,7 +1,7 @@
 {{-- One package as a radio card: name, price for the whole course, number of classes and difficulty. --}}
 @php($checked = (string) old('package_id', $packageId) === (string) $package->id)
 
-<label class="group flex cursor-pointer flex-col rounded-card border border-border bg-card p-6 transition-colors hover:border-primary/60 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-primary-soft" data-package="{{ $package->id }}">
+<label class="group flex cursor-pointer flex-col rounded-card border border-border bg-card p-6 transition-colors hover:border-primary/60 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary" data-package="{{ $package->id }}">
     <input type="radio" name="package_id" value="{{ $package->id }}" class="sr-only" @checked($checked)>
 
     <span class="flex items-start justify-between gap-3">

@@ -16,12 +16,12 @@
     <x-table.cell>
         <label for="remark-{{ $booking->id }}" class="sr-only">Progress remark for {{ $booking->swimmer->full_name }}</label>
         <input id="remark-{{ $booking->id }}" name="remark[{{ $booking->id }}]" form="attendance-form" value="{{ $booking->progress_remark }}" placeholder="Add remark" maxlength="500" @disabled(! $canMark)
-            class="block w-full min-w-48 rounded-control border border-border bg-card px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none disabled:bg-page">
+            class="block w-full min-w-48 rounded-control border border-border bg-card px-3 py-1.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary disabled:bg-page">
     </x-table.cell>
     <x-table.cell>
         <label for="level-{{ $booking->id }}" class="sr-only">Skill level of {{ $booking->swimmer->full_name }}</label>
         <select id="level-{{ $booking->id }}" name="level[{{ $booking->id }}]" form="attendance-form" @disabled(! $canMark)
-            class="block rounded-control border border-border bg-card px-3 py-1.5 text-sm text-ink focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none disabled:bg-page">
+            class="block rounded-control border border-border bg-card px-3 py-1.5 text-sm text-ink focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary disabled:bg-page">
             @foreach ($levels as $id => $name)
                 <option value="{{ $id }}" @selected((int) $booking->swimmer->skill_level_id === (int) $id)>{{ $name }}</option>
             @endforeach

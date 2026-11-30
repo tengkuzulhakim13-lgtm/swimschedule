@@ -65,7 +65,7 @@ class ErrorPagesTest extends TestCase
 
         $this->actingAs($member->user)->get(route('admin.dashboard'))->assertForbidden()
             ->assertSee('data-error-page="403"', false)
-            ->assertSee('<title>Access denied · '.config('app.name').'</title>', false)
+            ->assertSee('<title>Access denied · User · '.config('app.name').'</title>', false)
             ->assertSee('Back to dashboard');
     }
 

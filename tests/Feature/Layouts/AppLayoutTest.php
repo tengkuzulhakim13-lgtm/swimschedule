@@ -21,7 +21,7 @@ class AppLayoutTest extends TestCase
             .'<p>Page body</p></x-layouts::app>'
         );
 
-        $this->assertStringContainsString('<title>Dashboard · '.config('app.name').'</title>', $html);
+        $this->assertStringContainsString('<title>Dashboard · Admin · '.config('app.name').'</title>', $html);
         $this->assertMatchesRegularExpression('#<aside.*'.config('app.name').'.*Admin.*<nav aria-label="Main".*User management.*</nav>.*</aside>#s', $html);
         $this->assertMatchesRegularExpression('#<main.*<header.*<h1[^>]*>Dashboard</h1>.*Overview.*New class.*</header>.*Page body.*</main>#s', $html);
         $this->assertStringNotContainsString('x-slot', $html);

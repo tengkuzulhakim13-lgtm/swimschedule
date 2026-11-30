@@ -16,6 +16,7 @@
 ])
 
 <x-layouts::document :title="$title ?? $heading" class="flex flex-col lg:flex-row">
+    <x-skip-link />
     <aside class="flex shrink-0 flex-col justify-center gap-4 bg-primary px-6 py-8 sm:px-10 lg:w-4/9 lg:gap-7 lg:px-16">
         <x-logo tone="light" size="lg" />
         @if ($brandHeading)
@@ -24,7 +25,7 @@
         <p class="max-w-md text-sm text-white/85 sm:text-base">{{ $brandText }}</p>
     </aside>
 
-    <main class="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+    <main id="main" tabindex="-1" class="focus:outline-none flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <x-card :padded="false" @class(['w-full', 'max-w-140' => $wide, 'max-w-110' => ! $wide])>
             <div class="p-6 sm:p-10">
                 <h1 class="text-3xl font-bold text-ink">{{ $heading }}</h1>

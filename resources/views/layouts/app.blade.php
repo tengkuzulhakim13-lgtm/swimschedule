@@ -10,12 +10,15 @@
 
 @php
     $role ??= auth()->user()?->role?->value;
+    // The role in the browser title keeps titles unique across roles ("Dashboard · Admin", I6).
+    $roleLabel = $role ? config("navigation.{$role}.label") : null;
 @endphp
 
-<x-layouts::document :title="$title" class="flex flex-col lg:flex-row">
+<x-layouts::document :title="$roleLabel ? $title.' · '.$roleLabel : $title" class="flex flex-col lg:flex-row">
+    <x-skip-link />
     <x-role-sidebar :role="$role" :current="$currentPath" />
 
-    <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
+    <main id="main" tabindex="-1" class="focus:outline-none min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
         <x-page-header :title="$title" :subtitle="$subtitle">
             @isset($actions)
                 <x-slot:actions>{{ $actions }}</x-slot>

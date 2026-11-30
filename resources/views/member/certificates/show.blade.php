@@ -1,6 +1,6 @@
 {{-- One certificate (H12): the stored swimmer name, level, package and date with the number; prints on one A4 landscape page (browser print, no PDF library). --}}
 <x-layouts::document :title="'Certificate '.$certificate->number()" class="bg-page">
-    <main class="mx-auto max-w-275 space-y-6 px-6 py-8" x-data="printPage">
+    <main id="main" class="mx-auto max-w-275 space-y-6 px-6 py-8" x-data="printPage">
         <div class="flex items-center justify-between gap-4" data-no-print>
             <x-button variant="secondary" :href="route('member.certificates.index')">Back to Certificates</x-button>
             <x-button type="button" x-on:click="print()" data-print>Print or save as PDF</x-button>

@@ -4,7 +4,7 @@
 @endphp
 
 <x-layouts::document :title="'My schedule - '.$titles[$tab]" class="bg-card">
-    <main class="mx-auto max-w-250 space-y-6 px-6 py-8" x-data="printPage(true)" data-print-view>
+    <main id="main" class="mx-auto max-w-250 space-y-6 px-6 py-8" x-data="printPage(true)" data-print-view>
         <div class="flex items-center justify-between gap-4" data-no-print>
             <x-button variant="secondary" :href="route('member.schedule', ['tab' => $tab])">Back to My schedule</x-button>
             <x-button type="button" x-on:click="print()">Print or save as PDF</x-button>

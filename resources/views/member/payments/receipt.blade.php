@@ -2,7 +2,7 @@
 @php($enrolment = $payment->enrolment)
 
 <x-layouts::document :title="'Receipt '.$payment->reference()" class="bg-card">
-    <main class="mx-auto max-w-200 space-y-6 px-6 py-8" x-data="printPage" data-receipt>
+    <main id="main" class="mx-auto max-w-200 space-y-6 px-6 py-8" x-data="printPage" data-receipt>
         <div class="flex items-center justify-between gap-4" data-no-print>
             <x-button variant="secondary" :href="route('member.payments')">Back to Payments</x-button>
             <x-button type="button" x-on:click="print()">Print or save as PDF</x-button>

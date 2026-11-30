@@ -9,7 +9,8 @@
 }
 
 /*
- * SwimSchedule design tokens (web-design-document.md, section 8).
+ * SwimSchedule design tokens (web-design-document.md, section 8). I6: accent, muted, success, warning and
+ * danger were darkened slightly so all text reaches 4.5:1 on white, the page colour and their own light tints.
  * This block is the Tailwind config: use the generated classes
  * (bg-primary, text-ink, border-border, rounded-card, ...) and never
  * write hex colours in views. Spacing uses Tailwind's default 4px scale.
@@ -19,15 +20,15 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-primary: #0b6e99;
-    --color-accent: #1fb5a8;
+    --color-accent: #14746c;
     --color-ink: #0f2a3d;
-    --color-muted: #5b7083;
+    --color-muted: #576c7e;
     --color-page: #f3f7fa;
     --color-card: #ffffff;
     --color-border: #d7e2ea;
-    --color-success: #1a8050;
-    --color-warning: #996608;
-    --color-danger: #c73333;
+    --color-success: #18784b;
+    --color-warning: #916008;
+    --color-danger: #c13131;
 
     /* Light tints for badge and banner backgrounds, derived from the colours above. */
     --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, white);
