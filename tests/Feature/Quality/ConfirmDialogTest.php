@@ -83,7 +83,7 @@ class ConfirmDialogTest extends TestCase
 
     public function test_cancelling_a_booking_asks_first(): void
     {
-        ClassSession::factory()->create(['session_date' => '2026-12-05']);
+        $session = ClassSession::factory()->create(['session_date' => '2026-12-05']);
         $booking = Booking::factory()->create(['class_session_id' => $session->id]);
 
         $this->assertConfirmed($booking->swimmer->member->user, route('member.bookings.cancel', $booking), 1);
