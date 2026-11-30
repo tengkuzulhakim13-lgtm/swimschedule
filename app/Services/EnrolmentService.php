@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Enrolment;
@@ -38,6 +39,21 @@ class EnrolmentService
     public function isFinalTest(Booking $booking): bool
     {
         return $this->classes($booking->enrolment)->last()?->id === $booking->id;
+    }
+
+    /**
+     * How many more classes the enrolment may book (H11, business rule 16): the package's classes
+     * minus its bookings that are not cancelled and not marked Absent (a missed class can be
+     * booked again), never below 0.
+     */
+    public function classesLeft(Enrolment $enrolment): int
+    {
+        $counted = $enrolment->bookings()
+            ->where('status', '!=', BookingStatus::Cancelled)
+            ->where(fn ($query) => $query->whereNull('attendance_status')->orWhere('attendance_status', '!=', AttendanceStatus::Absent))
+            ->count();
+
+        return max(0, $this->totalClasses($enrolment) - $counted);
     }
 
     /** The package's number of classes (the "of 10"). */

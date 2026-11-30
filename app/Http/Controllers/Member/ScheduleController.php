@@ -13,7 +13,7 @@ class ScheduleController extends MemberPageController
 
     public function index(ScheduleRequest $request): View
     {
-        return view('member.schedule.index', $this->data($request));
+        return view('member.schedule.index', [...$this->data($request), 'openEnrolments' => $this->schedule->openEnrolments($this->member($request))]);
     }
 
     public function print(ScheduleRequest $request): View

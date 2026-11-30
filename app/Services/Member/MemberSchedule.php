@@ -4,7 +4,9 @@ namespace App\Services\Member;
 
 use App\Enums\BookingStatus;
 use App\Enums\ClassSessionStatus;
+use App\Enums\EnrolmentStatus;
 use App\Models\Booking;
+use App\Models\Enrolment;
 use App\Models\Member;
 use App\Models\Swimmer;
 use App\Services\EnrolmentService;
@@ -42,6 +44,20 @@ class MemberSchedule
             $booking->class_number = $this->enrolments->classNumber($booking);
             $booking->is_final_test = $booking->class_number !== null && $this->enrolments->isFinalTest($booking);
         });
+    }
+
+    /**
+     * H11: the own swimmers' active enrolments that can still book classes, each with
+     * classes_left (package's classes minus bookings not cancelled and not absent).
+     */
+    public function openEnrolments(Member $member): Collection
+    {
+        return Enrolment::whereIn('swimmer_id', Swimmer::where('member_id', $member->id)->select('id'))
+            ->where('status', EnrolmentStatus::Active)
+            ->with(['swimmer', 'package'])->orderBy('id')->get()
+            ->each(fn (Enrolment $enrolment) => $enrolment->classes_left = $this->enrolments->classesLeft($enrolment))
+            ->filter(fn (Enrolment $enrolment) => $enrolment->classes_left > 0)
+            ->values();
     }
 
     private function active(Builder $query): Builder

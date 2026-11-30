@@ -37,14 +37,16 @@ class BookSessionsController extends BookingStepController
 
     public function select(SelectSessionRequest $request): RedirectResponse
     {
-        [$swimmer, $package] = $this->choices($this->member($request)) ?? [null, null];
+        $member = $this->member($request);
+        [$swimmer, $package] = $this->choices($member) ?? [null, null];
 
         if ($swimmer === null) {
             return $this->startAgain();
         }
 
         try {
-            $session = $this->selection->select($swimmer, $package, (int) $request->validated('session_id'));
+            $more = $this->wizard->enrolment($member) !== null;
+            $session = $this->selection->select($swimmer, $package, (int) $request->validated('session_id'), $this->wizard->limit($member, $package), $more);
         } catch (SessionSelectionRefused $refused) {
             return back()->with('error', $refused->getMessage());
         }

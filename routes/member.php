@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Member\BookingConfirmationController;
+use App\Http\Controllers\Member\BookMoreController;
 use App\Http\Controllers\Member\BookPackageController;
 use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/book/payment', [BookPaymentController::class, 'show'])->name('book.payment');
         Route::post('/book/payment', [BookPaymentController::class, 'store'])->name('book.payment.store');
         Route::get('/book/confirmation/{payment}', BookingConfirmationController::class)->name('book.confirmation');
+        Route::post('/enrolments/{enrolment}/book-more', [BookMoreController::class, 'start'])->name('enrolments.book-more');
+        Route::post('/book/more', [BookMoreController::class, 'store'])->name('book.more.store');
 
         Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
         Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');

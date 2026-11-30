@@ -32,15 +32,24 @@ class SessionSelection
         return $chosen;
     }
 
-    /** @throws SessionSelectionRefused */
-    public function select(Swimmer $swimmer, Package $package, int $sessionId): ClassSession
+    /**
+     * @param  int  $limit  how many classes may be chosen (the package's classes, or the classes left when booking more, H11)
+     *
+     * @throws SessionSelectionRefused
+     */
+    public function select(Swimmer $swimmer, Package $package, int $sessionId, int $limit, bool $more = false): ClassSession
     {
         $session = $this->sessions->find($package, $sessionId)
             ?? throw new SessionSelectionRefused(__('This class is not available to book.'));
         $chosen = $this->chosen($package);
 
         if (! $chosen->contains($session)) {
-            $this->refuseIfNotAllowed($swimmer, $package, $session, $chosen);
+            if ($chosen->count() >= $limit) {
+                throw new SessionSelectionRefused($more
+                    ? __('You can choose up to :total more classes for :package. Remove one to choose another.', ['total' => $limit, 'package' => $package->name])
+                    : __('You can choose up to :total classes for :package. Remove one to choose another.', ['total' => $limit, 'package' => $package->name]));
+            }
+            $this->refuseIfNotAllowed($swimmer, $session, $chosen);
             $this->wizard->keepSessions([...$this->wizard->sessionIds(), $session->id]);
         }
 
@@ -58,14 +67,13 @@ class SessionSelection
         return $session->session_date->format('D j M').', '.Carbon::parse($session->start_time)->format('g:i A');
     }
 
-    private function refuseIfNotAllowed(Swimmer $swimmer, Package $package, ClassSession $session, Collection $chosen): void
+    private function refuseIfNotAllowed(Swimmer $swimmer, ClassSession $session, Collection $chosen): void
     {
         $clash = $chosen->first(fn (ClassSession $other) => $this->overlaps($session, $other));
 
         $reason = match (true) {
             $session->booked_count >= $session->capacity => __('This class is full. The waitlist opens in a later step.'),
             $swimmer->bookings()->where('class_session_id', $session->id)->exists() => __(':name is already booked on this class.', ['name' => $swimmer->full_name]),
-            $chosen->count() >= $package->total_classes => __('You can choose up to :total classes for :package. Remove one to choose another.', ['total' => $package->total_classes, 'package' => $package->name]),
             $clash !== null => __('This class overlaps :when, which you already chose for :name.', ['when' => self::label($clash), 'name' => $swimmer->full_name]),
             default => null,
         };

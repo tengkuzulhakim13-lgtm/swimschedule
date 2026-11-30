@@ -32,6 +32,9 @@ class BookPaymentController extends BookingStepController
         if ($swimmer === null) {
             return $this->startAgain();
         }
+        if ($this->wizard->enrolment($member) !== null) {
+            return redirect()->route('member.book.sessions'); // booking more classes (H11) has no payment step
+        }
         if ($this->selection->chosen($package)->isEmpty()) {
             return redirect()->route('member.book.sessions')->with('error', __('Choose at least one class.'));
         }
@@ -46,6 +49,9 @@ class BookPaymentController extends BookingStepController
 
         if ($swimmer === null) {
             return $this->startAgain();
+        }
+        if ($this->wizard->enrolment($member) !== null) {
+            return redirect()->route('member.book.sessions'); // booking more classes (H11) has no payment step
         }
 
         try {
