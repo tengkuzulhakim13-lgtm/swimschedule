@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Member\BookingConfirmationController;
 use App\Http\Controllers\Member\BookPackageController;
+use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\DashboardController;
 use App\Http\Controllers\Member\SwimmerController;
@@ -28,4 +30,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/book/sessions', [BookSessionsController::class, 'show'])->name('book.sessions');
         Route::post('/book/sessions/select', [BookSessionsController::class, 'select'])->name('book.sessions.select');
         Route::post('/book/sessions/remove', [BookSessionsController::class, 'remove'])->name('book.sessions.remove');
+        Route::get('/book/payment', [BookPaymentController::class, 'show'])->name('book.payment');
+        Route::post('/book/payment', [BookPaymentController::class, 'store'])->name('book.payment.store');
+        Route::get('/book/confirmation/{payment}', BookingConfirmationController::class)->name('book.confirmation');
     });

@@ -19,6 +19,12 @@ class PaymentPolicy
         return $actor->role === Role::Admin;
     }
 
+    /** One payment (the booking confirmation, H5): the admin, or the member whose swimmer it is for. */
+    public function view(User $actor, Payment $payment): bool
+    {
+        return $actor->role === Role::Admin || $this->ownedBy($actor, $payment);
+    }
+
     public function update(User $actor, Payment $payment): bool
     {
         return $actor->role === Role::Admin;
@@ -36,7 +42,11 @@ class PaymentPolicy
             return false;
         }
 
-        return $actor->role === Role::Admin
-            || ($actor->role === Role::Member && $payment->enrolment?->swimmer?->member?->user_id === $actor->id);
+        return $actor->role === Role::Admin || $this->ownedBy($actor, $payment);
+    }
+
+    private function ownedBy(User $actor, Payment $payment): bool
+    {
+        return $actor->role === Role::Member && $payment->enrolment?->swimmer?->member?->user_id === $actor->id;
     }
 }

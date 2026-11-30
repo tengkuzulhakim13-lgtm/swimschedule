@@ -3,6 +3,7 @@
 namespace Tests\Feature\Member;
 
 use App\Enums\Role;
+use App\Models\Payment;
 use App\Models\Swimmer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,6 +56,6 @@ class MemberAccessTest extends TestCase
 
     private function parameters(): array
     {
-        return ['swimmer' => Swimmer::factory()->create()->id];
+        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id];
     }
 }
