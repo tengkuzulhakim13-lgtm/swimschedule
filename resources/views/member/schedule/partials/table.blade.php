@@ -8,4 +8,7 @@
     @foreach ($bookings as $booking)
         @include('member.schedule.partials.row')
     @endforeach
+    @if (! $printable && $tab === 'upcoming')
+        <x-slot:empty><x-button variant="secondary" :href="route('member.book.package')">Book a class</x-button></x-slot>
+    @endif
 </x-table>

@@ -5,7 +5,11 @@
     </x-slot>
 
     @if ($swimmers->isEmpty())
-        <x-card><p class="text-sm text-muted">No swimmers yet. Add your first swimmer below (a child, or yourself if you swim).</p></x-card>
+        <x-card>
+            <x-empty-state message="No swimmers yet. Add your first swimmer below (a child, or yourself if you swim).">
+                <x-button variant="secondary" href="#swimmer-form">Add swimmer</x-button>
+            </x-empty-state>
+        </x-card>
     @else
         <div class="grid gap-5 md:grid-cols-2" data-swimmers>
             @foreach ($swimmers as $swimmer)

@@ -1,7 +1,11 @@
 {{-- Certificates (H12): the member's own swimmers' certificates, newest first, each opening the printable certificate. --}}
 <x-layouts::app title="Certificates" subtitle="Certificates your swimmers earned by passing the final test">
     @if ($certificates->isEmpty())
-        <x-card><p class="text-sm text-muted">No certificates yet. A certificate is issued when a swimmer passes the final test of a package.</p></x-card>
+        <x-card>
+            <x-empty-state message="No certificates yet. A certificate is issued when a swimmer passes the final test of a package.">
+                <x-button variant="secondary" :href="route('member.progress')">View progress</x-button>
+            </x-empty-state>
+        </x-card>
     @else
         <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" data-certificates>
             @foreach ($certificates as $certificate)

@@ -1,6 +1,6 @@
 {{-- Reschedule requests: swimmer and member, class, current slot, requested slot, status and actions. --}}
 <x-card title="Reschedule requests" :padded="false" data-table="reschedule">
-    <x-table :headers="['Swimmer', 'Class', 'Current slot', 'Requested slot', 'Status', 'Actions']" empty-message="No reschedule requests.">
+    <x-table :headers="['Swimmer', 'Class', 'Current slot', 'Requested slot', 'Status', 'Actions']" empty-message="No reschedule requests. Requests from users appear here for you to approve or reject.">
         @foreach ($rows as $reschedule)
             <tr data-reschedule="{{ $reschedule->id }}">
                 <x-table.cell>

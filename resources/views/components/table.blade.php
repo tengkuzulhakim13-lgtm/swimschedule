@@ -27,7 +27,7 @@
             @if ($slot->isEmpty())
                 <tr>
                     <td colspan="{{ max(count($headers), 1) }}" class="px-5 py-10 text-center">
-                        <p class="text-muted">{{ $emptyMessage }}</p>
+                        <p class="text-muted" data-empty-state>{{ $emptyMessage }}</p>
                         @isset($empty)
                             <div class="mt-4">{{ $empty }}</div>
                         @endisset

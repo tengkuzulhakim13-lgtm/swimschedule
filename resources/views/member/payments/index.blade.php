@@ -8,10 +8,11 @@
     </div>
 
     <x-card title="Payment history" :padded="false" data-history>
-        <x-table :headers="['Reference', 'Package', 'Swimmer', 'Amount', 'Method', 'Date', 'Status', 'Actions']" empty-message="No payments yet. Book a class to get started.">
+        <x-table :headers="['Reference', 'Package', 'Swimmer', 'Amount', 'Method', 'Date', 'Status', 'Actions']" empty-message="No payments yet. A payment is added when you book a package.">
             @foreach ($payments as $payment)
                 @include('member.payments.partials.row')
             @endforeach
+            <x-slot:empty><x-button variant="secondary" :href="route('member.book.package')">Book a class</x-button></x-slot>
         </x-table>
     </x-card>
 </x-layouts::app>

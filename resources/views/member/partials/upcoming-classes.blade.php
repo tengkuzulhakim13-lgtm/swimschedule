@@ -16,5 +16,6 @@
                 <x-table.cell><x-badge :status="$booking->status->value" /></x-table.cell>
             </tr>
         @endforeach
+        <x-slot:empty><x-button variant="secondary" :href="route('member.book.package')">Book a class</x-button></x-slot>
     </x-table>
 </x-card>

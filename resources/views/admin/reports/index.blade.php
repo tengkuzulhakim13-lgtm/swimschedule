@@ -20,6 +20,9 @@
         </x-card>
 
         <x-card title="Instructor workload (classes this month)" data-workload>
+            @if (count($workload) === 0)
+                <x-empty-state message="No instructors yet." />
+            @endif
             <div class="space-y-3">
                 @foreach ($workload as $row)
                     <x-meter-row :label="$row['name']" :value="$row['classes']" :max="max(1, $workload[0]['classes'] ?? 1)" />

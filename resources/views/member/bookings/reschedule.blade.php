@@ -13,7 +13,7 @@
     @include('member.bookings.partials.class-summary', ['title' => 'Current class'])
 
     @if ($sessions->isEmpty())
-        <x-banner type="warning" data-no-instructor>No other {{ $booking->classSession->skillLevel->name }} classes are available right now. Please check again later.</x-banner>
+        <x-banner type="warning" data-no-instructor data-empty-state>No other {{ $booking->classSession->skillLevel->name }} classes are available right now. Please check again later.</x-banner>
     @endif
 
     <x-card title="Other {{ $booking->classSession->skillLevel->name }} classes" :padded="false" data-options>

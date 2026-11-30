@@ -15,7 +15,7 @@
         @forelse ($instructor->certifications as $certification)
             @include('admin.instructors.partials.certification-item')
         @empty
-            <li class="py-3 text-sm text-muted">No certifications yet.</li>
+            <li class="py-3 text-sm text-muted" data-empty-state>No certifications yet.</li>
         @endforelse
     </ul>
 

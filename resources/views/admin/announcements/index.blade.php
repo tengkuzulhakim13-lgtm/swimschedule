@@ -11,7 +11,7 @@
         </x-card>
 
         <x-card title="Published announcements" :padded="false">
-            <x-table :headers="['Title', 'Audience', 'Event date', 'Status', 'Actions']" empty-message="Nothing published yet.">
+            <x-table :headers="['Title', 'Audience', 'Event date', 'Status', 'Actions']" empty-message="Nothing published yet. Use the Create announcement form to publish the first one.">
                 @foreach ($announcements as $announcement)
                     @include('admin.announcements.partials.row')
                 @endforeach

@@ -14,10 +14,13 @@
     </x-filter-bar>
 
     <x-card title="All users" :padded="false">
-        <x-table :headers="['Name', 'Email', 'Role', 'Status', 'Actions']" empty-message="No users match this search.">
+        <x-table :headers="['Name', 'Email', 'Role', 'Status', 'Actions']" :empty-message="$search || $role ? 'No users match this search.' : 'No users yet. Instructors and users appear here after they sign up.'">
             @foreach ($users as $user)
                 @include('admin.users.partials.row')
             @endforeach
+            @if ($search || $role)
+                <x-slot:empty><x-button variant="secondary" :href="route('admin.users.index')">Show all users</x-button></x-slot>
+            @endif
         </x-table>
     </x-card>
 

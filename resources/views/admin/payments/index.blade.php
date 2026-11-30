@@ -15,10 +15,13 @@
     </x-filter-bar>
 
     <x-card title="Payment records" :padded="false">
-        <x-table :headers="['Reference', 'Swimmer', 'Package', 'Amount', 'Method', 'Date', 'Status', 'Actions']" empty-message="No payments match this search.">
+        <x-table :headers="['Reference', 'Swimmer', 'Package', 'Amount', 'Method', 'Date', 'Status', 'Actions']" :empty-message="$search || $status ? 'No payments match this search.' : 'No payments yet. A payment is created when a user books a package.'">
             @foreach ($payments as $payment)
                 @include('admin.payments.partials.row')
             @endforeach
+            @if ($search || $status)
+                <x-slot:empty><x-button variant="secondary" :href="route('admin.payments.index')">Show all payments</x-button></x-slot>
+            @endif
         </x-table>
     </x-card>
 

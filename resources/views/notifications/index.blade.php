@@ -14,7 +14,7 @@
             </x-slot>
 
             @if ($notifications->isEmpty())
-                <p class="border-t border-border px-5 py-6 text-sm text-muted">You have no notifications yet.</p>
+                <p class="border-t border-border px-5 py-6 text-sm text-muted" data-empty-state>You have no notifications yet.</p>
             @else
                 <ul>
                     @foreach ($notifications as $notification)
@@ -29,7 +29,7 @@
                 @forelse ($announcements as $announcement)
                     <x-announcement-card :announcement="$announcement" />
                 @empty
-                    <p class="text-sm text-muted">There are no announcements right now.</p>
+                    <p class="text-sm text-muted" data-empty-state>There are no announcements right now.</p>
                 @endforelse
             </div>
         </x-card>

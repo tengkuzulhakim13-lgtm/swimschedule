@@ -14,6 +14,10 @@
             </x-slot>
         @endif
 
+        @if ($view !== 'list' && $sessions->isEmpty())
+            <p class="mb-4 text-sm text-muted" data-empty-state>No classes {{ $view === 'week' ? 'this week' : 'this month' }}. Use the arrows to look at other dates.</p>
+        @endif
+
         @if ($view === 'week')
             <x-calendar.week :start="$from" :times="$times" :events="$events" :holidays="$holidays" :prev-href="$prev" :next-href="$next" />
         @elseif ($view === 'month')

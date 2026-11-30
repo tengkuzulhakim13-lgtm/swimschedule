@@ -19,6 +19,7 @@
                     <x-table.cell><x-session-status-badge :session="$session" /></x-table.cell>
                 </tr>
             @endforeach
+            <x-slot:empty><x-button variant="secondary" :href="route('admin.sessions.index').'#create-session'">Create a session</x-button></x-slot>
         </x-table>
     </x-card>
 </x-layouts::app>

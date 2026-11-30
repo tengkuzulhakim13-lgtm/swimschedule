@@ -29,6 +29,8 @@
             @endif
         </div>
     @empty
-        <p class="text-sm text-muted">No packages yet.</p>
+        <x-empty-state message="No packages yet.">
+            <x-button variant="secondary" :href="route('member.book.package', ['swimmer' => $swimmer->id])">Book a class</x-button>
+        </x-empty-state>
     @endforelse
 </x-card>

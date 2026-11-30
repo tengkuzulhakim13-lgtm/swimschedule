@@ -1,6 +1,6 @@
 {{-- Waitlist: swimmer and member, class and slot, queue position and status. Offering places comes with Phase I. --}}
 <x-card title="Waitlist" :padded="false" data-table="waitlist">
-    <x-table :headers="['Swimmer', 'Class', 'Date', 'Position', 'Status']" empty-message="Nobody is waiting.">
+    <x-table :headers="['Swimmer', 'Class', 'Date', 'Position', 'Status']" empty-message="Nobody is waiting. Swimmers join the waitlist when a class is full.">
         @foreach ($rows as $entry)
             <tr data-waitlist="{{ $entry->id }}">
                 <x-table.cell>

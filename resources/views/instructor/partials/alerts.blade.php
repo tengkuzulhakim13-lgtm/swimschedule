@@ -14,7 +14,7 @@
             </li>
         @endforeach
         @if ($alerts->isEmpty() && $announcements->isEmpty())
-            <li class="py-3 text-sm text-muted">Nothing new.</li>
+            <li class="py-3 text-sm text-muted" data-empty-state>Nothing new.</li>
         @endif
     </ul>
     <a href="{{ route('notifications.index') }}" class="mt-3 inline-block text-sm font-medium text-primary hover:underline">All notifications and announcements</a>

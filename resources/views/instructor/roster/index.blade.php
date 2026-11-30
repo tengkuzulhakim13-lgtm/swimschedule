@@ -16,6 +16,10 @@
     @if ($session)
         @include('instructor.roster.partials.swimmers')
     @else
-        <x-card><p class="text-sm text-muted">You have no classes yet.</p></x-card>
+        <x-card>
+            <x-empty-state message="You have no classes yet. The admin assigns classes; setting your availability helps.">
+                <x-button variant="secondary" :href="route('instructor.availability.index')">Set availability</x-button>
+            </x-empty-state>
+        </x-card>
     @endif
 </x-layouts::app>

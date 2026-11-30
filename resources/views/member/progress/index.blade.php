@@ -1,7 +1,7 @@
 {{-- Progress and attendance (Figma S6): swimmer chips, stat cards, level steps, package progress, attendance history. --}}
 <x-layouts::app title="Progress and attendance" subtitle="Track skill level and class attendance">
     @if ($swimmer === null)
-        <x-banner type="warning">Add a swimmer to your account first. <a href="{{ route('member.swimmers.index') }}" class="font-semibold underline">Go to My swimmers</a></x-banner>
+        <x-banner type="warning" data-empty-state>Add a swimmer to your account first. <a href="{{ route('member.swimmers.index') }}" class="font-semibold underline">Go to My swimmers</a></x-banner>
     @else
         <nav class="flex flex-wrap gap-2" aria-label="Swimmers" data-swimmer-chips>
             @foreach ($swimmers as $own)

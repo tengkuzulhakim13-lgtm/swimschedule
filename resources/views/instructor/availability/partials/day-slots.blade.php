@@ -12,7 +12,7 @@
                 </div>
             </li>
         @empty
-            <li class="py-3 text-sm text-muted">No slots on this day.</li>
+            <li class="py-3 text-sm text-muted" data-empty-state>No slots on this day. Use the form to add one.</li>
         @endforelse
     </ul>
 </x-card>

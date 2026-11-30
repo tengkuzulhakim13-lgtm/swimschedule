@@ -10,7 +10,7 @@
     @include('member.book.partials.session-filters')
 
     @if ($listed->isEmpty())
-        <x-banner type="warning" data-no-instructor>
+        <x-banner type="warning" data-no-instructor data-empty-state>
             No instructor is available for {{ array_filter($filters) ? 'these filters' : $package->skillLevel->name.' classes right now' }}. Please choose another pool, date or time.
         </x-banner>
     @endif

@@ -1,6 +1,6 @@
 {{-- All bookings: swimmer and member, package, class, slot, instructor, payment, status and actions. --}}
 <x-card title="All bookings" :padded="false" data-table="all">
-    <x-table :headers="['Swimmer', 'Package', 'Class', 'Date', 'Instructor', 'Payment', 'Status', 'Actions']" empty-message="No bookings yet.">
+    <x-table :headers="['Swimmer', 'Package', 'Class', 'Date', 'Instructor', 'Payment', 'Status', 'Actions']" empty-message="No bookings yet. Bookings appear here when users book classes.">
         @foreach ($rows as $booking)
             <tr data-booking="{{ $booking->id }}">
                 <x-table.cell>

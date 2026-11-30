@@ -9,7 +9,7 @@
                 </p>
             </li>
         @empty
-            <li class="py-3 text-sm text-muted">No announcements yet.</li>
+            <li class="py-3 text-sm text-muted" data-empty-state>No announcements yet.</li>
         @endforelse
     </ul>
     <a href="{{ route('notifications.index') }}" class="mt-3 inline-block text-sm font-medium text-primary hover:underline">All notifications and announcements</a>

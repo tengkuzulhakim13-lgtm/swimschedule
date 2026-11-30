@@ -5,8 +5,10 @@
         <x-banner type="error" data-package-error>{{ $errors->first('package_id') }}</x-banner>
     @endif
 
-    @if ($swimmers->isEmpty())
-        <x-banner type="warning">Add a swimmer to your account first. <a href="{{ route('member.swimmers.index') }}" class="font-semibold underline">Go to My swimmers</a></x-banner>
+    @if ($packages->isEmpty())
+        <x-banner type="warning" data-empty-state>The club has no packages to book yet. Please check again later.</x-banner>
+    @elseif ($swimmers->isEmpty())
+        <x-banner type="warning" data-empty-state>Add a swimmer to your account first. <a href="{{ route('member.swimmers.index') }}" class="font-semibold underline">Go to My swimmers</a></x-banner>
     @else
         <form method="POST" action="{{ route('member.book.package.store') }}" class="space-y-6" novalidate>
             @csrf
