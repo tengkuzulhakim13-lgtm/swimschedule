@@ -6,10 +6,6 @@
     brand-heading="Forgot your password?"
     brand-text="Verify with a Telegram code, then choose a new password."
 >
-    @if (session('status'))
-        <x-banner class="mb-4">{{ session('status') }}</x-banner>
-    @endif
-
     <form method="POST" action="{{ route('password.code') }}" class="space-y-3" novalidate>
         @csrf
         <x-form.input name="email" label="Email" type="email" :value="$email" placeholder="name@example.com" autocomplete="email" required />

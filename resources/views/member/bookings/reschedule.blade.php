@@ -2,9 +2,6 @@
 @php($pending = $booking->rescheduleRequests->firstWhere('status', App\Enums\RescheduleStatus::Pending))
 
 <x-layouts::app title="Reschedule a class" subtitle="Choose another class. The club confirms the change." current-path="user/schedule">
-    @if (session('error'))
-        <x-banner type="error" data-refused>{{ session('error') }}</x-banner>
-    @endif
     @if ($errors->has('class_session_id'))
         <x-banner type="error">{{ $errors->first('class_session_id') }}</x-banner>
     @endif

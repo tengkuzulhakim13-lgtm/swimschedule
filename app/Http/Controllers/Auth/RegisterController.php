@@ -23,6 +23,6 @@ class RegisterController extends Controller
 
         $pending->remember($user);
 
-        return redirect()->route('telegram.link');
+        return redirect()->route('telegram.link')->with('status', __('Your account was created. Link Telegram next: your login codes are sent there.'));
     }
 }

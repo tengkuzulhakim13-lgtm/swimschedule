@@ -9,12 +9,6 @@
 <x-layouts::wizard :step="2" :title="$enrolment ? 'Book more classes' : 'Choose your sessions'" :user-name="$member->full_name" :subtitle="$subtitle">
     @include('member.book.partials.session-filters')
 
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-    @if (session('error'))
-        <x-banner type="error" data-refused>{{ session('error') }}</x-banner>
-    @endif
     @if ($listed->isEmpty())
         <x-banner type="warning" data-no-instructor>
             No instructor is available for {{ array_filter($filters) ? 'these filters' : $package->skillLevel->name.' classes right now' }}. Please choose another pool, date or time.

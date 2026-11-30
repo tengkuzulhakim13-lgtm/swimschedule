@@ -1,8 +1,5 @@
 {{-- Request leave (Figma I5): info banner, the new leave request form and the instructor's own leave history. --}}
 <x-layouts::app title="Request leave" subtitle="Mark days you are unavailable" current-path="instructor/leave">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
     <x-banner>Classes that fall on leave days will be reassigned by the admin.</x-banner>
 
     <div class="grid items-start gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">

@@ -23,6 +23,7 @@
         </x-page-header>
 
         <div class="mt-6 space-y-6">
+            <x-flash />
             {{ $slot }}
         </div>
     </main>

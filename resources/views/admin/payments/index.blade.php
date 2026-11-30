@@ -1,9 +1,5 @@
 {{-- Payments (Figma A6): four numbers, search and status chips, and the payment records. --}}
 <x-layouts::app title="Payments" subtitle="Record payments, check proofs of transfer and track outstanding amounts">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" data-stats>
         <x-stat-card label="Received this month" :value="'RM '.$stats['received']['amount']" :caption="$stats['received']['count'].' paid '.Str::plural('package', $stats['received']['count'])" />
         <x-stat-card label="Outstanding" :value="'RM '.$stats['outstanding']['amount']" :caption="$stats['outstanding']['count'].' not paid yet'" />

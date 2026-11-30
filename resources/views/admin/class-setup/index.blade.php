@@ -1,9 +1,5 @@
 {{-- Class setup (Figma A3): skill levels, pools, and packages and fees, each with Edit and Add. --}}
 <x-layouts::app title="Class setup" subtitle="Manage skill levels, pools and packages">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <x-card title="Skill levels" data-setup="skill-levels">
             <ul class="divide-y divide-border">

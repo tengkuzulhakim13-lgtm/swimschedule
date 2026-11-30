@@ -7,10 +7,6 @@
         </form>
     </x-slot>
 
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <x-card title="Notifications" :padded="false" data-notifications>
             <x-slot:actions>

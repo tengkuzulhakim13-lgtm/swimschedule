@@ -1,12 +1,5 @@
 {{-- User management (Figma A1): instructor and member accounts; the admin account is never listed. --}}
 <x-layouts::app title="User management" subtitle="Approve, edit and remove users">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-    @if (session('error'))
-        <x-banner type="error">{{ session('error') }}</x-banner>
-    @endif
-
     @if ($pendingCount > 0)
         <x-banner type="warning" data-pending-banner>
             {{ $pendingCount }} new {{ Str::plural('registration', $pendingCount) }} {{ $pendingCount === 1 ? 'is' : 'are' }} waiting for approval

@@ -33,6 +33,7 @@
                 @endif
 
                 <div class="mt-5">
+                    <x-flash class="mb-4" />
                     {{ $slot }}
                 </div>
 

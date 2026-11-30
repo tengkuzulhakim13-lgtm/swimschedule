@@ -1,12 +1,13 @@
 {{--
     Message banner: <x-banner type="warning">2 new registrations are waiting for approval</x-banner>
-    Types: info (default), warning, error. Errors are announced to screen readers immediately.
+    Types: info (default), success, warning, error. Errors are announced to screen readers immediately.
 --}}
 @props(['type' => 'info'])
 
 @php
     $types = [
         'info' => 'bg-primary-soft text-primary',
+        'success' => 'bg-success-soft text-success',
         'warning' => 'bg-warning-soft text-warning',
         'error' => 'bg-danger-soft text-danger',
     ];

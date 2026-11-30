@@ -1,9 +1,5 @@
 {{-- Payments (Figma S7): own totals and the payment history with Receipt / Pay now / Upload again. --}}
 <x-layouts::app title="Payments" subtitle="Payment status and receipts">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     <div class="grid gap-5 sm:grid-cols-3" data-stats>
         <x-stat-card label="Total paid" :value="'RM '.$totals['paid']" :caption="$totals['paidCount'].' '.Str::plural('payment', $totals['paidCount'])" data-stat="paid" />
         <x-stat-card label="Outstanding" :value="'RM '.$totals['outstanding']"

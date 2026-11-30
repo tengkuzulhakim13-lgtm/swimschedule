@@ -4,7 +4,6 @@
     :subtitle="$session ? $session->skillLevel->name.' - '.$session->session_date->format('D j M').', '.Carbon\Carbon::parse($session->start_time)->format('g:i A').' - '.$session->pool->name : 'No classes yet'"
     current-path="instructor/roster"
 >
-    @include('instructor.roster.partials.banners')
 
     <nav aria-label="Your classes" class="flex flex-wrap gap-3" data-session-chips>
         @foreach ($choices as $choice)

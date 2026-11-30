@@ -1,9 +1,5 @@
 {{-- Link Telegram (after sign-up, or after the password step when not linked yet). Not in Figma yet. --}}
 <x-layouts::guest title="Link Telegram" heading="Link Telegram" subheading="Login codes and class reminders are sent to you on Telegram.">
-    @if (session('status'))
-        <x-banner class="mb-4">{{ session('status') }}</x-banner>
-    @endif
-
     <dl class="space-y-3 rounded-control border border-border bg-page p-4 text-sm">
         <div class="flex justify-between gap-4">
             <dt class="text-muted">Your username</dt>

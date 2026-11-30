@@ -4,10 +4,6 @@
         <x-button :href="route('member.swimmers.index').'#swimmer-form'">+ Add swimmer</x-button>
     </x-slot>
 
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     @if ($swimmers->isEmpty())
         <x-card><p class="text-sm text-muted">No swimmers yet. Add your first swimmer below (a child, or yourself if you swim).</p></x-card>
     @else

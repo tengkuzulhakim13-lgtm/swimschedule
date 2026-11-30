@@ -17,6 +17,7 @@
         <x-page-header :title="$title" :subtitle="$subtitle" class="mt-6" />
 
         <div class="mt-6 space-y-6">
+            <x-flash />
             {{ $slot }}
         </div>
     </main>

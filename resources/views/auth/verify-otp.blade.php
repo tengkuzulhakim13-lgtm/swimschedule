@@ -6,9 +6,6 @@
     brand-heading="One more step to keep your account secure"
     brand-text="We send a one-time password to your linked Telegram account every time you log in."
 >
-    @if (session('status'))
-        <x-banner class="mb-4">{{ session('status') }}</x-banner>
-    @endif
     @error('resend')
         <x-banner type="warning" class="mb-4">{{ $message }}</x-banner>
     @enderror

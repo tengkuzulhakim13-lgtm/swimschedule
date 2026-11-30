@@ -10,7 +10,6 @@ use App\Services\Member\BookingWizard;
 use App\Services\Member\SwimmerService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Route;
 
 /** Booking step 1 (Figma 04): pick the swimmer and one package; the choice is kept in the session. */
 class BookPackageController extends MemberPageController
@@ -33,10 +32,9 @@ class BookPackageController extends MemberPageController
 
     public function store(ChoosePackageRequest $request): RedirectResponse
     {
-        $this->wizard->choose(Swimmer::findOrFail($request->validated('swimmer_id')), Package::findOrFail($request->validated('package_id')));
+        $package = Package::findOrFail($request->validated('package_id'));
+        $this->wizard->choose(Swimmer::findOrFail($request->validated('swimmer_id')), $package);
 
-        return Route::has('member.book.sessions')
-            ? redirect()->route('member.book.sessions')
-            : redirect()->route('member.book.package')->with('status', __('Package chosen. Choosing sessions comes next.'));
+        return redirect()->route('member.book.sessions')->with('status', __(':package chosen. Now choose the classes.', ['package' => $package->name]));
     }
 }

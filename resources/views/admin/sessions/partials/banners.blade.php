@@ -4,10 +4,6 @@
     conflict banner shows a placeholder message, in the place where real conflicts will appear.
 --}}
 <div class="space-y-3" data-banner-area>
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-
     @if (session('conflict'))
         <x-banner type="error" data-conflict-banner>{{ session('conflict') }}</x-banner>
     @else

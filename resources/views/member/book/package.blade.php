@@ -1,12 +1,6 @@
 {{-- Booking step 1 (Figma 04): the swimmer and one package (price, number of classes, difficulty), then Continue. --}}
 <x-layouts::wizard :step="1" title="Select your package" :user-name="$member->full_name"
     subtitle="Pick the package that suits your swimmer. You will choose class dates in the next step.">
-    @if (session('status'))
-        <x-banner>{{ session('status') }}</x-banner>
-    @endif
-    @if (session('error'))
-        <x-banner type="error">{{ session('error') }}</x-banner>
-    @endif
     @if ($errors->has('package_id'))
         <x-banner type="error" data-package-error>{{ $errors->first('package_id') }}</x-banner>
     @endif

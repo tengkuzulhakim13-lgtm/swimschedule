@@ -15,12 +15,6 @@
         @endforeach
     </nav>
 
-    @if (session('status'))
-        <x-banner data-no-print>{{ session('status') }}</x-banner>
-    @endif
-    @if (session('error'))
-        <x-banner type="error" data-no-print>{{ session('error') }}</x-banner>
-    @endif
     @include('member.schedule.partials.book-more')
 
     <x-banner data-no-print data-one-day-rule>Classes can be rescheduled or cancelled at least one day before the class.</x-banner>

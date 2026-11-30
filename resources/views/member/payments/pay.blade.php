@@ -5,12 +5,6 @@
 @endphp
 
 <x-layouts::app title="Pay by bank transfer" :subtitle="$payment->enrolment->package->name.' for '.$payment->enrolment->swimmer->full_name" current-path="user/payments">
-    @if (session('status'))
-        <x-banner data-uploaded>{{ session('status') }}</x-banner>
-    @endif
-    @if (session('error'))
-        <x-banner type="error">{{ session('error') }}</x-banner>
-    @endif
     @if ($status === App\Enums\PaymentStatus::Unpaid && filled($payment->admin_note))
         <x-banner type="error" data-admin-note>Your last proof was not accepted: {{ $payment->admin_note }} Please upload a new one.</x-banner>
     @endif
