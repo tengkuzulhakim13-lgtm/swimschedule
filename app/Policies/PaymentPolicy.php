@@ -25,6 +25,12 @@ class PaymentPolicy
         return $actor->role === Role::Admin || $this->ownedBy($actor, $payment);
     }
 
+    /** The member's receipt (H9): their own payment, once the admin marked it paid. */
+    public function receipt(User $actor, Payment $payment): bool
+    {
+        return $this->ownedBy($actor, $payment) && $payment->status === PaymentStatus::Paid;
+    }
+
     public function update(User $actor, Payment $payment): bool
     {
         return $actor->role === Role::Admin;

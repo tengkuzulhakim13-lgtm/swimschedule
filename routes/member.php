@@ -7,6 +7,7 @@ use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\CancelBookingController;
 use App\Http\Controllers\Member\DashboardController;
+use App\Http\Controllers\Member\PaymentController;
 use App\Http\Controllers\Member\ProgressController;
 use App\Http\Controllers\Member\RescheduleController;
 use App\Http\Controllers\Member\ScheduleController;
@@ -42,6 +43,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');
 
         Route::get('/progress', ProgressController::class)->name('progress');
+
+        Route::get('/payments', [PaymentController::class, 'index'])->name('payments');
+        Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
 
         Route::get('/bookings/{booking}/reschedule', [RescheduleController::class, 'create'])->name('bookings.reschedule');
         Route::post('/bookings/{booking}/reschedule', [RescheduleController::class, 'store'])->name('bookings.reschedule.store');

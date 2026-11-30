@@ -50,13 +50,14 @@ class RoleDashboardTest extends TestCase
         }
     }
 
-    public function test_pages_that_do_not_exist_yet_are_shown_as_soon_and_not_linked(): void
+    public function test_every_member_sidebar_item_is_a_real_link_once_its_page_exists(): void
     {
         $html = $this->actingAs($this->userWithRole('member'))->get(route('member.dashboard'))->getContent();
 
-        $this->assertStringNotContainsString('href="'.url('user/payments').'"', $html);
-        $this->assertMatchesRegularExpression('#<span aria-disabled="true"[^>]*>.*?data-nav-label>Payments</span>\s*<span class="text-xs">\(soon\)</span>#s', $html);
-        $this->assertSame(1, substr_count($html, '(soon)'), 'Payments is not built yet.');
+        foreach (['user/schedule', 'user/payments', 'user/progress'] as $path) {
+            $this->assertStringContainsString('href="'.url($path).'"', $html);
+        }
+        $this->assertSame(0, substr_count($html, '(soon)'), 'Every member page is built.');
     }
 
     public function test_a_member_is_shown_as_user(): void
