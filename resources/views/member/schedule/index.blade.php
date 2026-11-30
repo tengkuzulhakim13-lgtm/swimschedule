@@ -17,7 +17,7 @@
 
     @include('member.schedule.partials.book-more')
 
-    <x-banner data-no-print data-one-day-rule>Classes can be rescheduled or cancelled at least one day before the class.</x-banner>
+    <x-change-rule-banner data-no-print />
 
     <x-card :title="$titles[$tab]" :padded="false" data-schedule>
         @include('member.schedule.partials.table', ['printable' => false])

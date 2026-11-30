@@ -15,17 +15,17 @@ use Illuminate\Support\Facades\DB;
 /**
  * A member's reschedule request and cancellation (H7, business rule 3). Who may change which
  * booking is BookingPolicy::change; WHEN a booking may still be changed is decided only in
- * ensureCanChange(), which Phase I extends with the one-day rule. A request is saved as pending
- * (the admin decides in F12); a cancel keeps the row with status "cancelled" and, in the same
- * transaction, gives the freed seat to the waitlist (K2).
+ * ensureCanChange() (the one-day rule, K3). A request is saved as pending (the admin decides in
+ * F12); a cancel keeps the row with status "cancelled" and, in the same transaction, gives the
+ * freed seat to the waitlist (K2). The admin's own actions never call ensureCanChange().
  */
 class RescheduleService
 {
     public function __construct(private readonly RescheduleOptions $options, private readonly MemberNotifier $notifier, private readonly WaitlistService $waitlist) {}
 
     /**
-     * The one place for the timing rule. Now: the class must not have started yet.
-     * Phase I: also refuse less than one day before the class.
+     * The one place for the timing rule (business rule 3, K3): a member may reschedule or cancel
+     * only a class that starts at least config('swimschedule.change_notice_hours') hours (24) from now.
      *
      * @throws BookingChangeRefused
      */
@@ -33,9 +33,29 @@ class RescheduleService
     {
         $session = $booking->classSession;
         $start = $session->session_date->copy()->setTimeFromTimeString($session->start_time);
+        $hours = (int) config('swimschedule.change_notice_hours', 24);
+        $cutOff = $start->copy()->subHours($hours);
 
         if ($start->lte(now())) {
             throw new BookingChangeRefused(__('This class has already started, so it cannot be changed.'));
+        }
+
+        if (now()->gt($cutOff)) {
+            throw new BookingChangeRefused(__('Too late to change: classes can be rescheduled or cancelled up to :hours hours before they start. This class starts :start, so the cut-off was :cutoff. Please contact the club.', [
+                'hours' => $hours, 'start' => $start->format('D j M, g:i A'), 'cutoff' => $cutOff->format('D j M, g:i A'),
+            ]));
+        }
+    }
+
+    /** Why the booking can no longer be changed by the member, or null while it still can (for pages). */
+    public function refusal(Booking $booking): ?string
+    {
+        try {
+            $this->ensureCanChange($booking);
+
+            return null;
+        } catch (BookingChangeRefused $refused) {
+            return $refused->getMessage();
         }
     }
 

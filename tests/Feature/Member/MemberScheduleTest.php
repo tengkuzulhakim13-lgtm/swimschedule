@@ -78,7 +78,7 @@ class MemberScheduleTest extends TestCase
 
         $html = $this->actingAs($this->me->user)->get(route('member.schedule'))->assertOk()
             ->assertSee('Class 2 of 10')->assertSee('Class 3 of 10')->assertDontSee('Class 4 of 10')
-            ->assertSee('data-one-day-rule', false)->assertSee('at least one day before the class')
+            ->assertSee('data-one-day-rule', false)->assertSee('up to 24 hours before they start')
             ->assertSee('data-reschedule', false)->assertSee('data-cancel', false)->getContent();
 
         $this->assertSame(1, substr_count($html, 'data-final-test'));

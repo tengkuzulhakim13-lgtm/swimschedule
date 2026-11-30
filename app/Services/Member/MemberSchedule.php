@@ -10,6 +10,7 @@ use App\Models\Enrolment;
 use App\Models\Member;
 use App\Models\Swimmer;
 use App\Services\EnrolmentService;
+use App\Services\RescheduleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -24,7 +25,7 @@ class MemberSchedule
 {
     public const TABS = ['upcoming', 'past', 'cancelled'];
 
-    public function __construct(private readonly EnrolmentService $enrolments) {}
+    public function __construct(private readonly EnrolmentService $enrolments, private readonly RescheduleService $changes) {}
 
     public function bookings(Member $member, string $tab): Collection
     {
@@ -43,6 +44,7 @@ class MemberSchedule
         return $bookings->orderBy('bookings.id')->get()->each(function (Booking $booking) {
             $booking->class_number = $this->enrolments->classNumber($booking);
             $booking->is_final_test = $booking->class_number !== null && $this->enrolments->isFinalTest($booking);
+            $booking->changeable = $this->changes->refusal($booking) === null; // K3: before the notice cut-off
         });
     }
 

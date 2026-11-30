@@ -5,7 +5,10 @@
     @if ($errors->has('class_session_id'))
         <x-banner type="error">{{ $errors->first('class_session_id') }}</x-banner>
     @endif
-    <x-banner>Classes can be rescheduled or cancelled at least one day before the class.</x-banner>
+    <x-change-rule-banner />
+    @if ($tooLate)
+        <x-banner type="error" data-too-late>{{ $tooLate }}</x-banner>
+    @endif
     @if ($pending)
         <x-banner type="warning" data-pending>A request to move this class to {{ $pending->requested_date->format('D j M') }}, {{ Carbon\Carbon::parse($pending->requested_time)->format('g:i A') }} is waiting for the club.</x-banner>
     @endif
@@ -32,7 +35,7 @@
                     <x-table.cell muted class="whitespace-nowrap">{{ $session->pool->name }}</x-table.cell>
                     <x-table.cell muted class="whitespace-nowrap">{{ $session->capacity - $session->booked_count }} left</x-table.cell>
                     <x-table.actions>
-                        @unless ($pending)
+                        @unless ($pending || $tooLate)
                             <form method="POST" action="{{ route('member.bookings.reschedule.store', $booking) }}">
                                 @csrf
                                 <input type="hidden" name="class_session_id" value="{{ $session->id }}">

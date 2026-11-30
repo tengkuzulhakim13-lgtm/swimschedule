@@ -24,6 +24,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Reschedule and cancel notice (business rule 3)
+    |--------------------------------------------------------------------------
+    |
+    | A member can reschedule or cancel a class only if it starts at least
+    | this many hours from now. The admin is not bound by it.
+    |
+    */
+
+    'change_notice_hours' => (int) env('CHANGE_NOTICE_HOURS', 24),
+
+    /*
+    |--------------------------------------------------------------------------
     | Local dev inbox
     |--------------------------------------------------------------------------
     |

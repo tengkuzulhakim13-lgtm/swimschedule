@@ -23,6 +23,6 @@
             @include('member.schedule.partials.table', ['printable' => true])
         </section>
 
-        <p class="text-xs text-muted">Classes can be rescheduled or cancelled at least one day before the class.</p>
+        <p class="text-xs text-muted">Classes can be rescheduled or cancelled up to {{ config('swimschedule.change_notice_hours') }} hours before they start.</p>
     </main>
 </x-layouts::document>
