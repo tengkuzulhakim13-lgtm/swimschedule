@@ -6,6 +6,7 @@ use App\Http\Controllers\Member\BookPackageController;
 use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\DashboardController;
+use App\Http\Controllers\Member\ScheduleController;
 use App\Http\Controllers\Member\SwimmerController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,4 +34,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/book/payment', [BookPaymentController::class, 'show'])->name('book.payment');
         Route::post('/book/payment', [BookPaymentController::class, 'store'])->name('book.payment.store');
         Route::get('/book/confirmation/{payment}', BookingConfirmationController::class)->name('book.confirmation');
+
+        Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
+        Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');
     });

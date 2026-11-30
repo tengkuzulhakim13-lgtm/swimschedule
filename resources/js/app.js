@@ -3,6 +3,7 @@ import registerCountdown from './countdown';
 import registerHolidayWarning from './holiday-warning';
 import registerOtpInput from './otp-input';
 import registerPasswordRules from './password-rules';
+import registerPrintPage from './print-page';
 
 window.Alpine = Alpine;
 
@@ -10,5 +11,6 @@ registerCountdown(Alpine);
 registerHolidayWarning(Alpine);
 registerOtpInput(Alpine);
 registerPasswordRules(Alpine);
+registerPrintPage(Alpine);
 
 Alpine.start();

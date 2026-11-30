@@ -1,0 +1,35 @@
+/*
+ * Print-only stylesheet (H6 My schedule; reused by later printable pages).
+ * Applies only when printing or saving as PDF from the browser: hides the sidebar,
+ * buttons and anything marked data-no-print, and prints on white A4 paper.
+ */
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: var(--color-card) !important;
+        display: block !important;
+    }
+
+    aside,
+    [data-no-print] {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    section,
+    tr {
+        break-inside: avoid;
+    }
+
+    a {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+}
