@@ -446,6 +446,19 @@ Run on 2026-11-30 in headless Chrome, driven by a small Node script over the Chr
 | 16 | Instructor ticks Pass on the final test | Pass: "Iman Raj passed. Certificate SS-C-000002 was issued…" |
 | 17 | The parent (kumar) opens the certificate | Pass: certificate page with Iman Raj, Learn to Swim (Beginner), Beginner |
 
+### K4: the walkthrough extended with the business rules (2026-11-30)
+
+Same setup (headless Chrome, throwaway SQLite copy with the sample data, fresh database). The 17 I9 steps plus six new ones, in one run: **23 of 23 passed**, no 5xx responses in the server log. No bugs found.
+
+| # | Step | Result |
+|---|---|---|
+| K-1 | Admin tries a session overlapping the one created in step 2 (same instructor, 19:30–20:30) | Pass: refused, "Conflict: Aisha Rahman already teaches Beginner on Thu 3 Dec, 19:00–20:00 in Pool A…" |
+| K-2 | Admin creates a one-seat Beginner class (Daniel, Pool B, in six days, 20:00) | Pass: "The session was created." |
+| K-3 | Farah books its only seat for Adam (Book more classes) | Pass: "1 class added to Learn to Swim (Beginner)." |
+| K-4 | The new member opens Book more classes for Walk Junior and joins the full class's waitlist | Pass: "Walk Junior is on the waitlist (number 1)…"; My schedule shows the Waitlist card with #1 |
+| K-5 | Farah cancels Adam's class (more than 24 hours ahead) | Pass: Walk Junior is booked on it automatically and has the notification "Waitlist: you have a place" |
+| K-6 | Farah tries to cancel a class that starts in under 24 hours (My schedule shows "Too late to change"; the cancel page offers no action; a direct POST is sent anyway) | Pass: refused, "Too late to change: … This class starts Tue 1 Dec, 4:00 PM, so the cut-off was Mon 30 Nov, 4:00 PM…" |
+
 ## 10. Change log
 | Date | Change |
 |---|---|

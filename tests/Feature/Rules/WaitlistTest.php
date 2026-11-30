@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\WaitlistEntry;
 use App\Notifications\WaitlistPromoted;
 use App\Services\RescheduleService;
+use App\Services\WaitlistService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -156,6 +157,22 @@ class WaitlistTest extends TestCase
         $this->assertFalse(Booking::where('swimmer_id', $swimmer->id)->exists());
         $this->assertModelExists($entry);
         $this->assertSame(0, $member->user->notifications()->where('type', WaitlistPromoted::class)->count());
+    }
+
+    public function test_nobody_is_promoted_without_a_free_seat_and_a_clashing_class_cannot_be_joined(): void
+    {
+        $full = $this->classWith(capacity: 1, booked: 1);
+        $entry = $this->waiting($full, $this->swimmerWithEnrolment()[1]);
+
+        app(WaitlistService::class)->fillFreedSeats($full);
+        $this->assertModelExists($entry);
+        $this->assertSame(1, $full->bookings()->count());
+
+        [$member, $swimmer] = $this->swimmerWithEnrolment();
+        $this->bookOn($this->classAt('10:30', '11:30'), $swimmer);
+        $this->chooseInStepOne($member, $swimmer);
+        $this->actingAs($member->user)->post(route('member.waitlist.store'), ['session_id' => $full->id])
+            ->assertSessionHas('error', 'This class overlaps another class Nur Aina is booked on.');
     }
 
     public function test_cancelling_the_whole_session_removes_its_waitlist(): void
