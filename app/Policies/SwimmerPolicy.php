@@ -22,6 +22,12 @@ class SwimmerPolicy
         return $this->isMember($actor);
     }
 
+    /** See the swimmer's progress and attendance (H8). */
+    public function view(User $actor, Swimmer $swimmer): bool
+    {
+        return $this->owns($actor, $swimmer);
+    }
+
     public function update(User $actor, Swimmer $swimmer): bool
     {
         return $this->owns($actor, $swimmer);

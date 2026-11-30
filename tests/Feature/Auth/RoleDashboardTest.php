@@ -54,9 +54,9 @@ class RoleDashboardTest extends TestCase
     {
         $html = $this->actingAs($this->userWithRole('member'))->get(route('member.dashboard'))->getContent();
 
-        $this->assertStringNotContainsString('href="'.url('user/progress').'"', $html);
-        $this->assertMatchesRegularExpression('#<span aria-disabled="true"[^>]*>.*?data-nav-label>Progress</span>\s*<span class="text-xs">\(soon\)</span>#s', $html);
-        $this->assertSame(2, substr_count($html, '(soon)'), 'Payments and Progress are not built yet.');
+        $this->assertStringNotContainsString('href="'.url('user/payments').'"', $html);
+        $this->assertMatchesRegularExpression('#<span aria-disabled="true"[^>]*>.*?data-nav-label>Payments</span>\s*<span class="text-xs">\(soon\)</span>#s', $html);
+        $this->assertSame(1, substr_count($html, '(soon)'), 'Payments is not built yet.');
     }
 
     public function test_a_member_is_shown_as_user(): void
