@@ -5,7 +5,9 @@ use App\Http\Controllers\Member\BookingConfirmationController;
 use App\Http\Controllers\Member\BookPackageController;
 use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
+use App\Http\Controllers\Member\CancelBookingController;
 use App\Http\Controllers\Member\DashboardController;
+use App\Http\Controllers\Member\RescheduleController;
 use App\Http\Controllers\Member\ScheduleController;
 use App\Http\Controllers\Member\SwimmerController;
 use Illuminate\Support\Facades\Route;
@@ -37,4 +39,9 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
 
         Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
         Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');
+
+        Route::get('/bookings/{booking}/reschedule', [RescheduleController::class, 'create'])->name('bookings.reschedule');
+        Route::post('/bookings/{booking}/reschedule', [RescheduleController::class, 'store'])->name('bookings.reschedule.store');
+        Route::get('/bookings/{booking}/cancel', [CancelBookingController::class, 'create'])->name('bookings.cancel');
+        Route::post('/bookings/{booking}/cancel', [CancelBookingController::class, 'store'])->name('bookings.cancel.store');
     });

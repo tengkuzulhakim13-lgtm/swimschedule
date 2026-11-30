@@ -29,7 +29,7 @@ class MemberSchedule
         $query = Booking::whereIn('bookings.swimmer_id', Swimmer::where('member_id', $member->id)->select('id'))
             ->join('class_sessions', 'class_sessions.id', '=', 'bookings.class_session_id')
             ->select('bookings.*')
-            ->with(['swimmer', 'classSession.skillLevel', 'classSession.instructor', 'classSession.pool', 'enrolment.package', 'enrolment.bookings.classSession']);
+            ->with(['swimmer', 'classSession.skillLevel', 'classSession.instructor', 'classSession.pool', 'enrolment.package', 'enrolment.bookings.classSession', 'rescheduleRequests']);
 
         $bookings = match ($tab) {
             'upcoming' => $this->active($this->fromNow($query, true))->orderBy('class_sessions.session_date')->orderBy('class_sessions.start_time'),

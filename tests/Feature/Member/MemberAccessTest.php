@@ -3,6 +3,7 @@
 namespace Tests\Feature\Member;
 
 use App\Enums\Role;
+use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Swimmer;
 use App\Models\User;
@@ -56,6 +57,6 @@ class MemberAccessTest extends TestCase
 
     private function parameters(): array
     {
-        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id];
+        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id, 'booking' => Booking::factory()->create()->id];
     }
 }
