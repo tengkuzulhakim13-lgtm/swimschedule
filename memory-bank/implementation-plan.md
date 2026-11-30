@@ -424,9 +424,33 @@ Test: Look: every step works without errors. Write the result in `architecture.m
 
 ---
 
+## Phase K: Business rules (conflict check, waitlist, one-day rule)
+
+Added 2026-11-30, done before Phase J. These rules were shown on screen but not enforced. Each rule lives in one service in `app/Services/`; seats are never over capacity (the session row is locked).
+
+**K1. Conflict check.**
+Do: When a class session is created or edited, refuse it if it overlaps another session that is not cancelled, for the same instructor or the same pool, on the same date (back-to-back is allowed; editing ignores the session itself). Run the check and the save in one transaction that locks the rows checked. Replace the placeholder banner on the sessions page with the real message naming the conflicting session. With the same service, refuse a class that overlaps a class the swimmer already has booked (booking steps 2 and 3, the reschedule request, and booking more classes), not only among the newly chosen classes.
+Test: Auto: instructor overlap and pool overlap refused with the conflicting session named; back-to-back allowed; cancelled sessions ignored; an edit does not conflict with itself; a swimmer cannot choose a class that overlaps one already booked.
+
+**K2. Waitlist.** (Plan mode first; ask before adding any column.)
+Do: A member can Join the waitlist of a full class for their own swimmer (one entry per swimmer per class, position shown) and Leave it. When a seat is freed (member cancel, admin cancel, an approved reschedule that frees a seat), the first waiting swimmer who can take it is booked automatically in the same transaction (the session row locked, never over capacity), the entry is removed and the member is told in the app and on Telegram (text never logged); entries that cannot be promoted are skipped and kept. The admin's Waitlist tab shows the positions.
+Test: Auto: join, leave, one entry per swimmer, another member's entry 403, promotion order and skipping, promotion inside the same transaction, capacity never exceeded.
+
+**K3. One-day rule.**
+Do: A member can reschedule or cancel a class only if it starts at least `config('swimschedule.change_notice_hours')` (default 24) hours from now; the check lives only in `RescheduleService::ensureCanChange()` and the refusal names the cut-off time. The admin is exempt. My schedule's banner and the Reschedule and Cancel buttons show "Too late to change" once the cut-off has passed.
+Test: Auto: just inside and just outside 24 hours, for reschedule and cancel; the admin can still cancel.
+
+**K4. Tests and walkthrough.**
+Do: Complete the feature tests for K1–K3 and add any new routes to the authorization matrix rules. Rerun the I9 browser walkthrough, extended with: a conflicting session is refused, a full class is joined on the waitlist, a cancellation promotes the swimmer, and a late cancel is refused.
+Test: Auto: full suite passes, including the authorization matrix. Look: the extended walkthrough passes; record it in `architecture.md`.
+
+**Milestone 7b (business rules complete):** Full test suite and Pint pass, `architecture.md` is up to date, commit and tag `v0.8-rules-complete`.
+
+---
+
 ## Phase J: Integrations (Telegram and public holidays)
 
-Do this after the interface (Phases B to I). It needs a Telegram bot token (BotFather) and a tunnel (ngrok or Cloudflare Tunnel) so Telegram can reach your computer (webhook only). The holidays API needs no key. Automated tests never call the real services; they use fakes.
+Do this after the interface (Phases B to I) and the business rules (Phase K). It needs a Telegram bot token (BotFather) and a tunnel (ngrok or Cloudflare Tunnel) so Telegram can reach your computer (webhook only). The holidays API needs no key. Automated tests never call the real services; they use fakes.
 
 **J1. Telegram configuration and message sending.**
 Do: Add the bot token and webhook secret to `.env` and `config/services.php`. Build the Telegram sender behind the message sender interface and choose it through configuration (Telegram in production, dev inbox locally).
@@ -472,8 +496,6 @@ Test: Look: every step works without errors. Record the result and the tunnel se
 
 These are shown on screen but not fully built yet:
 
-- Conflict checking for instructor, pool and time when a session is saved.
-- Capacity limits, waitlist joining and promotion, and the one-day reschedule and cancel rule.
 - Telegram messages beyond OTP, link, reset codes and class reminders (booking confirmations and schedule-change alerts can be added after Phase J).
 - Excel and PDF export of reports, and receipt generation.
 - An online payment gateway (for example CHIP), automatic bank matching, refunds and recurring billing.
