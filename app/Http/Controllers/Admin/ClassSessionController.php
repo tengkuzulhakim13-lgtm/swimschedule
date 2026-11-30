@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\SessionConflict;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ClassSessionRequest;
 use App\Models\ClassSession;
@@ -31,7 +32,11 @@ class ClassSessionController extends Controller
 
     public function store(ClassSessionRequest $request): RedirectResponse
     {
-        $session = $this->sessions->create($request->validated(), $request->user()->admin);
+        try {
+            $session = $this->sessions->create($request->validated(), $request->user()->admin);
+        } catch (SessionConflict $conflict) {
+            return back()->withInput()->with('conflict', $conflict->getMessage());
+        }
 
         return $this->saved($session, __('The session was created.'));
     }
@@ -45,7 +50,11 @@ class ClassSessionController extends Controller
 
     public function update(ClassSessionRequest $request, ClassSession $session): RedirectResponse
     {
-        $this->sessions->update($session, $request->validated());
+        try {
+            $this->sessions->update($session, $request->validated());
+        } catch (SessionConflict $conflict) {
+            return back()->withInput()->with('conflict', $conflict->getMessage());
+        }
 
         return $this->saved($session->refresh(), __('The session was saved.'));
     }

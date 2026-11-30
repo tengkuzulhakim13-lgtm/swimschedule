@@ -134,7 +134,7 @@ class BookSessionsTest extends TestCase
         $this->assertMatchesRegularExpression('#data-session="'.$full->id.'".*?Full.*?<button type="button"[^>]*disabled[^>]*data-waitlist#s', $html);
 
         $this->post(route('member.book.sessions.select'), ['session_id' => $full->id])
-            ->assertSessionHas('error', 'This class is full. The waitlist opens in a later step.');
+            ->assertSessionHas('error', 'This class is full. Join the waitlist instead.');
         $this->assertSame([], session('booking.session_ids'));
     }
 

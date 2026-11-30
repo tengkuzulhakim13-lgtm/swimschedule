@@ -38,7 +38,7 @@ class ClassSessionListTest extends TestCase
         $this->assertMatchesRegularExpression('#data-session="'.$tomorrow->id.'".*?Scheduled#s', $html);
         $this->assertMatchesRegularExpression('#data-session="'.$cancelled->id.'".*?Cancelled#s', $html);
         $this->assertStringNotContainsString('data-session="'.$past->id.'"', $html);
-        $this->assertStringContainsString('data-banner-area', $html);
+        $this->assertStringNotContainsString('Conflict check is not switched on yet', $html);
     }
 
     public function test_cancelling_changes_the_status_and_keeps_the_row(): void

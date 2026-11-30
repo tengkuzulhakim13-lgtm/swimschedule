@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 class BookingService
 {
-    public function __construct(private readonly AvailableSessions $available, private readonly EnrolmentService $enrolments) {}
+    public function __construct(private readonly AvailableSessions $available, private readonly EnrolmentService $enrolments, private readonly ConflictChecker $conflicts) {}
 
     /**
      * @param  list<int>  $sessionIds
@@ -120,7 +120,8 @@ class BookingService
 
     /**
      * Locks the chosen session rows, then checks each one is still available (scheduled, future,
-     * the package's level, an active instructor), has a seat left and is not booked by the swimmer.
+     * the package's level, an active instructor), has a seat left, is not booked by the swimmer and
+     * does not overlap another chosen class or a class the swimmer already has booked (K1).
      *
      * @param  list<int>  $sessionIds
      */
@@ -143,6 +144,9 @@ class BookingService
             }
             if ($session->booked_count >= $session->capacity) {
                 throw new BookingRefused(__('The class on :when is now full. Remove it and choose another class.', ['when' => $when]));
+            }
+            if ($clash = $this->conflicts->swimmerClash($swimmer, $session, $sessions)) {
+                throw new BookingRefused(__('The class on :when overlaps :other for :name. Remove one of them.', ['when' => $when, 'other' => SessionSelection::label($clash), 'name' => $swimmer->full_name]));
             }
         }
 

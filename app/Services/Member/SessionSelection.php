@@ -6,6 +6,7 @@ use App\Exceptions\SessionSelectionRefused;
 use App\Models\ClassSession;
 use App\Models\Package;
 use App\Models\Swimmer;
+use App\Services\ConflictChecker;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
  */
 class SessionSelection
 {
-    public function __construct(private readonly BookingWizard $wizard, private readonly AvailableSessions $sessions) {}
+    public function __construct(private readonly BookingWizard $wizard, private readonly AvailableSessions $sessions, private readonly ConflictChecker $conflicts) {}
 
     /** The chosen classes that are still available, in date order; the others are dropped. */
     public function chosen(Package $package): Collection
@@ -69,24 +70,18 @@ class SessionSelection
 
     private function refuseIfNotAllowed(Swimmer $swimmer, ClassSession $session, Collection $chosen): void
     {
-        $clash = $chosen->first(fn (ClassSession $other) => $this->overlaps($session, $other));
+        $clash = $this->conflicts->swimmerClash($swimmer, $session, $chosen);
 
         $reason = match (true) {
-            $session->booked_count >= $session->capacity => __('This class is full. The waitlist opens in a later step.'),
+            $session->booked_count >= $session->capacity => __('This class is full. Join the waitlist instead.'),
             $swimmer->bookings()->where('class_session_id', $session->id)->exists() => __(':name is already booked on this class.', ['name' => $swimmer->full_name]),
-            $clash !== null => __('This class overlaps :when, which you already chose for :name.', ['when' => self::label($clash), 'name' => $swimmer->full_name]),
+            $clash !== null && $chosen->contains($clash) => __('This class overlaps :when, which you already chose for :name.', ['when' => self::label($clash), 'name' => $swimmer->full_name]),
+            $clash !== null => __('This class overlaps :when, which :name is already booked on.', ['when' => self::label($clash), 'name' => $swimmer->full_name]),
             default => null,
         };
 
         if ($reason !== null) {
             throw new SessionSelectionRefused($reason);
         }
-    }
-
-    private function overlaps(ClassSession $a, ClassSession $b): bool
-    {
-        return $a->session_date->isSameDay($b->session_date)
-            && $a->start_time < $b->end_time
-            && $b->start_time < $a->end_time;
     }
 }

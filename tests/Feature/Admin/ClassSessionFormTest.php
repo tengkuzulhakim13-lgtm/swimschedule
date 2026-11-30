@@ -120,11 +120,13 @@ class ClassSessionFormTest extends TestCase
         $this->asAdmin()->put(route('admin.sessions.update', $session), $this->form())->assertForbidden();
     }
 
-    public function test_the_conflict_banner_shows_a_placeholder_above_the_table_and_the_form(): void
+    public function test_no_conflict_banner_shows_until_a_save_is_refused(): void
     {
+        // K1 replaced the F10 placeholder: the banner appears only with a real conflict (see ConflictCheckTest).
         $html = $this->asAdmin()->get(route('admin.sessions.index'))->getContent();
 
-        $this->assertMatchesRegularExpression('#data-banner-area.*data-conflict-banner[^>]*data-placeholder.*Conflict check is not switched on yet.*Scheduled sessions.*Create session#s', $html);
+        $this->assertStringNotContainsString('data-conflict-banner', $html);
+        $this->assertStringNotContainsString('Conflict check is not switched on yet', $html);
     }
 
     private function form(array $overrides = []): array
