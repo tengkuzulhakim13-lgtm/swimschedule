@@ -14,7 +14,7 @@
 --}}
 @props(['headers' => [], 'emptyMessage' => 'Nothing to show yet.'])
 
-<div {{ $attributes->class('overflow-x-auto') }}>
+<div {{ $attributes->class('relative overflow-x-auto') }} data-table-scroll>
     <table class="w-full text-left text-sm">
         <thead class="bg-page">
             <tr>

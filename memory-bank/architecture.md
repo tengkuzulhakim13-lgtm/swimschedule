@@ -298,7 +298,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/layouts/guest.blade.php` | `<x-layouts::guest>`: split screen for login, sign-up, OTP and reset password (brand panel left, card with heading, form slot and `footer` slot right) |
 | `resources/views/layouts/app.blade.php` | `<x-layouts::app role title subtitle>`: role sidebar, page header with `actions` slot, content area |
 | `resources/views/components/logo.blade.php` | `<x-logo tone size>`: round "S" mark and app name (dark for the sidebar, light on the brand panel) |
-| `resources/views/components/sidebar.blade.php`, `components/sidebar/item.blade.php` | `<x-sidebar>` shell (logo, role label, nav, `bottom` slot) and `<x-sidebar.item href active>` (dot, active highlight, `aria-current`) |
+| `resources/views/components/sidebar.blade.php`, `components/sidebar/item.blade.php` | `<x-sidebar>` shell (logo, role label, nav, `bottom` slot; below `lg` a top bar with a Menu button that opens the links, I5) and `<x-sidebar.item href active>` (dot, active highlight, `aria-current`) |
 | `resources/views/components/page-header.blade.php` | `<x-page-header>`: page title, subtitle and action buttons |
 | `config/navigation.php` | The one list of navigation links per role (label, path, optional active `match` patterns, optional `topbar` flag for the wizard top bar) |
 | `app/View/Components/RoleSidebar.php` | `<x-role-sidebar role current>`: the role's sidebar from `NavigationMenu`; view `components/role-sidebar.blade.php` |
