@@ -19,7 +19,9 @@
         <form method="POST" action="{{ route('admin.payments.reject', $payment) }}" class="mt-4 space-y-3 border-t border-border pt-4" novalidate>
             @csrf
             <x-form.textarea name="admin_note" label="Reason for rejecting" rows="2" placeholder="For example: the amount on the receipt is RM 100, not RM 200." hint="The member sees this note." />
-            <x-button variant="danger" class="w-full">Reject proof</x-button>
+            <x-confirm-action label="Reject proof" trigger="button" trigger-class="w-full" :title="'Reject the proof for '.$payment->reference().'?'" confirm="Reject proof">
+                The payment goes back to Unpaid and the member is told, with your note, so they can upload a new proof.
+            </x-confirm-action>
         </form>
     @endcan
 </x-card>

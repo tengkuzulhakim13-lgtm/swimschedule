@@ -20,10 +20,9 @@
 @endcan
 
 @can('deactivate', $user)
-    <form method="POST" action="{{ route('admin.users.deactivate', $user) }}">
-        @csrf
-        <x-table.action>Deactivate</x-table.action>
-    </form>
+    <x-confirm-action :action="route('admin.users.deactivate', $user)" label="Deactivate" :title="'Deactivate '.$name.'?'" confirm="Deactivate account">
+        {{ $name }} will not be able to log in until you activate the account again.
+    </x-confirm-action>
 @endcan
 
 @can('activate', $user)

@@ -9,7 +9,9 @@
         <form method="POST" action="{{ route('member.bookings.cancel.store', $booking) }}" class="mt-5 flex flex-wrap justify-end gap-3">
             @csrf
             <x-button variant="secondary" :href="route('member.schedule')">Keep the class</x-button>
-            <x-button variant="danger" data-confirm-cancel>Yes, cancel this class</x-button>
+            <x-confirm-action label="Yes, cancel this class" trigger="button" title="Cancel this class?" confirm="Cancel the class" data-confirm-cancel>
+                The seat is freed for another swimmer. This cannot be undone, but the class can be booked again later from the same package.
+            </x-confirm-action>
         </form>
     </x-card>
 </x-layouts::app>

@@ -132,7 +132,7 @@ class UserManagementTest extends TestCase
 
         $html = $this->asAdmin()->get(route('admin.users.index'))->getContent();
 
-        $this->assertMatchesRegularExpression('#<button type="button"[^>]*x-on:click="open = true"[^>]*>Delete</button>#', $html);
+        $this->assertMatchesRegularExpression('#<button type="button"[^>]*x-on:click="show\(\)"[^>]*>Delete</button>#', $html);
         $this->assertMatchesRegularExpression('#data-confirm-dialog.*?Delete Aisha Rahman\?.*?action="'.preg_quote(route('admin.users.destroy', $member), '#').'".*?name="_method" value="DELETE"#s', $html);
     }
 
