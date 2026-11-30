@@ -285,6 +285,7 @@ Add one line per new file or folder as it is created (path: what it is for). Emp
 | `resources/views/components/stat-card.blade.php` | `<x-stat-card>`: label, big number, caption |
 | `resources/views/components/banner.blade.php` | `<x-banner>`: info / success / warning / error message strip (conflicts, no instructor available, refused changes) |
 | `resources/views/components/flash.blade.php` | I1 `<x-flash>`: the only place session messages are shown (`status` = success, `error` = refused, plus a validation summary); in the guest, app and wizard layouts |
+| `resources/views/errors/{403,404,419,500}.blade.php`, `components/error-page.blade.php`, `app/Http/Controllers/FallbackController.php` | I2 friendly error pages (app layout when signed in, guest layout otherwise; no exception details); the fallback route sends unknown addresses through the web middleware (405 kept for other verbs) |
 | `resources/views/components/table.blade.php`, `components/table/` | `<x-table>` with empty state; `<x-table.cell>`, `<x-table.actions>`, `<x-table.action>` |
 | `resources/views/components/chip.blade.php` | `<x-chip>`: filter chip / tab, active state |
 | `resources/views/components/search-input.blade.php` | `<x-search-input>`: search box with a screen-reader label |
