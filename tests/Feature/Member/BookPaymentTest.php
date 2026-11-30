@@ -100,7 +100,7 @@ class BookPaymentTest extends TestCase
         $this->get(route('member.book.confirmation', $payment))->assertOk()
             ->assertSee('SS-'.str_pad((string) $payment->id, 6, '0', STR_PAD_LEFT))
             ->assertSee('Nur Aina')->assertSee('Learn to Swim')->assertSee('Class 1 of 3')
-            ->assertSee('data-pay-now', false)->assertSee('Unpaid');
+            ->assertSee('href="'.route('member.payments.pay', $payment).'"', false)->assertSee('Unpaid');
     }
 
     public function test_nothing_is_saved_when_one_chosen_class_became_full_cancelled_or_booked(): void

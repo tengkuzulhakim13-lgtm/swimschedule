@@ -24,10 +24,8 @@
             <x-table.action :href="route('member.payments.receipt', $payment)" data-receipt>Receipt</x-table.action>
         @elseif ($status === App\Enums\PaymentStatus::PendingVerification)
             <span class="text-xs text-muted">Waiting for the club</span>
-        @elseif ($canPay && Route::has('member.payments.pay'))
-            <x-table.action :href="route('member.payments.pay', $payment)" data-pay>{{ $rejected ? 'Upload again' : 'Pay now' }}</x-table.action>
         @elseif ($canPay)
-            <x-table.action type="button" disabled class="cursor-not-allowed opacity-50" data-pay>{{ $rejected ? 'Upload again' : 'Pay now' }}</x-table.action>
+            <x-table.action :href="route('member.payments.pay', $payment)" data-pay>{{ $rejected ? 'Upload again' : 'Pay now' }}</x-table.action>
         @endif
     </x-table.actions>
 </tr>

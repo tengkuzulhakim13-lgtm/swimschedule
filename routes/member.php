@@ -7,6 +7,7 @@ use App\Http\Controllers\Member\BookPaymentController;
 use App\Http\Controllers\Member\BookSessionsController;
 use App\Http\Controllers\Member\CancelBookingController;
 use App\Http\Controllers\Member\DashboardController;
+use App\Http\Controllers\Member\PayByTransferController;
 use App\Http\Controllers\Member\PaymentController;
 use App\Http\Controllers\Member\ProgressController;
 use App\Http\Controllers\Member\RescheduleController;
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments');
         Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
+        Route::get('/payments/{payment}/pay', [PayByTransferController::class, 'show'])->name('payments.pay');
+        Route::post('/payments/{payment}/proof', [PayByTransferController::class, 'store'])->name('payments.proof');
 
         Route::get('/bookings/{booking}/reschedule', [RescheduleController::class, 'create'])->name('bookings.reschedule');
         Route::post('/bookings/{booking}/reschedule', [RescheduleController::class, 'store'])->name('bookings.reschedule.store');

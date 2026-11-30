@@ -31,6 +31,19 @@ class PaymentPolicy
         return $this->ownedBy($actor, $payment) && $payment->status === PaymentStatus::Paid;
     }
 
+    /** Open the pay by bank transfer page (H10): the member's own payment, in any status. */
+    public function pay(User $actor, Payment $payment): bool
+    {
+        return $this->ownedBy($actor, $payment);
+    }
+
+    /** Upload a proof (H10): own payment that is unpaid (also after a rejection) or pay later; never paid or already waiting. */
+    public function uploadProof(User $actor, Payment $payment): bool
+    {
+        return $this->ownedBy($actor, $payment)
+            && in_array($payment->status, [PaymentStatus::Unpaid, PaymentStatus::PayLater], true);
+    }
+
     public function update(User $actor, Payment $payment): bool
     {
         return $actor->role === Role::Admin;

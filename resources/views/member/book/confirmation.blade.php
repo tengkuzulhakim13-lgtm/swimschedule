@@ -37,12 +37,8 @@
 
             @if ($unpaid)
                 <div class="mt-5 space-y-2">
-                    @if (Route::has('member.payments.pay'))
-                        <x-button :href="route('member.payments.pay', $payment)" class="w-full justify-center">Pay now</x-button>
-                    @else
-                        <x-button type="button" disabled class="w-full cursor-not-allowed justify-center opacity-60" data-pay-now>Pay now</x-button>
-                        <p class="text-xs text-muted">The bank transfer page (bank details, QR code and proof upload) opens here in a coming update. Use the reference {{ $payment->reference() }} when you pay.</p>
-                    @endif
+                    <x-button :href="route('member.payments.pay', $payment)" class="w-full justify-center" data-pay-now>Pay now</x-button>
+                    <p class="text-xs text-muted">See the club's bank details and QR code, transfer RM {{ number_format((float) $payment->amount, 2) }} with the reference {{ $payment->reference() }}, then upload your proof.</p>
                 </div>
             @else
                 <p class="mt-5 text-xs text-muted">You chose to pay later. The booking shows "Pay later" until the payment is recorded.</p>
