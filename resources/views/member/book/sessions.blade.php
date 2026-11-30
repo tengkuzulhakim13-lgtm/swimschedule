@@ -24,6 +24,7 @@
     </x-card>
 
     <p class="text-sm text-muted">{{ $enrolment ? 'The last class by date becomes the final test.' : "The last class by date is the swimmer's final test." }}</p>
+    <p class="text-sm text-muted" data-waitlist-note>Full class? Join its waitlist. When a seat opens, {{ $swimmer->full_name }} is booked automatically, as long as they have an active {{ $package->skillLevel->name }} package with classes left (for a new package: once this booking is confirmed).</p>
 
     <div class="flex justify-end gap-3">
         @if ($enrolment)

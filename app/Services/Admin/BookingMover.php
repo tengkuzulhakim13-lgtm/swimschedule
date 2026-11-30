@@ -8,17 +8,19 @@ use App\Exceptions\BookingMoveRefused;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Services\ConflictChecker;
+use App\Services\WaitlistService;
 
 /**
  * Moves a booking to another class session (admin edit and approved reschedule, F12).
  * Must run inside a database transaction: the target session row is locked
  * (lockForUpdate) before its seats are counted, so two moves cannot take the last seat.
  * Only "scheduled" sessions with a free seat are accepted, and never one that overlaps another
- * class the swimmer has booked (K1).
+ * class the swimmer has booked (K1). The seat the booking leaves goes to the class's waitlist in the
+ * same transaction (K2).
  */
 class BookingMover
 {
-    public function __construct(private readonly ConflictChecker $conflicts) {}
+    public function __construct(private readonly ConflictChecker $conflicts, private readonly WaitlistService $waitlist) {}
 
     /** @throws BookingMoveRefused */
     public function moveInto(Booking $booking, int $sessionId): void
@@ -47,7 +49,10 @@ class BookingMover
             throw new BookingMoveRefused(__('The class on :slot overlaps the swimmer\'s class on :other, so the booking cannot move there.', ['slot' => $slot, 'other' => $clash->session_date->format('D j M Y').' '.substr($clash->start_time, 0, 5)]));
         }
 
+        $left = $booking->classSession;
         $booking->class_session_id = $target->id;
         $booking->save();
+
+        $this->waitlist->fillFreedSeats($left);
     }
 }

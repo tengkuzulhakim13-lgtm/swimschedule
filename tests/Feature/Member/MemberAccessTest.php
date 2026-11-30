@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\Swimmer;
 use App\Models\SwimmerCertificate;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
@@ -59,6 +60,6 @@ class MemberAccessTest extends TestCase
 
     private function parameters(): array
     {
-        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id, 'booking' => Booking::factory()->create()->id, 'enrolment' => Enrolment::factory()->create()->id, 'certificate' => SwimmerCertificate::factory()->create()->id];
+        return ['swimmer' => Swimmer::factory()->create()->id, 'payment' => Payment::factory()->create()->id, 'booking' => Booking::factory()->create()->id, 'enrolment' => Enrolment::factory()->create()->id, 'certificate' => SwimmerCertificate::factory()->create()->id, 'waitlistEntry' => WaitlistEntry::factory()->create()->id];
     }
 }

@@ -9,17 +9,19 @@ use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Notifications\BookingCancelled;
 use App\Services\MemberNotifier;
+use App\Services\WaitlistService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Admin booking actions (F12): edit (status pending or confirmed, and the class it is on)
- * and cancel. Cancel keeps the row with status "cancelled" and tells the member; the
- * admin may cancel at any time (the one-day rule is for members, Phase I).
+ * and cancel. Cancel keeps the row with status "cancelled", gives the freed seat to the waitlist
+ * in the same transaction (K2) and tells the member; the admin may cancel at any time (the
+ * one-day rule is for members only, K3).
  */
 class BookingActionService
 {
-    public function __construct(private readonly BookingMover $mover, private readonly MemberNotifier $notifier) {}
+    public function __construct(private readonly BookingMover $mover, private readonly MemberNotifier $notifier, private readonly WaitlistService $waitlist) {}
 
     /**
      * @param  array{status: string, class_session_id: int}  $data
@@ -37,8 +39,11 @@ class BookingActionService
 
     public function cancel(Booking $booking): void
     {
-        $booking->status = BookingStatus::Cancelled;
-        $booking->save();
+        DB::transaction(function () use ($booking) {
+            $booking->status = BookingStatus::Cancelled;
+            $booking->save();
+            $this->waitlist->fillFreedSeats($booking->classSession);
+        });
 
         $booking->load(['swimmer.member.user', 'classSession.skillLevel']);
         $this->notifier->send($booking->swimmer->member->user, new BookingCancelled($booking));

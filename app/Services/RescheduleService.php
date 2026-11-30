@@ -16,11 +16,12 @@ use Illuminate\Support\Facades\DB;
  * A member's reschedule request and cancellation (H7, business rule 3). Who may change which
  * booking is BookingPolicy::change; WHEN a booking may still be changed is decided only in
  * ensureCanChange(), which Phase I extends with the one-day rule. A request is saved as pending
- * (the admin decides in F12); a cancel keeps the row with status "cancelled".
+ * (the admin decides in F12); a cancel keeps the row with status "cancelled" and, in the same
+ * transaction, gives the freed seat to the waitlist (K2).
  */
 class RescheduleService
 {
-    public function __construct(private readonly RescheduleOptions $options, private readonly MemberNotifier $notifier) {}
+    public function __construct(private readonly RescheduleOptions $options, private readonly MemberNotifier $notifier, private readonly WaitlistService $waitlist) {}
 
     /**
      * The one place for the timing rule. Now: the class must not have started yet.
@@ -73,6 +74,7 @@ class RescheduleService
             $locked->save();
 
             $locked->rescheduleRequests()->where('status', RescheduleStatus::Pending)->update(['status' => RescheduleStatus::Rejected]);
+            $this->waitlist->fillFreedSeats($locked->classSession);
         });
 
         $booking->refresh()->load(['swimmer.member.user', 'classSession.skillLevel']);

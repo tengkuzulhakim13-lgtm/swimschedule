@@ -24,6 +24,7 @@ use App\Models\SkillLevel;
 use App\Models\Swimmer;
 use App\Models\SwimmerCertificate;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -45,7 +46,7 @@ final class MatrixWorld
         'skillLevel' => 'skillLevel', 'instructor' => 'instructor', 'rescheduleRequest' => 'reschedule',
         'availability' => 'slot', 'leaveRequest' => 'leave', 'certificate' => 'certificate', 'enrolment' => 'activeEnrolment',
         'swimmer' => 'swimmer', 'session' => 'futureSession', 'booking' => 'futureBooking', 'payment' => 'pendingPayment',
-        'user' => 'memberUser',
+        'user' => 'memberUser', 'waitlistEntry' => 'waitlistEntry',
     ];
 
     private const ROUTE_PARAMS = [
@@ -117,6 +118,7 @@ final class MatrixWorld
             'pendingPayment' => $pending, 'paidPayment' => $paid, 'unpaidPayment' => $unpaid,
             'certificate' => SwimmerCertificate::factory()->create(['enrolment_id' => $completed->id]),
             'reschedule' => RescheduleRequest::factory()->create(['booking_id' => $futureBooking->id]),
+            'waitlistEntry' => WaitlistEntry::factory()->create(['swimmer_id' => $swimmer->id, 'class_session_id' => ClassSession::factory()->for($instructor)->create(['session_date' => today()->addDays(6)->toDateString()])->id]),
         ];
     }
 

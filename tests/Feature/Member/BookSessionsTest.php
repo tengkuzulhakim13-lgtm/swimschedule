@@ -131,7 +131,7 @@ class BookSessionsTest extends TestCase
         Booking::factory()->create(['class_session_id' => $full->id]);
 
         $html = $this->chooseStep1()->get(route('member.book.sessions'))->getContent();
-        $this->assertMatchesRegularExpression('#data-session="'.$full->id.'".*?Full.*?<button type="button"[^>]*disabled[^>]*data-waitlist#s', $html);
+        $this->assertMatchesRegularExpression('#data-session="'.$full->id.'".*?Full.*?action="'.preg_quote(route('member.waitlist.store'), '#').'".*?data-waitlist#s', $html);
 
         $this->post(route('member.book.sessions.select'), ['session_id' => $full->id])
             ->assertSessionHas('error', 'This class is full. Join the waitlist instead.');

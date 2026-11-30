@@ -22,4 +22,8 @@
     <x-card :title="$titles[$tab]" :padded="false" data-schedule>
         @include('member.schedule.partials.table', ['printable' => false])
     </x-card>
+
+    @if ($tab === 'upcoming' && $waitlist->isNotEmpty())
+        @include('member.schedule.partials.waitlist')
+    @endif
 </x-layouts::app>

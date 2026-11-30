@@ -42,7 +42,7 @@ final class RouteRules
             'member.certificates.index', 'member.certificates.show', 'member.enrolments.book-more', 'member.payments',
             'member.payments.pay', 'member.payments.proof', 'member.payments.receipt', 'member.progress',
             'member.schedule', 'member.schedule.print', 'member.swimmers.index', 'member.swimmers.store',
-            'member.swimmers.update', 'member.swimmers.edit',
+            'member.swimmers.update', 'member.swimmers.edit', 'member.waitlist.store', 'member.waitlist.destroy',
         ],
         'signed-in' => [
             'dashboard', 'notifications.index', 'notifications.read-all', 'payment-qr', 'profile.show', 'profile.update',

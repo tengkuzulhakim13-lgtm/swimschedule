@@ -6,6 +6,7 @@ use App\Models\Member;
 use App\Models\Package;
 use App\Models\Pool;
 use App\Models\Swimmer;
+use App\Services\WaitlistService;
 
 /**
  * Everything booking step 2 (Figma S3) shows, for one member's own swimmer and the chosen package.
@@ -19,6 +20,7 @@ class BookSessionsPage
         private readonly SessionSelection $selection,
         private readonly SwimmerService $swimmers,
         private readonly BookingWizard $wizard,
+        private readonly WaitlistService $waitlist,
     ) {}
 
     /** @param  array{pool?: ?int, date?: ?string, time?: ?string}  $filters */
@@ -42,6 +44,7 @@ class BookSessionsPage
             'chosenIds' => $chosen->modelKeys(),
             'finalTestId' => $enrolment === null && $chosen->count() === $package->total_classes ? $chosen->last()->id : null,
             'bookedIds' => $swimmer->bookings()->pluck('class_session_id')->all(),
+            'waitlisted' => $this->waitlist->ranksFor($swimmer),
             'holidays' => $this->sessions->holidays($listed),
         ];
     }

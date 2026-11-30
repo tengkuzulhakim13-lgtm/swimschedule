@@ -2,13 +2,16 @@
 
 namespace App\Services\Admin;
 
+use App\Enums\ClassSessionStatus;
 use App\Enums\RescheduleStatus;
 use App\Enums\WaitlistStatus;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\RescheduleRequest;
 use App\Models\WaitlistEntry;
+use App\Services\WaitlistService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The admin Bookings page (F11): one table per tab (all bookings, reschedule requests,
@@ -19,6 +22,8 @@ class BookingOverview
     public const TABS = ['all', 'reschedule', 'waitlist'];
 
     public const PER_PAGE = 20;
+
+    public function __construct(private readonly WaitlistService $waitlist) {}
 
     /** Every booking, newest class first. */
     public function bookings(): LengthAwarePaginator
@@ -43,16 +48,20 @@ class BookingOverview
             ->withQueryString();
     }
 
-    /** Swimmers still waiting or offered a place, by class and queue position. */
+    /** Swimmers waiting for a place in a scheduled class, by class and queue position (K2), each with its position in that class's queue. */
     public function waitlist(): LengthAwarePaginator
     {
-        return WaitlistEntry::query()
-            ->whereIn('status', [WaitlistStatus::Waiting, WaitlistStatus::Offered])
+        $page = $this->waiting()
             ->with(['swimmer.member', 'classSession.skillLevel'])
             ->orderBy('class_session_id')
             ->orderBy('position')
+            ->orderBy('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
+
+        $this->waitlist->withRanks($page->getCollection());
+
+        return $page;
     }
 
     /** @return array{all: int, reschedule: int, waitlist: int} */
@@ -61,7 +70,13 @@ class BookingOverview
         return [
             'all' => Booking::count(),
             'reschedule' => RescheduleRequest::count(),
-            'waitlist' => WaitlistEntry::whereIn('status', [WaitlistStatus::Waiting, WaitlistStatus::Offered])->count(),
+            'waitlist' => $this->waiting()->count(),
         ];
+    }
+
+    private function waiting(): Builder
+    {
+        return WaitlistEntry::where('status', WaitlistStatus::Waiting)
+            ->whereHas('classSession', fn (Builder $query) => $query->where('status', ClassSessionStatus::Scheduled));
     }
 }

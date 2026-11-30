@@ -15,6 +15,7 @@ use App\Http\Controllers\Member\ProgressController;
 use App\Http\Controllers\Member\RescheduleController;
 use App\Http\Controllers\Member\ScheduleController;
 use App\Http\Controllers\Member\SwimmerController;
+use App\Http\Controllers\Member\WaitlistController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,6 +44,8 @@ Route::middleware(['auth', 'active', 'role:'.Role::Member->value])
         Route::get('/book/confirmation/{payment}', BookingConfirmationController::class)->name('book.confirmation');
         Route::post('/enrolments/{enrolment}/book-more', [BookMoreController::class, 'start'])->name('enrolments.book-more');
         Route::post('/book/more', [BookMoreController::class, 'store'])->name('book.more.store');
+        Route::post('/waitlist', [WaitlistController::class, 'store'])->name('waitlist.store');
+        Route::delete('/waitlist/{waitlistEntry}', [WaitlistController::class, 'destroy'])->name('waitlist.destroy');
 
         Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
         Route::get('/schedule/print', [ScheduleController::class, 'print'])->name('schedule.print');

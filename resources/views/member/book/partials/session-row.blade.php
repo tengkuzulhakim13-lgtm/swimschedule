@@ -42,8 +42,14 @@
             </form>
         @elseif (in_array($session->id, $bookedIds, true))
             <span class="text-sm text-muted">Already booked</span>
+        @elseif (isset($waitlisted[$session->id]))
+            <span class="text-sm text-muted" data-on-waitlist>On waitlist (#{{ $waitlisted[$session->id] }})</span>
         @elseif ($seatsLeft === 0)
-            <x-table.action type="button" disabled aria-disabled="true" title="The waitlist opens in a later step" class="cursor-not-allowed" data-waitlist>Join waitlist</x-table.action>
+            <form method="POST" action="{{ route('member.waitlist.store') }}">
+                @csrf
+                <input type="hidden" name="session_id" value="{{ $session->id }}">
+                <x-table.action data-waitlist>Join waitlist</x-table.action>
+            </form>
         @else
             <form method="POST" action="{{ route('member.book.sessions.select') }}">
                 @csrf
