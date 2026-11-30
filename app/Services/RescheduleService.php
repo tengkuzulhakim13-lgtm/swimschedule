@@ -51,7 +51,7 @@ class RescheduleService
             $target = $this->options->find($booking, $sessionId)
                 ?? throw new BookingChangeRefused(__('That class cannot be chosen. Please pick one of the classes listed.'));
 
-            $request = $booking->rescheduleRequests()->make(['requested_date' => $target->session_date->toDateString(), 'requested_time' => $target->start_time]);
+            $request = $booking->rescheduleRequests()->make(['requested_session_id' => $target->id, 'requested_date' => $target->session_date->toDateString(), 'requested_time' => $target->start_time]);
             $request->status = RescheduleStatus::Pending;
             $request->save();
 

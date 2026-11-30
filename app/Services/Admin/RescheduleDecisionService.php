@@ -43,9 +43,16 @@ class RescheduleDecisionService
         $this->tell($request, approved: false);
     }
 
-    /** The requested class: same level, requested date and start time; a scheduled one is preferred. */
+    /**
+     * The requested class: the exact one the member chose when it is stored; for older requests
+     * the class of the same level at the requested date and start time (a scheduled one preferred).
+     */
     private function targetSessionId(RescheduleRequest $request, ClassSession $current): int
     {
+        if ($request->requested_session_id !== null) {
+            return $request->requested_session_id;
+        }
+
         $target = ClassSession::where('skill_level_id', $current->skill_level_id)
             ->whereDate('session_date', $request->requested_date)
             ->where('start_time', 'like', substr($request->requested_time, 0, 5).'%')

@@ -90,7 +90,7 @@ class RescheduleAndCancelTest extends TestCase
             ->assertRedirect(route('member.schedule'));
 
         $request = RescheduleRequest::sole();
-        $this->assertSame([$this->booking->id, '2026-12-13', '17:00:00', RescheduleStatus::Pending], [$request->booking_id, $request->requested_date->toDateString(), $request->requested_time, $request->status]);
+        $this->assertSame([$this->booking->id, $target->id, '2026-12-13', '17:00:00', RescheduleStatus::Pending], [$request->booking_id, $request->requested_session_id, $request->requested_date->toDateString(), $request->requested_time, $request->status]);
         $this->assertSame($this->booking->class_session_id, $this->booking->fresh()->class_session_id);
         $this->assertSame(RescheduleRequested::class, $this->me->user->notifications()->sole()->type);
         $this->get(route('member.schedule'))->assertSee('data-reschedule-pending', false);

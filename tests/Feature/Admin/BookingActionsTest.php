@@ -114,6 +114,33 @@ class BookingActionsTest extends TestCase
         $this->assertSame('Reschedule approved', $booking->swimmer->member->user->notifications()->sole()->data['title']);
     }
 
+    public function test_approving_moves_the_booking_to_exactly_the_class_the_member_chose_when_two_share_a_slot(): void
+    {
+        $booking = $this->booking();
+        $poolA = $this->sessionLike($booking->classSession, today()->addWeek(), start: '17:00:00');
+        $poolB = $this->sessionLike($booking->classSession, today()->addWeek(), start: '17:00:00');
+        $this->assertNotSame($poolA->pool_id, $poolB->pool_id);
+        $request = $this->request($booking, today()->addWeek(), '17:00:00');
+        $request->forceFill(['requested_session_id' => $poolB->id])->save();
+
+        $this->asAdmin()->post(route('admin.reschedule-requests.approve', $request))->assertSessionHas('status');
+
+        $this->assertSame($poolB->id, $booking->fresh()->class_session_id);
+        $this->assertSame($poolB->id, $request->fresh()->requestedSession->id);
+    }
+
+    public function test_an_old_request_without_the_class_id_still_matches_by_level_date_and_time(): void
+    {
+        $booking = $this->booking();
+        $target = $this->sessionLike($booking->classSession, today()->addWeek(), start: '17:00:00');
+        $request = $this->request($booking, today()->addWeek(), '17:00:00');
+        $this->assertNull($request->requested_session_id);
+
+        $this->asAdmin()->post(route('admin.reschedule-requests.approve', $request))->assertSessionHas('status');
+
+        $this->assertSame($target->id, $booking->fresh()->class_session_id);
+    }
+
     public function test_approving_is_refused_when_the_requested_class_is_full_cancelled_or_missing(): void
     {
         $booking = $this->booking();

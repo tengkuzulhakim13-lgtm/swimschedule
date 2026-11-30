@@ -14,7 +14,7 @@ class RescheduleRequest extends Model
     /** @use HasFactory<RescheduleRequestFactory> */
     use HasFactory;
 
-    protected $fillable = ['booking_id', 'requested_date', 'requested_time'];
+    protected $fillable = ['booking_id', 'requested_session_id', 'requested_date', 'requested_time'];
 
     protected function casts(): array
     {
@@ -27,5 +27,11 @@ class RescheduleRequest extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    /** The exact class the member chose (null on requests from before it was stored). */
+    public function requestedSession(): BelongsTo
+    {
+        return $this->belongsTo(ClassSession::class, 'requested_session_id');
     }
 }
