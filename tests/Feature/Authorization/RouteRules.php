@@ -21,7 +21,7 @@ final class RouteRules
             'admin.certifications.edit', 'admin.class-setup', 'admin.packages.store', 'admin.packages.create',
             'admin.packages.update', 'admin.packages.edit', 'admin.pools.store', 'admin.pools.create', 'admin.pools.update',
             'admin.pools.edit', 'admin.skill-levels.store', 'admin.skill-levels.create', 'admin.skill-levels.update',
-            'admin.skill-levels.edit', 'admin.holidays.index', 'admin.instructors.index', 'admin.certifications.store',
+            'admin.skill-levels.edit', 'admin.holidays.index', 'admin.holidays.sync', 'admin.instructors.index', 'admin.certifications.store',
             'admin.certifications.create', 'admin.payment-settings.edit', 'admin.payment-settings.update',
             'admin.payments.index', 'admin.payments.update', 'admin.payments.edit', 'admin.payments.mark-paid',
             'admin.payments.proof', 'admin.payments.reject', 'admin.reports', 'admin.reschedule-requests.approve',

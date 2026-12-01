@@ -5,6 +5,7 @@ namespace Tests\Feature\Authorization;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route as Router;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -33,6 +34,7 @@ class AuthorizationMatrixTest extends TestCase
         $this->withoutVite();
         $this->travelTo('2026-12-01 09:00:00');
         Storage::fake('local');
+        Http::fake(); // the holiday Sync button gets an empty answer (a failed sync); no outside service is reached
         $this->world = MatrixWorld::build();
     }
 

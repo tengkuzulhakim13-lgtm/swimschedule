@@ -36,6 +36,12 @@ class RateLimitServiceProvider extends ServiceProvider
 
         // The Telegram webhook (J2): a plain 429 for callers that send too much.
         RateLimiter::for('telegram-webhook', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
+        // The admin's holiday Sync button (J7): each press calls the outside holidays API.
+        RateLimiter::for('holiday-sync', fn (Request $request) => Limit::perMinutes(10, 3)
+            ->by((string) $request->user()?->id)
+            ->response(fn (Request $request, array $headers) => redirect()->route('admin.holidays.index')
+                ->with('error', __('Too many syncs. Try again in :minutes minutes; the stored holidays are unchanged.', ['minutes' => (int) ceil(((int) ($headers['Retry-After'] ?? 600)) / 60)]))));
     }
 
     private function tooManyAttempts(string $field, array $headers)

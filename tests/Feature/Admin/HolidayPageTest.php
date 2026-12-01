@@ -60,14 +60,15 @@ class HolidayPageTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Date subject to change'));
     }
 
-    public function test_the_page_makes_no_http_call_and_sync_is_disabled(): void
+    public function test_the_page_makes_no_http_call_and_sync_posts_to_the_sync_route(): void
     {
         Http::fake();
 
         $html = $this->page()->getContent();
 
         Http::assertNothingSent();
-        $this->assertMatchesRegularExpression('#<button type="button"[^>]*disabled[^>]*>Sync from the holidays API</button>#', $html);
+        $this->assertMatchesRegularExpression('#<form method="POST" action="'.preg_quote(route('admin.holidays.sync'), '#').'"[^>]*>.*?Sync from the holidays API</button>#s', $html);
+        $this->assertDoesNotMatchRegularExpression('#<button[^>]*\sdisabled[\s>=][^>]*>Sync from the holidays API#', $html);
     }
 
     public function test_only_the_admin_can_open_it(): void

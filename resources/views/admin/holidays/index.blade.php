@@ -1,7 +1,10 @@
-{{-- Public holidays (Admin11): stored Selangor holidays for one year, read from the table only. Sync is connected in J7. --}}
+{{-- Public holidays (Admin11): stored Selangor holidays for one year, read from the table only. Sync (J7) posts to the holidays API sync; the result shows in the flash. --}}
 <x-layouts::app title="Public holidays" subtitle="Malaysia public holidays for Selangor, as stored for the calendars">
     <x-slot:actions>
-        <x-button variant="secondary" type="button" disabled title="Sync is connected in a later step (J7)">Sync from the holidays API</x-button>
+        <form method="POST" action="{{ route('admin.holidays.sync') }}" data-holiday-sync>
+            @csrf
+            <x-button variant="secondary" title="Get this year's and next year's holidays from the holidays API">Sync from the holidays API</x-button>
+        </form>
     </x-slot>
 
     <nav aria-label="Year" class="flex flex-wrap gap-3" data-years>

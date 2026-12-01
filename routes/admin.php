@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\ClassSetupController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\HolidaySyncController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -77,6 +78,7 @@ Route::middleware(['auth', 'active', 'role:'.Role::Admin->value])
         Route::resource('announcements', AnnouncementController::class)->except(['create', 'show']);
         Route::get('/reports', ReportController::class)->name('reports');
         Route::get('/holidays', [HolidayController::class, 'index'])->name('holidays.index');
+        Route::post('/holidays/sync', HolidaySyncController::class)->middleware('throttle:holiday-sync')->name('holidays.sync');
 
         Route::get('/instructors', [InstructorController::class, 'index'])->name('instructors.index');
         Route::get('/instructors/{instructor}/certifications/create', [CertificationController::class, 'create'])->name('certifications.create');
