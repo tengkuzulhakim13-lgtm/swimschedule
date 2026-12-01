@@ -48,4 +48,12 @@ return [
         'timeout' => 10,
     ],
 
+    // Malaysia Holiday API (J6): no key. Only the sync (holidays:sync, the scheduler or the admin
+    // Sync button) calls it; pages read the public_holidays table. state_code: the club's state.
+    'holidays' => [
+        'base_url' => env('HOLIDAYS_BASE_URL', 'https://malaysia-holiday.dydxsoft.my'),
+        'state_code' => env('HOLIDAY_STATE_CODE', 'SGR'),
+        'timeout' => 15,
+    ],
+
 ];
