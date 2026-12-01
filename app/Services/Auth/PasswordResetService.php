@@ -23,17 +23,17 @@ class PasswordResetService
 
     /**
      * Sends a reset code when the email belongs to an account with Telegram linked; otherwise does
-     * nothing. False only when Telegram did not take the code (withdrawn, limits not used up), so
-     * the page can ask the user to try again.
+     * nothing. The caller always gives the same neutral answer, so nothing here may reveal whether
+     * the email has a linked account, not even a failed send.
      */
-    public function sendCode(string $email): bool
+    public function sendCode(string $email): void
     {
         $user = $this->linkedUser($email);
 
         if ($user === null) {
             Hash::make(Str::random(16)); // similar timing whether or not the account exists
 
-            return true;
+            return;
         }
 
         try {
@@ -41,10 +41,9 @@ class PasswordResetService
         } catch (OtpThrottled) {
             // Too soon for another code: say nothing different; the last code still works.
         } catch (OtpNotSent) {
-            return false;
+            // Telegram did not take it: the code was withdrawn (limits not used up), so asking
+            // again works; say nothing different, as a "could not send" would reveal the account.
         }
-
-        return true;
     }
 
     /** Changes the password when the code is right; false for any failure (same answer for every reason). */

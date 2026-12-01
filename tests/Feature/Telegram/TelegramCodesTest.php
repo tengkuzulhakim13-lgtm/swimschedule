@@ -111,13 +111,17 @@ class TelegramCodesTest extends TestCase
         $this->assertAuthenticatedAs($this->user);
     }
 
-    public function test_the_reset_code_goes_to_telegram_and_a_failed_send_asks_to_try_again(): void
+    public function test_the_reset_code_goes_to_telegram_and_a_failed_send_gives_the_same_neutral_answer(): void
     {
         Http::fakeSequence('api.telegram.org/*')->push(self::BLOCKED, 403)->push(self::OK);
+        $neutral = 'If an account with this email has Telegram linked, we sent a 6-digit code to it.';
 
-        $this->followingRedirects()->post(route('password.code'), ['email' => 'farah@example.com'])
-            ->assertOk()->assertSee('We could not send the code to Telegram just now');
-        $this->assertSame(0, LoginOtp::count());
+        $failed = $this->post(route('password.code'), ['email' => 'farah@example.com']);
+        $unknown = $this->post(route('password.code'), ['email' => 'nobody@example.com']);
+        foreach ([$failed, $unknown] as $answer) {
+            $answer->assertRedirect(route('password.request'))->assertSessionHasNoErrors()->assertSessionHas('status', $neutral);
+        }
+        $this->assertSame(0, LoginOtp::count(), 'the unsent code is withdrawn, so asking again works');
 
         $this->post(route('password.code'), ['email' => 'farah@example.com'])->assertSessionHasNoErrors();
         Http::assertSent(fn (Request $request) => $request['chat_id'] === '880011' && str_contains($request['text'], 'reset code'));
