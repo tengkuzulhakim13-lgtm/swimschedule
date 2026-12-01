@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\Auth\PendingAccount;
+use App\Services\Messaging\MessageSender;
 use App\Services\TelegramLinkService;
+use App\Services\TelegramService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +24,8 @@ class TelegramLinkController extends Controller
         return view('auth.link-telegram', [
             'user' => $user,
             'linkUrl' => $user->telegram_linked_at ? null : $links->createLink($user),
-            'canSimulate' => app()->isLocal(),
+            // Local only, and not while the real bot is sending (a pretend chat could not receive codes).
+            'canSimulate' => app()->isLocal() && ! app(MessageSender::class) instanceof TelegramService,
         ]);
     }
 }
