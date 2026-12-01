@@ -151,7 +151,7 @@ Format: `- [x] Step ID: short note (date)`
 
 ## Current step
 
-Milestone 7b done (tag v0.8-rules-complete). Next: Phase J (Telegram and public holidays), not started, waiting for review.
+Phase J: J1–J5 done (2026-12-01), waiting for review and the real Telegram check (report-j1.md). Next: J6 (public holidays API service), not started.
 
 ## Notes and blockers
 
