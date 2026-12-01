@@ -108,7 +108,7 @@ class NotificationsPageTest extends TestCase
         foreach ([User::factory()->create(), User::factory()->instructor()->create()] as $user) {
             $html = $this->actingAs($user)->get(route('notifications.index'))->getContent();
 
-            $this->assertMatchesRegularExpression('#<a\s+href="'.preg_quote(url('notifications'), '#').'"\s+aria-current="page"[^>]*>.*?data-nav-label>Announcements<#s', $html);
+            $this->assertMatchesRegularExpression('#<a\s+href="'.preg_quote(url('notifications'), '#').'"\s+aria-current="page"[^>]*>.*?data-nav-label>Notifications<#s', $html);
         }
     }
 

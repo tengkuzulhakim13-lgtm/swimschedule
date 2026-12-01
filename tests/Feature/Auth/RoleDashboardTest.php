@@ -14,9 +14,9 @@ class RoleDashboardTest extends TestCase
 
     /** role => [dashboard route, sidebar label, sidebar items (from config/navigation.php)] */
     private const ROLES = [
-        'admin' => ['admin.dashboard', 'Admin', ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Public holidays', 'Profile']],
-        'instructor' => ['instructor.dashboard', 'Instructor', ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile']],
-        'member' => ['member.dashboard', 'User', ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Announcements', 'Profile']],
+        'admin' => ['admin.dashboard', 'Admin', ['Dashboard', 'Reports', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Public holidays', 'Payments', 'Payment details', 'Announcements', 'Profile']],
+        'instructor' => ['instructor.dashboard', 'Instructor', ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Notifications', 'Profile']],
+        'member' => ['member.dashboard', 'User', ['Dashboard', 'My swimmers', 'Book a class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Notifications', 'Profile']],
     ];
 
     protected function setUp(): void

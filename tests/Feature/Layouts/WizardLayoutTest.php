@@ -41,8 +41,8 @@ class WizardLayoutTest extends TestCase
 
         preg_match_all('#<nav aria-label="Main".*?</nav>#s', $html, $nav);
         preg_match_all('#data-nav-label>([^<]*)<#', $nav[0][0], $links);
-        $this->assertSame(['Dashboard', 'Book class', 'My schedule', 'Payments'], $links[1]);
-        $this->assertMatchesRegularExpression('#aria-current="page"[^>]*><span data-nav-label>Book class</span></a>#', $html);
+        $this->assertSame(['Dashboard', 'Book a class', 'My schedule', 'Payments'], $links[1]);
+        $this->assertMatchesRegularExpression('#aria-current="page"[^>]*><span data-nav-label>Book a class</span></a>#', $html);
         $this->assertMatchesRegularExpression('#<a href="'.preg_quote(route('profile.show'), '#').'"[^>]*>.*?Profile of Aina#s', $html);
         $this->assertMatchesRegularExpression('#<main.*Booking steps.*<h1[^>]*>Select a package</h1>.*Pick one.*<p>Packages</p>.*</main>#s', $html);
         $this->assertStringNotContainsString('<aside', $html);

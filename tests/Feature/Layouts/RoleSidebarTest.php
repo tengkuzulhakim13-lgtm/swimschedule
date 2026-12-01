@@ -23,9 +23,9 @@ class RoleSidebarTest extends TestCase
 
     /** The B12 lists from implementation-plan.md, in order. */
     private const EXPECTED = [
-        'admin' => ['Dashboard', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Payments', 'Payment details', 'Announcements', 'Reports', 'Public holidays', 'Profile'],
-        'instructor' => ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Announcements', 'Profile'],
-        'member' => ['Dashboard', 'Swimmers', 'Book class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Announcements', 'Profile'],
+        'admin' => ['Dashboard', 'Reports', 'User management', 'Instructors', 'Class setup', 'Class sessions', 'Bookings', 'Public holidays', 'Payments', 'Payment details', 'Announcements'],
+        'instructor' => ['Dashboard', 'Set availability', 'My schedule', 'Class roster', 'Request leave', 'Notifications'],
+        'member' => ['Dashboard', 'My swimmers', 'Book a class', 'My schedule', 'Payments', 'Progress', 'Certificates', 'Notifications'],
     ];
 
     public function test_each_role_shows_exactly_its_links_and_no_others(): void
@@ -35,6 +35,18 @@ class RoleSidebarTest extends TestCase
         foreach (self::EXPECTED as $role => $labels) {
             $this->assertSame($labels, $this->linkLabels($role), "Sidebar links for [{$role}] are wrong.");
         }
+    }
+
+    public function test_profile_and_log_out_sit_in_the_account_block_with_admin_links_grouped(): void
+    {
+        foreach (array_keys(self::EXPECTED) as $role) {
+            preg_match('#<nav aria-label="Account".*?</nav>#s', $this->render($role), $account);
+            $this->assertStringContainsString('data-nav-label>Profile<', $account[0], "[{$role}] Profile is in the account block.");
+            $this->assertStringContainsString('Log out', $account[0]);
+        }
+
+        preg_match_all('#data-nav-group>([^<]*)<#', $this->render('admin'), $groups);
+        $this->assertSame(['Overview', 'People', 'Classes', 'Money', 'Club'], $groups[1]);
     }
 
     public function test_links_point_to_the_role_pages(): void
@@ -52,7 +64,7 @@ class RoleSidebarTest extends TestCase
         $this->assertSame(['User management'], $this->activeLabels('admin', 'admin/users'));
         $this->assertSame(['User management'], $this->activeLabels('admin', 'admin/users/5/edit'));
         $this->assertSame(['Dashboard'], $this->activeLabels('admin', 'admin'));
-        $this->assertSame(['Book class'], $this->activeLabels('member', 'user/book/sessions'));
+        $this->assertSame(['Book a class'], $this->activeLabels('member', 'user/book/sessions'));
         $this->assertSame(['Request leave'], $this->activeLabels('instructor', 'instructor/leave'));
         $this->assertSame([], $this->activeLabels('instructor', 'somewhere/else'));
     }

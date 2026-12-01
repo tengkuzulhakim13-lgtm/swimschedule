@@ -37,16 +37,18 @@
             <p class="mt-4 text-xs font-semibold tracking-wide text-muted uppercase lg:mt-6">{{ $roleLabel }}</p>
         @endif
 
-        <nav aria-label="Main" class="mt-2">
-            <ul class="flex flex-col gap-1.5">
+        <nav aria-label="Main" class="mt-3">
+            <ul class="flex flex-col gap-0.5">
                 {{ $slot }}
             </ul>
         </nav>
 
         @isset($bottom)
-            <ul class="mt-4 border-t border-border pt-3 lg:mt-auto lg:border-t-0 lg:pt-0">
-                {{ $bottom }}
-            </ul>
+            <nav aria-label="Account" class="mt-4 border-t border-border pt-3 lg:mt-auto">
+                <ul class="flex flex-col gap-0.5">
+                    {{ $bottom }}
+                </ul>
+            </nav>
         @endisset
     </div>
 </aside>

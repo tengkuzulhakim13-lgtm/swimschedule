@@ -15,9 +15,14 @@ class RoleSidebar extends Component
 {
     public NavigationMenu $menu;
 
+    /** The signed-in person's name for the account block (full name, or the username). */
+    public ?string $userName;
+
     public function __construct(public string $role, ?string $current = null)
     {
         $this->menu = new NavigationMenu($role, $current);
+        $user = auth()->user();
+        $this->userName = $user ? ($user->{$role}?->full_name ?? $user->username) : null;
     }
 
     public function render(): View

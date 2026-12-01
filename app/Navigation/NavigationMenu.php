@@ -17,7 +17,7 @@ class NavigationMenu
 {
     public readonly string $roleLabel;
 
-    /** @var list<array{label: string, href: string, active: bool, available: bool, topbar: bool}> */
+    /** @var list<array{label: string, href: string, active: bool, available: bool, topbar: bool, icon: ?string, group: ?string, account: bool}> */
     public readonly array $items;
 
     /** @param  string|null  $current  path to treat as the current page (default: the request path) */
@@ -33,7 +33,22 @@ class NavigationMenu
             'active' => Str::is($item['match'] ?? [$item['path'], $item['path'].'/*'], $path),
             'available' => $this->hasPage($item['path']),
             'topbar' => $item['topbar'] ?? false,
+            'icon' => $item['icon'] ?? null,
+            'group' => $item['group'] ?? null,
+            'account' => $item['account'] ?? false,
         ], $menu['items']);
+    }
+
+    /** The links in the main sidebar list (everything except the account links). */
+    public function mainItems(): array
+    {
+        return array_values(array_filter($this->items, fn (array $item) => ! $item['account']));
+    }
+
+    /** The links shown in the account block at the bottom of the sidebar (Profile). */
+    public function accountItems(): array
+    {
+        return array_values(array_filter($this->items, fn (array $item) => $item['account']));
     }
 
     /** The links shown in the wizard top bar. */
