@@ -156,7 +156,7 @@ Format: `- [x] Step ID: short note (date)`
 
 ## Current step
 
-Phase J: J1–J5 done (2026-12-01), waiting for review and the real Telegram check (report-j1.md). Next: J6 (public holidays API service), not started.
+Phase J: J1–J8 done (2026-12-01), waiting for review and the real checks (report-j1.md, report-j6.md). Next: J9 (end-to-end check), not started.
 
 ## Notes and blockers
 
