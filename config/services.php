@@ -35,9 +35,17 @@ return [
         ],
     ],
 
-    // Telegram bot (Phase J). Until then OTP, link and reminder messages go to the local dev inbox.
+    // Telegram bot (Phase J). The token and the webhook secret are never logged or printed.
+    // sender: "auto" = Telegram when a token is set and the app is not local, otherwise the dev
+    // inbox; "telegram" forces Telegram (also locally, for the real test); "dev" forces the dev
+    // inbox. Without a token the dev inbox is always used.
     'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        'sender' => env('TELEGRAM_SENDER', 'auto'),
+        'api_base' => 'https://api.telegram.org',
+        'timeout' => 10,
     ],
 
 ];

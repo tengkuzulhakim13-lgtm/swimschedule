@@ -10,7 +10,6 @@ use App\Services\Messaging\MessageSender;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 use Tests\TestCase;
 
 class TelegramLinkTest extends TestCase
@@ -107,9 +106,8 @@ class TelegramLinkTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $this->expectException(RuntimeException::class);
-
-        app(DevInboxSender::class)->send('123', 'secret 123456');
+        $this->assertFalse(app(DevInboxSender::class)->send('123', 'secret 123456'));
+        $this->assertSame([], app(DevInbox::class)->messages());
     }
 
     public function test_messages_are_never_written_to_the_log(): void

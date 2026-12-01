@@ -2,19 +2,22 @@
 
 namespace App\Services\Messaging;
 
-use RuntimeException;
-
-/** Message sender for local development and tests: puts messages in the dev inbox instead of Telegram. */
+/**
+ * Message sender for local development and tests: puts messages in the dev inbox instead of
+ * Telegram. Outside local and testing it delivers nothing and reports a failed send.
+ */
 class DevInboxSender implements MessageSender
 {
     public function __construct(private readonly DevInbox $inbox) {}
 
-    public function send(string $chatId, string $text): void
+    public function send(string $chatId, string $text): bool
     {
         if (! app()->environment(['local', 'testing'])) {
-            throw new RuntimeException('The dev inbox only works locally. Configure the Telegram sender (Phase J).');
+            return false;
         }
 
         $this->inbox->push($chatId, $text);
+
+        return true;
     }
 }
