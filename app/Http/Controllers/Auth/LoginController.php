@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\OtpPurpose;
+use App\Exceptions\OtpNotSent;
 use App\Exceptions\OtpThrottled;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -47,6 +48,8 @@ class LoginController extends Controller
         } catch (OtpThrottled $wait) {
             // Too soon for another code: the latest code (if still valid) keeps working.
             return redirect()->route('otp.show')->withErrors(['resend' => $wait->userMessage()]);
+        } catch (OtpNotSent $failed) {
+            return redirect()->route('otp.show')->withErrors(['resend' => $failed->userMessage()]);
         }
 
         return redirect()->route('otp.show')->with('status', __('We sent a 6-digit code to your Telegram.'));

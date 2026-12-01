@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Enums\OtpPurpose;
 use App\Enums\OtpResult;
+use App\Exceptions\OtpNotSent;
 use App\Exceptions\OtpThrottled;
 use App\Models\LoginOtp;
 use App\Models\User;
 use App\Services\Messaging\MessageSender;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -27,6 +29,8 @@ class OtpService
      * Creates a new code, invalidates older ones and sends it to the user's Telegram chat.
      *
      * @throws OtpThrottled when a code was sent too recently or too often (D6)
+     * @throws OtpNotSent when Telegram did not take the message: the new code is withdrawn,
+     *                    the older code (if any) is usable again, and the limits are not used up
      */
     public function issue(User $user, OtpPurpose $purpose): void
     {
@@ -42,17 +46,31 @@ class OtpService
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $seconds = config('swimschedule.otp_expiry_seconds');
 
-        DB::transaction(function () use ($user, $purpose, $code, $seconds) {
+        [$otp, $replaced] = DB::transaction(function () use ($user, $purpose, $code, $seconds) {
+            $replaced = $this->unused($user, $purpose)->pluck('id');
             $this->unused($user, $purpose)->update(['consumed_at' => now()]);
 
-            $user->loginOtps()->create([
+            return [$user->loginOtps()->create([
                 'purpose' => $purpose,
                 'code_hash' => Hash::make($code),
                 'expires_at' => now()->addSeconds($seconds),
-            ]);
+            ]), $replaced];
         });
 
-        $this->messages->send($user->telegram_chat_id, "SwimSchedule {$purpose->value} code: {$code}\nIt expires in {$seconds} seconds. Never share this code with anyone.");
+        if (! $this->messages->send($user->telegram_chat_id, "SwimSchedule {$purpose->value} code: {$code}\nIt expires in {$seconds} seconds. Never share this code with anyone.")) {
+            $this->withdraw($otp, $replaced);
+
+            throw new OtpNotSent;
+        }
+    }
+
+    /** Undoes a code that never reached the user, so it uses up neither the resend wait nor the hourly limit. */
+    private function withdraw(LoginOtp $otp, Collection $replaced): void
+    {
+        DB::transaction(function () use ($otp, $replaced) {
+            $otp->delete();
+            LoginOtp::whereKey($replaced)->update(['consumed_at' => null]);
+        });
     }
 
     /** Checks a code against the user's latest code for this purpose; a valid code is used up. */

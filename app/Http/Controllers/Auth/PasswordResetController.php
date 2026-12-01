@@ -27,8 +27,13 @@ class PasswordResetController extends Controller
     public function sendCode(SendResetCodeRequest $request): RedirectResponse
     {
         $email = $request->validated('email');
-        $this->resets->sendCode($email);
+        $sent = $this->resets->sendCode($email);
         session([self::EMAIL_KEY => $email]);
+
+        if (! $sent) {
+            return redirect()->route('password.request')
+                ->withErrors(['email' => __('We could not send the code to Telegram just now. Please try again in a moment with Send code to Telegram.')]);
+        }
 
         return redirect()->route('password.request')
             ->with('status', __('If an account with this email has Telegram linked, we sent a 6-digit code to it.'));

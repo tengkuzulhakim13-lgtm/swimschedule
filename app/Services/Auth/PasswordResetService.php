@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Enums\OtpPurpose;
 use App\Enums\OtpResult;
+use App\Exceptions\OtpNotSent;
 use App\Exceptions\OtpThrottled;
 use App\Models\User;
 use App\Services\OtpService;
@@ -20,22 +21,30 @@ class PasswordResetService
 {
     public function __construct(private readonly OtpService $otps) {}
 
-    /** Sends a reset code when the email belongs to an account with Telegram linked; otherwise does nothing. */
-    public function sendCode(string $email): void
+    /**
+     * Sends a reset code when the email belongs to an account with Telegram linked; otherwise does
+     * nothing. False only when Telegram did not take the code (withdrawn, limits not used up), so
+     * the page can ask the user to try again.
+     */
+    public function sendCode(string $email): bool
     {
         $user = $this->linkedUser($email);
 
         if ($user === null) {
             Hash::make(Str::random(16)); // similar timing whether or not the account exists
 
-            return;
+            return true;
         }
 
         try {
             $this->otps->issue($user, OtpPurpose::Reset);
         } catch (OtpThrottled) {
             // Too soon for another code: say nothing different; the last code still works.
+        } catch (OtpNotSent) {
+            return false;
         }
+
+        return true;
     }
 
     /** Changes the password when the code is right; false for any failure (same answer for every reason). */

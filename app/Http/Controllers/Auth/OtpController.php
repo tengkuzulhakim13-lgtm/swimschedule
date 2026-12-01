@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\OtpPurpose;
 use App\Enums\OtpResult;
+use App\Exceptions\OtpNotSent;
 use App\Exceptions\OtpThrottled;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\VerifyOtpRequest;
@@ -66,8 +67,8 @@ class OtpController extends Controller
 
         try {
             $this->otps->issue($user, OtpPurpose::Login);
-        } catch (OtpThrottled $wait) {
-            return redirect()->route('otp.show')->withErrors(['resend' => $wait->userMessage()]);
+        } catch (OtpThrottled|OtpNotSent $problem) {
+            return redirect()->route('otp.show')->withErrors(['resend' => $problem->userMessage()]);
         }
 
         return redirect()->route('otp.show')->with('status', __('A new code has been sent to your Telegram.'));
