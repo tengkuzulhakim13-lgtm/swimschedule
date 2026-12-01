@@ -23,11 +23,13 @@ enum BadgeStatus: string
     case Approved = 'approved';
     case Rejected = 'rejected';
     case Conflict = 'conflict';
+    case WaitingForCheck = 'waiting_for_check';
 
     public function label(): string
     {
         return match ($this) {
             self::PayLater => 'Pay later',
+            self::WaitingForCheck => 'Waiting for check',
             default => ucfirst($this->value),
         };
     }
@@ -36,7 +38,7 @@ enum BadgeStatus: string
     {
         return match ($this) {
             self::Confirmed, self::Paid, self::Present, self::Active, self::Approved => BadgeTone::Success,
-            self::Pending, self::PayLater, self::Full, self::Waitlist => BadgeTone::Warning,
+            self::Pending, self::PayLater, self::Full, self::Waitlist, self::WaitingForCheck => BadgeTone::Warning,
             self::Unpaid, self::Cancelled, self::Absent, self::Inactive, self::Rejected, self::Conflict => BadgeTone::Danger,
         };
     }

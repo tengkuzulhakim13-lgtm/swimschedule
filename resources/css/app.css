@@ -44,3 +44,20 @@
     --radius-card: 12px;
 }
 
+
+/*
+ * Tables (<x-table>): the box scrolls sideways on narrow screens. A soft shadow appears on the left edge once
+ * the columns are scrolled (background-attachment trick, no JavaScript), and the pinned Actions column has a
+ * thin divider and shadow so it reads as sitting above the scrolling columns.
+ */
+[data-table-scroll] {
+    background:
+        linear-gradient(to right, var(--color-card) 40%, transparent) left / 24px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-ink) 18%, transparent), transparent) left / 10px 100% no-repeat scroll;
+}
+
+[data-table-scroll] [data-pinned] {
+    box-shadow:
+        -1px 0 0 var(--color-border),
+        -8px 0 10px -10px color-mix(in srgb, var(--color-ink) 40%, transparent);
+}

@@ -9,10 +9,10 @@ use Tests\TestCase;
 
 class BadgeComponentTest extends TestCase
 {
-    /** The statuses required by implementation plan step B6. */
+    /** The statuses required by implementation plan step B6, plus "Waiting for check" for a proof the admin has not checked yet (UX pass). */
     private const REQUIRED_LABELS = [
         'Confirmed', 'Pending', 'Paid', 'Unpaid', 'Pay later', 'Full', 'Waitlist', 'Cancelled',
-        'Present', 'Absent', 'Active', 'Inactive', 'Approved', 'Rejected', 'Conflict',
+        'Present', 'Absent', 'Active', 'Inactive', 'Approved', 'Rejected', 'Conflict', 'Waiting for check',
     ];
 
     public function test_every_required_status_exists(): void

@@ -11,15 +11,26 @@
         <x-slot:empty><x-button href="...">Add user</x-button></x-slot>
     </x-table>
     When the loop renders no rows, the empty-state message (and optional "empty" slot) is shown.
+    A last header named "Actions" stays pinned to the right edge (with <x-table.actions>), so row actions are
+    visible even when a narrow screen scrolls the other columns sideways. The scroll box shows a soft shadow on
+    the side that has more columns (app.css, [data-table-scroll]).
 --}}
 @props(['headers' => [], 'emptyMessage' => 'Nothing to show yet.'])
 
+@php
+    $headers = array_values($headers);
+    $pinLast = end($headers) === 'Actions';
+@endphp
+
 <div {{ $attributes->class('relative overflow-x-auto') }} data-table-scroll>
-    <table class="w-full text-left text-sm">
+    <table class="w-full text-left text-sm max-sm:[&_td]:whitespace-nowrap">
         <thead class="bg-page">
             <tr>
                 @foreach ($headers as $header)
-                    <th scope="col" class="px-5 py-3 text-xs font-medium whitespace-nowrap text-muted">{{ $header }}</th>
+                    <th scope="col" @class([
+                        'px-5 py-3 text-xs font-semibold whitespace-nowrap text-muted',
+                        'sticky right-0 bg-page' => $pinLast && $loop->last,
+                    ]) @if ($pinLast && $loop->last) data-pinned @endif>{{ $header }}</th>
                 @endforeach
             </tr>
         </thead>
@@ -27,7 +38,8 @@
             @if ($slot->isEmpty())
                 <tr>
                     <td colspan="{{ max(count($headers), 1) }}" class="px-5 py-10 text-center">
-                        <p class="text-muted" data-empty-state>{{ $emptyMessage }}</p>
+                        <x-icon name="inbox" class="mx-auto size-8 text-muted" />
+                        <p class="mt-2 text-muted" data-empty-state>{{ $emptyMessage }}</p>
                         @isset($empty)
                             <div class="mt-4">{{ $empty }}</div>
                         @endisset

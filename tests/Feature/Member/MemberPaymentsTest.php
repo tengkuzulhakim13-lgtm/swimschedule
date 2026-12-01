@@ -61,7 +61,7 @@ class MemberPaymentsTest extends TestCase
         $html = $this->actingAs($this->me->user)->get(route('member.payments'))->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression('#data-payment="'.$paid->id.'".*?SS-'.sprintf('%06d', $paid->id).'.*?Paid.*?data-receipt#s', $html);
-        $this->assertMatchesRegularExpression('#data-payment="'.$pending->id.'".*?Pending.*?Waiting for the club#s', $html);
+        $this->assertMatchesRegularExpression('#data-payment="'.$pending->id.'".*?Waiting for check.*?Waiting for the club#s', $html);
         $this->assertMatchesRegularExpression('#data-payment="'.$later->id.'".*?Pay later.*?data-pay[^>]*>\s*Pay now#s', $html);
         $this->assertMatchesRegularExpression('#data-payment="'.$rejected->id.'".*?Proof not accepted: The amount does not match\..*?data-pay[^>]*>\s*Upload again#s', $html);
     }

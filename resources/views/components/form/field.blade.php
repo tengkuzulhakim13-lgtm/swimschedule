@@ -7,7 +7,7 @@
     {{ $slot }}
 
     @if ($hint)
-        <p id="{{ $hintId }}" class="text-xs text-muted">{{ $hint }}</p>
+        <p id="{{ $hintId }}" class="text-sm text-muted">{{ $hint }}</p>
     @endif
 
     @if ($error)

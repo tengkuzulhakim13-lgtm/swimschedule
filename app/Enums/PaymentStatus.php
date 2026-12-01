@@ -10,13 +10,13 @@ enum PaymentStatus: string
     case PendingVerification = 'pending_verification';
     case Paid = 'paid';
 
-    /** The badge for this status; pending_verification reuses the Pending badge (design document). */
+    /** The badge for this status; pending_verification shows "Waiting for check" (one label on every page, UX pass). */
     public function badge(): BadgeStatus
     {
         return match ($this) {
             self::Unpaid => BadgeStatus::Unpaid,
             self::PayLater => BadgeStatus::PayLater,
-            self::PendingVerification => BadgeStatus::Pending,
+            self::PendingVerification => BadgeStatus::WaitingForCheck,
             self::Paid => BadgeStatus::Paid,
         };
     }

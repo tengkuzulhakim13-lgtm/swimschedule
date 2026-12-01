@@ -20,8 +20,9 @@ class ButtonComponentTest extends TestCase
     {
         $expected = [
             'primary' => 'bg-primary text-white',
-            'secondary' => 'border border-border bg-card text-primary',
+            'secondary' => 'border border-primary/35 bg-card text-primary',
             'danger' => 'bg-danger text-white',
+            'danger-secondary' => 'border border-danger/45 bg-card text-danger',
         ];
 
         foreach ($expected as $variant => $classes) {

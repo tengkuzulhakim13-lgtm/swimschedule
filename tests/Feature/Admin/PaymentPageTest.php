@@ -73,7 +73,7 @@ class PaymentPageTest extends TestCase
         preg_match('#data-payment="'.$payment->id.'".*?</tr>#s', $this->page()->getContent(), $row);
 
         $this->assertStringContainsString('SS-'.str_pad((string) $payment->id, 6, '0', STR_PAD_LEFT), $row[0]);
-        foreach ([$payment->enrolment->swimmer->full_name, $payment->enrolment->swimmer->member->full_name, $payment->enrolment->package->name, 'RM '.$payment->amount, 'Pending'] as $text) {
+        foreach ([$payment->enrolment->swimmer->full_name, $payment->enrolment->swimmer->member->full_name, $payment->enrolment->package->name, 'RM '.$payment->amount, 'Waiting for check'] as $text) {
             $this->assertStringContainsString(e($text), $row[0]);
         }
     }

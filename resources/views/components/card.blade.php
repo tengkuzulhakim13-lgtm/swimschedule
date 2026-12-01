@@ -8,7 +8,7 @@
     @if ($title || isset($actions))
         <header class="flex items-center justify-between gap-4 px-5 py-4">
             @if ($title)
-                <h2 class="text-base font-semibold text-ink">{{ $title }}</h2>
+                <h2 class="text-lg font-semibold text-ink">{{ $title }}</h2>
             @endif
             @isset($actions)
                 <div class="flex items-center gap-3 text-sm font-medium text-primary">{{ $actions }}</div>
