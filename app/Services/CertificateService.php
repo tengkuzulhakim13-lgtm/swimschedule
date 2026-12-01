@@ -51,7 +51,9 @@ class CertificateService
             ]);
         });
 
-        $this->notifier->send($booking->enrolment()->first()->swimmer->member->user, new CertificateIssued($certificate));
+        if ($certificate->wasRecentlyCreated) { // one message per certificate, never on a repeat
+            $this->notifier->send($booking->enrolment()->first()->swimmer->member->user, new CertificateIssued($certificate));
+        }
 
         return $certificate;
     }

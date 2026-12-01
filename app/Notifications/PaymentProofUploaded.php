@@ -3,35 +3,34 @@
 namespace App\Notifications;
 
 use App\Models\Payment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-/** In-app notice to the admin: a member uploaded a proof of transfer that waits for the check (H10). No file names. */
-class PaymentProofUploaded extends Notification
+/**
+ * To the admin: a member uploaded a proof of transfer that waits for the check (H10, J8). In the app
+ * always, and on Telegram when the admin linked it (through MemberNotifier). Only the reference,
+ * swimmer, package and amount: never bank details or file names.
+ */
+class PaymentProofUploaded extends MemberMessage
 {
-    use Queueable;
-
     public function __construct(private readonly Payment $payment) {}
 
-    /** @return list<string> */
-    public function via(object $notifiable): array
+    public function title(): string
     {
-        return ['database'];
+        return 'Proof of transfer to check';
     }
 
-    /** @return array<string, mixed> */
-    public function toArray(object $notifiable): array
+    public function message(): string
     {
-        return [
-            'title' => 'Proof of transfer to check',
-            'message' => sprintf(
-                'Proof uploaded for %s (%s, %s), RM %s. Check the bank account, then mark it paid or reject it.',
-                $this->payment->reference(),
-                $this->payment->enrolment->swimmer->full_name,
-                $this->payment->enrolment->package->name,
-                $this->payment->amount,
-            ),
-            'payment_id' => $this->payment->id,
-        ];
+        return sprintf(
+            'Proof uploaded for %s (%s, %s), RM %s. Check the bank account, then mark it paid or reject it.',
+            $this->payment->reference(),
+            $this->payment->enrolment->swimmer->full_name,
+            $this->payment->enrolment->package->name,
+            $this->payment->amount,
+        );
+    }
+
+    protected function extra(): array
+    {
+        return ['payment_id' => $this->payment->id];
     }
 }

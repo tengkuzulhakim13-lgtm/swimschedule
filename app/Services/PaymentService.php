@@ -45,29 +45,53 @@ class PaymentService
         }
     }
 
-    /** The admin checked the bank account: the waiting proof is accepted. */
+    /**
+     * The admin checked the bank account: the waiting proof is accepted. Only a payment still
+     * waiting changes (row locked), so a double click or a retry tells the member once.
+     */
     public function markPaid(Payment $payment): void
     {
-        DB::transaction(function () use ($payment) {
-            $payment->status = PaymentStatus::Paid;
-            $payment->paid_at = now();
-            $payment->method ??= 'bank_transfer';
-            $payment->admin_note = null;
-            $payment->save();
+        $changed = $this->decide($payment, function (Payment $locked) {
+            $locked->status = PaymentStatus::Paid;
+            $locked->paid_at = now();
+            $locked->method ??= 'bank_transfer';
+            $locked->admin_note = null;
         });
 
-        $this->tell($payment, new PaymentConfirmed($payment));
+        if ($changed) {
+            $this->tell($payment, new PaymentConfirmed($payment));
+        }
     }
 
-    /** The proof is not accepted: back to unpaid with the admin's note, so the member can upload again. */
+    /** The proof is not accepted: back to unpaid with the admin's note, so the member can upload again (told once). */
     public function reject(Payment $payment, string $note): void
     {
-        $payment->status = PaymentStatus::Unpaid;
-        $payment->paid_at = null;
-        $payment->admin_note = $note;
-        $payment->save();
+        $changed = $this->decide($payment, function (Payment $locked) use ($note) {
+            $locked->status = PaymentStatus::Unpaid;
+            $locked->paid_at = null;
+            $locked->admin_note = $note;
+        });
 
-        $this->tell($payment, new PaymentRejected($payment));
+        if ($changed) {
+            $this->tell($payment, new PaymentRejected($payment));
+        }
+    }
+
+    /** Applies the admin's decision to the locked row if it is still waiting; false when it no longer is. */
+    private function decide(Payment $payment, callable $change): bool
+    {
+        return DB::transaction(function () use ($payment, $change) {
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== PaymentStatus::PendingVerification) {
+                return false;
+            }
+
+            $change($locked);
+            $locked->save();
+            $payment->setRawAttributes($locked->getAttributes(), true);
+
+            return true;
+        });
     }
 
     /** Streams the proof from the private disk (inline, not cached), or null when the file is missing. */

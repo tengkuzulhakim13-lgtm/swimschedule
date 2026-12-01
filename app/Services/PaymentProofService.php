@@ -24,6 +24,8 @@ class PaymentProofService
 {
     private const FOLDER = 'payment-proofs';
 
+    public function __construct(private readonly MemberNotifier $notifier) {}
+
     public function upload(Payment $payment, UploadedFile $file): Payment
     {
         $disk = Storage::disk('local');
@@ -63,6 +65,10 @@ class PaymentProofService
     private function tellAdmin(Payment $payment): void
     {
         $payment->load(['enrolment.swimmer', 'enrolment.package']);
-        User::where('role', Role::Admin)->first()?->notify(new PaymentProofUploaded($payment));
+        $admin = User::where('role', Role::Admin)->first();
+
+        if ($admin !== null) {
+            $this->notifier->send($admin, new PaymentProofUploaded($payment)); // in the app, and on Telegram when linked
+        }
     }
 }
