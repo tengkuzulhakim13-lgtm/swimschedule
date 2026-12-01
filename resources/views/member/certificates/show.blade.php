@@ -6,7 +6,7 @@
             <x-button type="button" x-on:click="print()" data-print>Print or save as PDF</x-button>
         </div>
 
-        <section class="flex aspect-[297/210] w-full flex-col items-center justify-between rounded-card border-8 border-double border-primary bg-card px-12 py-10 text-center" data-certificate data-print-landscape>
+        <section class="flex aspect-[297/210] w-full flex-col items-center justify-between rounded-card border-8 border-double border-primary bg-card px-5 py-6 text-center sm:px-12 sm:py-10" data-certificate data-print-landscape>
             <div>
                 <x-logo />
                 <p class="mt-6 text-sm font-semibold tracking-[0.3em] text-accent-ink uppercase">Certificate of completion</p>
@@ -14,7 +14,7 @@
 
             <div class="space-y-4">
                 <p class="text-base text-muted">This certifies that</p>
-                <p class="text-5xl font-bold text-ink" data-swimmer-name>{{ $certificate->swimmer_name }}</p>
+                <h1 class="text-4xl font-bold text-ink sm:text-5xl" data-swimmer-name>{{ $certificate->swimmer_name }}</h1>
                 <p class="mx-auto max-w-160 text-base text-muted">
                     passed the final test and completed <span class="font-semibold text-ink" data-package-name>{{ $certificate->package_name }}</span>
                     at the <span class="font-semibold text-ink" data-level>{{ $certificate->level_name }}</span> level.

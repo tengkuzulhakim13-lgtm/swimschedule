@@ -81,7 +81,7 @@ class PaymentSettingsTest extends TestCase
         Storage::disk('local')->assertExists($path);
 
         $html = $this->asAdmin()->get(route('admin.payment-settings.edit'))->getContent();
-        $this->assertMatchesRegularExpression('#data-preview.*?SwimSchedule Club.*?Maybank.*?5640123456.*?SS-000123.*?<img src="'.preg_quote(route('payment-qr'), '#').'#s', $html);
+        $this->assertMatchesRegularExpression('#data-preview.*?SS-000123.*?SwimSchedule Club.*?Maybank.*?5640123456.*?<img src="'.preg_quote(route('payment-qr'), '#').'#s', $html);
         $this->assertStringNotContainsString($path, $html);
     }
 

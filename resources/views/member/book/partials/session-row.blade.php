@@ -7,12 +7,12 @@
 
 <tr data-session="{{ $session->id }}" @if ($chosen) data-chosen @endif>
     <x-table.cell class="w-10">
-        <span @class(['inline-flex size-4 items-center justify-center rounded border text-white', 'border-primary bg-primary' => $chosen, 'border-border' => ! $chosen])>
-            @if ($chosen)
+        @if ($chosen)
+            <span class="inline-flex size-5 items-center justify-center rounded-full bg-primary text-white">
                 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" class="size-3"><path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span class="sr-only">Chosen</span>
-            @endif
-        </span>
+            </span>
+        @endif
     </x-table.cell>
     <x-table.cell class="whitespace-nowrap">
         <span class="font-medium">{{ $session->session_date->format('D j M') }}</span>

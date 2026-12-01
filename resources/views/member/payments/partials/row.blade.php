@@ -11,7 +11,7 @@
     <x-table.cell class="font-medium">{{ $payment->enrolment->package->name }}</x-table.cell>
     <x-table.cell muted class="whitespace-nowrap">{{ $payment->enrolment->swimmer->full_name }}</x-table.cell>
     <x-table.cell muted class="whitespace-nowrap">RM {{ number_format((float) $payment->amount, 2) }}</x-table.cell>
-    <x-table.cell muted class="whitespace-nowrap">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? '-' }}</x-table.cell>
+    <x-table.cell muted class="whitespace-nowrap">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? 'Not yet' }}</x-table.cell>
     <x-table.cell muted class="whitespace-nowrap">{{ $date->format('j M Y') }}</x-table.cell>
     <x-table.cell>
         <x-badge :status="$status->badge()" data-status="{{ $status->value }}" />
@@ -23,9 +23,9 @@
         @if ($status === App\Enums\PaymentStatus::Paid)
             <x-table.action :href="route('member.payments.receipt', $payment)" data-receipt>Receipt</x-table.action>
         @elseif ($status === App\Enums\PaymentStatus::PendingVerification)
-            <span class="text-xs text-muted">Waiting for the club</span>
+            <span class="text-sm text-muted">Waiting for the club</span>
         @elseif ($canPay)
-            <x-table.action :href="route('member.payments.pay', $payment)" data-pay>{{ $rejected ? 'Upload again' : 'Pay now' }}</x-table.action>
+            <x-button size="sm" :href="route('member.payments.pay', $payment)" data-pay>{{ $rejected ? 'Upload again' : 'Pay now' }}</x-button>
         @endif
     </x-table.actions>
 </tr>

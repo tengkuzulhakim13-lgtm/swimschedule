@@ -73,7 +73,7 @@ class MemberDashboardTest extends TestCase
 
         $this->assertCard($html, 'Upcoming classes', '0', 'No classes booked');
         $this->assertCard($html, 'Classes left', '0', 'No active package');
-        $this->assertCard($html, 'Attendance', '-', 'No classes marked yet');
+        $this->assertCard($html, 'Attendance', 'None yet', 'No classes marked yet');
         $this->assertCard($html, 'Outstanding', 'RM 0.00', 'All payments up to date');
         $this->assertStringContainsString('No classes coming up.', $html);
     }

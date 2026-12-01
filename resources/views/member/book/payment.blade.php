@@ -14,7 +14,7 @@
 
         <div class="flex justify-end gap-3">
             <x-button variant="secondary" :href="route('member.book.sessions')">Back</x-button>
-            <x-button data-confirm>Confirm booking</x-button>
+            <x-button busy-label="Booking…" data-confirm>Confirm booking</x-button>
         </div>
     </form>
 </x-layouts::wizard>

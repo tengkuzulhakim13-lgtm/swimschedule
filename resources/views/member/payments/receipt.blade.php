@@ -18,11 +18,11 @@
 
         <dl class="grid gap-4 text-sm sm:grid-cols-2">
             <div><dt class="text-muted">Reference</dt><dd class="font-mono font-semibold text-ink">{{ $payment->reference() }}</dd></div>
-            <div><dt class="text-muted">Paid on</dt><dd class="font-medium text-ink">{{ $payment->paid_at?->format('j M Y') ?? '-' }}</dd></div>
+            <div><dt class="text-muted">Paid on</dt><dd class="font-medium text-ink">{{ $payment->paid_at?->format('j M Y') ?? 'Not yet' }}</dd></div>
             <div><dt class="text-muted">Account holder</dt><dd class="font-medium text-ink">{{ $enrolment->swimmer->member->full_name }}</dd></div>
             <div><dt class="text-muted">Swimmer</dt><dd class="font-medium text-ink">{{ $enrolment->swimmer->full_name }}</dd></div>
             <div><dt class="text-muted">Package</dt><dd class="font-medium text-ink">{{ $enrolment->package->name }} ({{ $enrolment->package->total_classes }} classes)</dd></div>
-            <div><dt class="text-muted">Method</dt><dd class="font-medium text-ink">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? '-' }}</dd></div>
+            <div><dt class="text-muted">Method</dt><dd class="font-medium text-ink">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? 'Not yet' }}</dd></div>
         </dl>
 
         <div class="flex items-center justify-between rounded-card border border-border px-5 py-4">

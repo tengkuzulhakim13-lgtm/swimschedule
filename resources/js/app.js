@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import registerConfirmDialog from './confirm-dialog';
+import registerCopyText from './copy-text';
 import registerCountdown from './countdown';
 import registerHolidayWarning from './holiday-warning';
 import registerOtpInput from './otp-input';
@@ -10,6 +11,7 @@ import registerSubmitFeedback from './submit-feedback';
 window.Alpine = Alpine;
 
 registerConfirmDialog(Alpine);
+registerCopyText(Alpine);
 registerCountdown(Alpine);
 registerHolidayWarning(Alpine);
 registerOtpInput(Alpine);

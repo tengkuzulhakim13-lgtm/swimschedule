@@ -12,7 +12,7 @@
                 </x-table.cell>
                 <x-table.cell muted class="whitespace-nowrap">{{ $booking->classSession->instructor->full_name }}</x-table.cell>
                 <x-table.cell><x-badge :status="$booking->attendance_status->value" /></x-table.cell>
-                <x-table.cell muted>{{ $booking->progress_remark ?: '-' }}</x-table.cell>
+                <x-table.cell muted>{{ $booking->progress_remark ?: 'No remark' }}</x-table.cell>
             </tr>
         @endforeach
     </x-table>

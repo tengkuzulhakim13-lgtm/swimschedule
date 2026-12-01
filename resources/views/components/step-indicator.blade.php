@@ -4,15 +4,24 @@
 --}}
 @props(['steps', 'current'])
 
-<ol {{ $attributes->class('flex flex-wrap items-center gap-3 text-sm') }} aria-label="Booking steps">
-    @foreach (array_values($steps) as $index => $label)
+@php
+    $steps = array_values($steps);
+@endphp
+
+{{-- Phones: one short line instead of the three steps, which would wrap. --}}
+<p class="text-sm font-medium text-muted sm:hidden" aria-hidden="true" data-step-compact>
+    Step {{ (int) $current }} of {{ count($steps) }} · <span class="font-semibold text-ink">{{ $steps[(int) $current - 1] ?? '' }}</span>
+</p>
+
+<ol {{ $attributes->class('flex flex-wrap items-center gap-3 text-sm max-sm:sr-only') }} aria-label="Booking steps">
+    @foreach ($steps as $index => $label)
         @php
             $number = $index + 1;
             $state = $number < $current ? 'done' : ($number === (int) $current ? 'active' : 'upcoming');
         @endphp
 
         @if ($index > 0)
-            <li aria-hidden="true" class="h-0.5 w-12 rounded-full bg-border"></li>
+            <li aria-hidden="true" @class(['h-0.5 w-12 rounded-full', 'bg-primary' => $number <= $current, 'bg-border' => $number > $current])></li>
         @endif
 
         <li data-state="{{ $state }}" @if ($state === 'active') aria-current="step" @endif class="flex items-center gap-2">

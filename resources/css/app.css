@@ -61,3 +61,8 @@
         -1px 0 0 var(--color-border),
         -8px 0 10px -10px color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
+
+/* Booking step 2: a chosen class row (and its pinned Actions cell) is tinted so the picks stand out. */
+tr[data-chosen] > td {
+    background-color: var(--color-primary-soft);
+}

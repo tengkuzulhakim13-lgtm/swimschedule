@@ -15,6 +15,16 @@
         </x-banner>
     @endif
 
+    <div class="rounded-card border border-border bg-card px-5 py-4" data-chosen-count>
+        <div class="flex items-baseline justify-between gap-3 text-sm">
+            <p class="font-semibold text-ink">{{ $count }} of {{ $limit }} {{ Str::plural('class', $limit) }} chosen</p>
+            <p class="text-muted">{{ $count === 0 ? 'Select a class below to add it.' : 'Remove a class to swap it.' }}</p>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
+            <div class="h-full rounded-full bg-accent" style="width: {{ $limit > 0 ? round($count / $limit * 100) : 0 }}%"></div>
+        </div>
+    </div>
+
     <x-card title="Available sessions" :padded="false" data-sessions>
         <x-table :headers="['', 'Date', 'Time', 'Instructor', 'Pool', 'Seats', 'Action']" empty-message="No sessions match these filters.">
             @foreach ($listed as $session)
@@ -26,19 +36,22 @@
     <p class="text-sm text-muted">{{ $enrolment ? 'The last class by date becomes the final test.' : "The last class by date is the swimmer's final test." }}</p>
     <p class="text-sm text-muted" data-waitlist-note>Full class? Join its waitlist. When a seat opens, {{ $swimmer->full_name }} is booked automatically, as long as they have an active {{ $package->skillLevel->name }} package with classes left (for a new package: once this booking is confirmed).</p>
 
-    <div class="flex justify-end gap-3">
+    <div class="flex flex-wrap items-center justify-end gap-3">
+        @if ($count === 0)
+            <p class="w-full text-right text-sm text-muted sm:w-auto" id="continue-hint">Choose at least one class to continue.</p>
+        @endif
         @if ($enrolment)
             <x-button variant="secondary" :href="route('member.schedule')">Back to My schedule</x-button>
             <form method="POST" action="{{ route('member.book.more.store') }}">
                 @csrf
-                <x-button :disabled="$count === 0" data-confirm-more>Confirm classes</x-button>
+                <x-button :disabled="$count === 0" busy-label="Booking…" data-confirm-more>Confirm classes</x-button>
             </form>
         @else
             <x-button variant="secondary" :href="route('member.book.package')">Back</x-button>
             @if ($count > 0)
                 <x-button :href="route('member.book.payment')">Continue to payment</x-button>
             @else
-                <x-button type="button" disabled class="cursor-not-allowed opacity-60" title="Choose at least one class">Continue to payment</x-button>
+                <x-button type="button" disabled aria-describedby="continue-hint" title="Choose at least one class">Continue to payment</x-button>
             @endif
         @endif
     </div>

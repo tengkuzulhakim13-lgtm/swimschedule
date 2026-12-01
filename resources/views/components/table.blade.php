@@ -11,7 +11,7 @@
         <x-slot:empty><x-button href="...">Add user</x-button></x-slot>
     </x-table>
     When the loop renders no rows, the empty-state message (and optional "empty" slot) is shown.
-    A last header named "Actions" stays pinned to the right edge (with <x-table.actions>), so row actions are
+    A last header named "Actions" (or "Action") stays pinned to the right edge (with <x-table.actions>), so row actions are
     visible even when a narrow screen scrolls the other columns sideways. The scroll box shows a soft shadow on
     the side that has more columns (app.css, [data-table-scroll]).
 --}}
@@ -19,7 +19,7 @@
 
 @php
     $headers = array_values($headers);
-    $pinLast = end($headers) === 'Actions';
+    $pinLast = in_array(end($headers), ['Actions', 'Action'], true);
 @endphp
 
 <div {{ $attributes->class('relative overflow-x-auto') }} data-table-scroll>
