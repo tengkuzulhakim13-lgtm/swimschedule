@@ -8,7 +8,8 @@ namespace Tests\Feature\Authorization;
  *
  * Rules: admin / instructor / member (role group: auth + active + role), signed-in (auth + active, every
  * role), any-account (auth only: also pending and inactive), pending-only / inactive-only (status pages),
- * guest (guest middleware), public (anyone), local-only (404 outside the local environment), not-found.
+ * guest (guest middleware), public (anyone), local-only (404 outside the local environment), not-found,
+ * webhook (403 for every visitor: only a request with Telegram's secret header gets in; tested in TelegramWebhookTest).
  */
 final class RouteRules
 {
@@ -58,6 +59,7 @@ final class RouteRules
         'local-only' => ['dev.messages', 'telegram.simulate', 'styleguide', 'styleguide.guest', 'styleguide.app', 'styleguide.wizard'],
         'public' => ['uri:/', 'uri:up'],
         'not-found' => ['uri:{fallbackPlaceholder}'],
+        'webhook' => ['webhooks.telegram'],
     ];
 
     /** The rule for a route name or "uri:<uri>", or null when it has none. */

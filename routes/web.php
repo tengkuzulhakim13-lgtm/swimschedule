@@ -15,6 +15,7 @@ require __DIR__.'/notifications.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/instructor.php';
 require __DIR__.'/member.php';
+require __DIR__.'/webhooks.php';
 
 // Developer-only component gallery and layout previews; 404 outside the local environment.
 Route::middleware('local.only')->prefix('styleguide')->name('styleguide')->group(function () {

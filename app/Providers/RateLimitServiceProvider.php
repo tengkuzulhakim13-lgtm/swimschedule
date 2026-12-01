@@ -33,6 +33,9 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip())
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts('email', $headers)));
+
+        // The Telegram webhook (J2): a plain 429 for callers that send too much.
+        RateLimiter::for('telegram-webhook', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
     }
 
     private function tooManyAttempts(string $field, array $headers)

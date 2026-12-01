@@ -139,7 +139,7 @@ class AuthorizationMatrixTest extends TestCase
             'inactive-only' => $visitor === 'inactive',
             'guest' => $visitor === 'guest',
             'public' => true,
-            'local-only', 'not-found' => false,
+            'local-only', 'not-found', 'webhook' => false,
         };
     }
 
@@ -161,6 +161,7 @@ class AuthorizationMatrixTest extends TestCase
     private function refused(TestResponse $response, string $rule, string $visitor): ?string
     {
         $expected = match (true) {
+            $rule === 'webhook' => [403],
             in_array($rule, ['local-only', 'not-found'], true) => [404, $visitor === 'guest' ? null : route('dashboard')],
             $visitor === 'guest' => [route('login')],
             $rule === 'guest' => [route('dashboard')],
