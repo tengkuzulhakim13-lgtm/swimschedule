@@ -26,7 +26,7 @@
 
         <x-password-rules>You will link Telegram next to verify your account.</x-password-rules>
 
-        <x-button class="w-full">Create account</x-button>
+        <x-button class="w-full" busy-label="Creating account…">Create account</x-button>
     </form>
 
     <x-slot:footer>

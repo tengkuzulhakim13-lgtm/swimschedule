@@ -9,7 +9,7 @@
     <form method="POST" action="{{ route('password.code') }}" class="space-y-3" novalidate>
         @csrf
         <x-form.input name="email" label="Email" type="email" :value="$email" placeholder="name@example.com" autocomplete="email" required />
-        <x-button variant="secondary" class="w-full">Send code to Telegram</x-button>
+        <x-button variant="secondary" class="w-full" busy-label="Sending code…">Send code to Telegram</x-button>
     </form>
 
     <hr class="my-5 border-border">
@@ -20,7 +20,7 @@
         <x-form.input name="password" label="New password" type="password" placeholder="Create a new password" autocomplete="new-password" x-model="password" required />
         <x-form.input name="password_confirmation" label="Confirm new password" type="password" placeholder="Re-enter new password" autocomplete="new-password" required />
 
-        <div class="text-xs text-muted">
+        <div class="text-sm text-muted">
             <p>At least 8 characters with upper and lower case letters, a number and a symbol.</p>
             <ul class="mt-2 grid gap-1 sm:grid-cols-2" x-cloak x-show="password.length > 0" aria-live="polite">
                 <template x-for="rule in rules" :key="rule.label">
@@ -32,7 +32,7 @@
             </ul>
         </div>
 
-        <x-button class="w-full">Update password</x-button>
+        <x-button class="w-full" busy-label="Saving…">Update password</x-button>
     </form>
 
     <x-slot:footer>

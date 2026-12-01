@@ -14,7 +14,7 @@
         @csrf
         <fieldset>
             <legend class="sr-only">6-digit code</legend>
-            <div class="flex justify-between gap-2">
+            <div class="flex justify-between gap-1.5 sm:gap-2">
                 @foreach (range(0, 5) as $index)
                     <input
                         type="text"
@@ -31,7 +31,7 @@
                         x-on:keydown.backspace="previous($event, {{ $index }})"
                         x-on:paste="paste($event)"
                         @class([
-                            'size-12 rounded-control border bg-card text-center text-xl font-semibold text-ink sm:size-13',
+                            'h-12 w-full min-w-0 max-w-13 flex-1 rounded-control border bg-card text-center text-xl font-semibold text-ink sm:h-13',
                             'focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary',
                             'border-danger' => $errors->has('code'),
                             'border-field' => ! $errors->has('code'),
@@ -45,12 +45,12 @@
             <p id="code-error" class="mt-3 text-center text-sm text-danger">{{ $message }}</p>
         @enderror
 
-        <p class="mt-4 text-center text-xs text-warning" x-data="countdown({{ $secondsLeft }})" aria-live="polite">
+        <p class="mt-4 text-center text-sm font-medium text-warning" x-data="countdown({{ $secondsLeft }})" aria-live="polite">
             <span x-show="left > 0">Code expires in <span x-text="label">{{ sprintf('%02d:%02d', intdiv($secondsLeft, 60), $secondsLeft % 60) }}</span></span>
             <span x-show="left === 0" @if ($secondsLeft > 0) x-cloak @endif>Code expired. Request a new code.</span>
         </p>
 
-        <x-button class="mt-4 w-full">Verify</x-button>
+        <x-button class="mt-4 w-full" busy-label="Checking…">Verify</x-button>
     </form>
 
     <x-slot:footer>

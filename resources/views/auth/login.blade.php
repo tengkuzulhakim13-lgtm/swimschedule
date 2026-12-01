@@ -5,9 +5,9 @@
         <x-form.input name="login" label="Username or email" placeholder="Enter your username or email" autocomplete="username" autofocus required />
         <div>
             <x-form.input name="password" label="Password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
-            <p class="mt-1.5 text-right text-xs"><a href="{{ route('password.request') }}" class="font-medium text-primary hover:underline">Forgot password?</a></p>
+            <p class="mt-2 text-right text-sm"><a href="{{ route('password.request') }}" class="font-medium text-primary hover:underline">Forgot password?</a></p>
         </div>
-        <x-button class="w-full">Log in</x-button>
+        <x-button class="w-full" busy-label="Logging in…">Log in</x-button>
     </form>
 
     <x-slot:footer>
