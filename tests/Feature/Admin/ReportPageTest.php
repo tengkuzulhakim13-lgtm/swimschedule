@@ -95,8 +95,8 @@ class ReportPageTest extends TestCase
 
         return [
             'bookings' => $bookings->count(),
-            'attendance' => $marked === 0 ? '-' : round($present / $marked * 100).'%',
-            'utilization' => $capacity === 0 ? '-' : round($bookings->count() / $capacity * 100).'%',
+            'attendance' => $marked === 0 ? 'None yet' : round($present / $marked * 100).'%',
+            'utilization' => $capacity === 0 ? 'None yet' : round($bookings->count() / $capacity * 100).'%',
             'revenue' => number_format((float) $revenue, 2),
         ];
     }

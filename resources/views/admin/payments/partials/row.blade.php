@@ -7,7 +7,7 @@
     </x-table.cell>
     <x-table.cell muted>{{ $payment->enrolment->package->name }}</x-table.cell>
     <x-table.cell class="whitespace-nowrap">RM {{ $payment->amount }}</x-table.cell>
-    <x-table.cell muted class="whitespace-nowrap">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? '-' }}</x-table.cell>
+    <x-table.cell muted class="whitespace-nowrap">{{ ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'][$payment->method] ?? 'Not yet' }}</x-table.cell>
     <x-table.cell muted class="whitespace-nowrap">
         @if ($payment->paid_at)
             {{ $payment->paid_at->format('j M Y') }}

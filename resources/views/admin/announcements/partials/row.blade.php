@@ -3,7 +3,7 @@
 <tr data-announcement="{{ $announcement->id }}">
     <x-table.cell>{{ $announcement->title }}</x-table.cell>
     <x-table.cell muted class="whitespace-nowrap">{{ $announcement->audience->label() }}</x-table.cell>
-    <x-table.cell muted class="whitespace-nowrap">{{ $announcement->event_date?->format('j M Y') ?? '-' }}</x-table.cell>
+    <x-table.cell muted class="whitespace-nowrap">{{ $announcement->event_date?->format('j M Y') ?? 'None' }}</x-table.cell>
     <x-table.cell><x-badge :status="$active ? 'active' : 'inactive'" :label="$active ? 'Active' : 'Past'" /></x-table.cell>
     <x-table.actions>
         @can('update', $announcement)

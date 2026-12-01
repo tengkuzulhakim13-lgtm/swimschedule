@@ -1,5 +1,5 @@
 {{-- Edit one scheduled class session (F10), with the same banner area and form as the sessions page. --}}
-<x-layouts::app title="Edit session" :subtitle="$session->session_date->format('D j M Y').', '.substr($session->start_time, 0, 5)" current-path="admin/sessions">
+<x-layouts::app title="Edit session" :subtitle="$session->session_date->format('D j M Y').', '.Carbon\Carbon::parse($session->start_time)->format('g:i A')" current-path="admin/sessions">
     @include('admin.sessions.partials.banners')
 
     <x-card title="Session" class="max-w-xl">

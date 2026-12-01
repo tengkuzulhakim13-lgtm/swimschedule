@@ -28,5 +28,5 @@
         </x-banner>
     </template>
 
-    <x-button class="w-full">{{ $submit }}</x-button>
+    <x-button class="w-full" busy-label="Checking for clashes…">{{ $submit }}</x-button>
 </form>

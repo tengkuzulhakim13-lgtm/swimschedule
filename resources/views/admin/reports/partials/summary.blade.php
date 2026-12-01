@@ -8,7 +8,7 @@
                 <x-table.cell muted>{{ $row['booked'] }}</x-table.cell>
                 <x-table.cell muted>{{ $row['present'] }}</x-table.cell>
                 <x-table.cell muted>{{ $row['absent'] }}</x-table.cell>
-                <x-table.cell muted>{{ $row['rate'] === null ? '-' : $row['rate'].'%' }}</x-table.cell>
+                <x-table.cell muted>{{ $row['rate'] === null ? 'Not marked yet' : $row['rate'].'%' }}</x-table.cell>
             </tr>
         @endforeach
     </x-table>

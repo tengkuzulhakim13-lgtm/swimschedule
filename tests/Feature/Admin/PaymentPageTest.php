@@ -52,7 +52,7 @@ class PaymentPageTest extends TestCase
             $this->assertEqualsCanonicalizing(Payment::where('status', $status)->pluck('id')->all(), $this->rowIds($html), "Chip {$status->value}.");
         }
 
-        $this->assertMatchesRegularExpression('#href="[^"]*status=pending_verification"[^>]*>Pending</a>#', $this->page()->getContent());
+        $this->assertMatchesRegularExpression('#href="[^"]*status=pending_verification"[^>]*>Waiting for check \(\d+\)</a>#', $this->page()->getContent());
         $this->page(['status' => 'refunded'])->assertSessionHasErrors('status');
     }
 

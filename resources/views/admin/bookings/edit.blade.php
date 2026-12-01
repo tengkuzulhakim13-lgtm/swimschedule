@@ -19,7 +19,7 @@
             <x-form.select
                 name="class_session_id"
                 label="Class"
-                :options="$sessions->mapWithKeys(fn ($s) => [$s->id => $s->session_date->format('D j M Y').' '.substr($s->start_time, 0, 5).' · '.$s->pool->name.' · '.$s->instructor->full_name])->all()"
+                :options="$sessions->mapWithKeys(fn ($s) => [$s->id => $s->session_date->format('D j M Y').' '.Carbon\Carbon::parse($s->start_time)->format('g:i A').' · '.$s->pool->name.' · '.$s->instructor->full_name])->all()"
                 :selected="$booking->class_session_id"
                 hint="Classes of the same level from today on. A full or cancelled class is refused."
                 required

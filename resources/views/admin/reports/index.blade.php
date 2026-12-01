@@ -9,8 +9,8 @@
 
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" data-stats>
         <x-stat-card label="Total bookings" :value="$stats['bookings']" :caption="$stats['cancelled'].' cancelled'" />
-        <x-stat-card label="Attendance rate" :value="$stats['attendance'] === null ? '-' : $stats['attendance'].'%'" :caption="'Present in '.$stats['present'].' of '.$stats['marked'].' marked'" />
-        <x-stat-card label="Class utilization" :value="$stats['utilization'] === null ? '-' : $stats['utilization'].'%'" :caption="$stats['bookings'].' of '.$stats['capacity'].' seats filled'" />
+        <x-stat-card label="Attendance rate" :value="$stats['attendance'] === null ? 'None yet' : $stats['attendance'].'%'" :caption="'Present in '.$stats['present'].' of '.$stats['marked'].' marked'" />
+        <x-stat-card label="Class utilization" :value="$stats['utilization'] === null ? 'None yet' : $stats['utilization'].'%'" :caption="$stats['bookings'].' of '.$stats['capacity'].' seats filled'" />
         <x-stat-card label="Revenue" :value="'RM '.$stats['revenue']" :caption="$stats['paid'].' paid '.Str::plural('package', $stats['paid'])" />
     </div>
 

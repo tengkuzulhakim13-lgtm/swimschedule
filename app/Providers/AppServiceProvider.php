@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\User;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Page layouts live in resources/views/layouts and are used as <x-layouts::name>.
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
+        // Page links for every paginated list ("Showing 1–20 of 47", UX pass).
+        Paginator::defaultView('pagination.links');
 
         // The password rule shown on sign-up and reset (Figma 05): 8+ characters,
         // upper and lower case letters, a number and a symbol.

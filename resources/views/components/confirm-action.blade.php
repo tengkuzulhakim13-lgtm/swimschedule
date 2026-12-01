@@ -21,11 +21,14 @@
 @php
     $dialogId = 'confirm-'.Str::random(8);
     $buttonVariant = $variant === 'danger' ? 'danger' : 'primary';
+    // The button that opens the dialog is outlined for danger, so it does not outweigh the page's main action;
+    // the dialog's own confirm button stays solid.
+    $triggerVariant = $variant === 'danger' ? 'danger-secondary' : 'primary';
 @endphp
 
 <div x-data="confirmDialog" x-on:keydown.escape.window="close()" {{ $attributes->class($trigger === 'button' ? 'block' : 'inline') }} data-confirm>
     @if ($trigger === 'button')
-        <x-button type="button" :variant="$buttonVariant" class="{{ $triggerClass }}" x-on:click="show()" aria-haspopup="dialog" aria-controls="{{ $dialogId }}" data-confirm-trigger>{{ $label }}</x-button>
+        <x-button type="button" :variant="$triggerVariant" class="{{ $triggerClass }}" x-on:click="show()" aria-haspopup="dialog" aria-controls="{{ $dialogId }}" data-confirm-trigger>{{ $label }}</x-button>
     @else
         <x-table.action type="button" :variant="$variant" x-on:click="show()" aria-haspopup="dialog" aria-controls="{{ $dialogId }}" data-confirm-trigger>{{ $label }}</x-table.action>
     @endif

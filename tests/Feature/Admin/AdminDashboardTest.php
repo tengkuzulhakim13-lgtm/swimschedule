@@ -71,8 +71,8 @@ class AdminDashboardTest extends TestCase
     {
         $html = $this->actingAs($this->admin())->get(route('admin.dashboard'))->getContent();
 
-        $this->assertMatchesRegularExpression('#07:00 - 08:00.*08:00 - 09:00.*11:00 - 12:00#s', $html);
-        $this->assertStringNotContainsString('16:00 - 17:00', $html, 'Upcoming sessions are not today.');
+        $this->assertMatchesRegularExpression('#7:00 AM - 8:00 AM.*8:00 AM - 9:00 AM.*11:00 AM - 12:00 PM#s', $html);
+        $this->assertStringNotContainsString('4:00 PM - 5:00 PM', $html, 'Upcoming sessions are not today.');
         $this->assertStringContainsString('1 / 1', $html);
         $this->assertMatchesRegularExpression('#1 / 1</td>\s*<td[^>]*>\s*<span[^>]*>\s*Full#', $html);
     }

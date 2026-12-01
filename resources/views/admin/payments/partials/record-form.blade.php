@@ -39,7 +39,7 @@
 
         <div class="flex justify-end gap-3">
             <x-button variant="secondary" :href="route('admin.payments.index')">Back</x-button>
-            <x-button>Save payment</x-button>
+            <x-button busy-label="Saving…">Save payment</x-button>
         </div>
     </form>
 </x-card>

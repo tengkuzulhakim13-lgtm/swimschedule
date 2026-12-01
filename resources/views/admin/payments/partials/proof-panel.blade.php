@@ -13,7 +13,7 @@
     @can('verify', $payment)
         <form method="POST" action="{{ route('admin.payments.mark-paid', $payment) }}" class="mt-4">
             @csrf
-            <x-button class="w-full">Mark as paid</x-button>
+            <x-button class="w-full" busy-label="Saving…">Mark as paid</x-button>
         </form>
 
         <form method="POST" action="{{ route('admin.payments.reject', $payment) }}" class="mt-4 space-y-3 border-t border-border pt-4" novalidate>

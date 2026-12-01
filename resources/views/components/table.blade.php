@@ -28,7 +28,7 @@
             <tr>
                 @foreach ($headers as $header)
                     <th scope="col" @class([
-                        'px-5 py-3 text-xs font-semibold whitespace-nowrap text-muted',
+                        'px-4 py-3 text-xs font-semibold whitespace-nowrap text-muted first:pl-5 last:pr-5',
                         'sticky right-0 bg-page' => $pinLast && $loop->last,
                     ]) @if ($pinLast && $loop->last) data-pinned @endif>{{ $header }}</th>
                 @endforeach
