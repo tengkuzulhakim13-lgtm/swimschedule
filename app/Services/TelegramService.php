@@ -36,13 +36,37 @@ class TelegramService implements MessageSender
         ]);
     }
 
+    /** The bot itself (getMe: id, username, ...), or null when the token is missing or not accepted. */
+    public function botInfo(): ?array
+    {
+        return $this->fetch('getMe', []);
+    }
+
+    /** The registered webhook (getWebhookInfo: url, pending_update_count, last_error_*), or null on failure. */
+    public function webhookInfo(): ?array
+    {
+        return $this->fetch('getWebhookInfo', []);
+    }
+
     /** @param  array<string, mixed>  $payload */
     private function call(string $method, array $payload): bool
+    {
+        return $this->fetch($method, $payload) !== null;
+    }
+
+    /**
+     * One Bot API call. Returns Telegram's "result" (an empty array when it is not an object), or null
+     * for any failure. Never logs or rethrows anything that could carry the token.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    private function fetch(string $method, array $payload): ?array
     {
         $token = config('services.telegram.bot_token');
 
         if (blank($token)) {
-            return false;
+            return null;
         }
 
         try {
@@ -53,11 +77,13 @@ class TelegramService implements MessageSender
         } catch (Throwable) {
             Log::warning('Telegram API call failed', ['method' => $method, 'reason' => 'connection']);
 
-            return false;
+            return null;
         }
 
         if ($response->successful() && $response->json('ok') === true) {
-            return true;
+            $result = $response->json('result');
+
+            return is_array($result) ? $result : [];
         }
 
         Log::warning('Telegram API call failed', [
@@ -66,6 +92,6 @@ class TelegramService implements MessageSender
             'error_code' => $response->json('error_code'),
         ]);
 
-        return false;
+        return null;
     }
 }
