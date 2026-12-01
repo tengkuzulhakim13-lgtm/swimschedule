@@ -37,5 +37,6 @@
         <env name="TELEGRAM_BOT_USERNAME" value="" force="true"/>
         <env name="TELEGRAM_WEBHOOK_SECRET" value="" force="true"/>
         <env name="TELEGRAM_SENDER" value="dev" force="true"/>
+        <env name="ADMIN_SKIP_OTP" value="false" force="true"/>
     </php>
 </phpunit>

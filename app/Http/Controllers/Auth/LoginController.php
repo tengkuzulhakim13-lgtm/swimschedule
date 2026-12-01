@@ -8,13 +8,18 @@ use App\Exceptions\OtpThrottled;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Services\Auth\AdminOtpSkip;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\PendingAccount;
 use App\Services\OtpService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
-/** Login page and the password step. Nobody is logged in here: a correct password sends a one-time code (OTP page). */
+/**
+ * Login page and the password step. A correct password sends a one-time code (OTP page); only the
+ * admin with ADMIN_SKIP_OTP on in the local environment is logged in here without a code.
+ */
 class LoginController extends Controller
 {
     public function create(): View
@@ -22,7 +27,7 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request, LoginService $login, PendingAccount $pending, OtpService $otps): RedirectResponse
+    public function store(LoginRequest $request, LoginService $login, PendingAccount $pending, OtpService $otps, AdminOtpSkip $skip): RedirectResponse
     {
         $user = $login->check($request->validated('login'), $request->validated('password'));
 
@@ -32,6 +37,10 @@ class LoginController extends Controller
                 ->onlyInput('login');
         }
 
+        if ($skip->allows($user)) {
+            return $this->logInWithoutCode($request, $user);
+        }
+
         $pending->remember($user);
 
         if ($user->telegram_linked_at === null) {
@@ -39,6 +48,15 @@ class LoginController extends Controller
         }
 
         return $this->sendCode($otps, $user);
+    }
+
+    /** Local development only (AdminOtpSkip): the admin is logged in as the OTP step would, without a code. */
+    private function logInWithoutCode(LoginRequest $request, User $user): RedirectResponse
+    {
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
     }
 
     private function sendCode(OtpService $otps, User $user): RedirectResponse

@@ -92,7 +92,7 @@ The code must be split into many small files. A giant single file is a failure, 
 - Reschedule or cancel only at least one day before the class.
 - A package is a course of 10 classes (stored on the package) at one difficulty level. A swimmer enrolls in a package, books its classes, and pays once for the whole package (pay now by bank transfer with proof, or pay later). Booking is for one swimmer.
 - Attendance and progress are per swimmer and can only be set by the assigned instructor or an admin.
-- Every login needs a password and an OTP (sent through Telegram).
+- Every login needs a password and an OTP, except that the admin may skip the OTP when ADMIN_SKIP_OTP is on in the local environment (never in production). The OTP is sent through Telegram.
 - There is exactly one admin account (seeded, never created through the app).
 - A payment is Paid only when the admin marks it. Malaysia public holidays come from the stored holidays table and are marked on calendars (a session on a holiday shows a warning).
 - The enrolment's last class is the final test (computed). Only the assigned instructor or the admin can tick Pass, and only if the swimmer was Present in every class. Pass completes the enrolment and creates one certificate (swimmer name, date, difficulty from the package) in the same transaction. A member can open only their own swimmers' certificates.

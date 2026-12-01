@@ -22,6 +22,10 @@ return [
     'otp_resend_seconds' => 30,
     'otp_max_per_hour' => 5,
 
+    // Development only: the admin logs in with the password alone (no one-time code).
+    // Works only when the app runs in the local environment; ignored everywhere else.
+    'admin_skip_otp' => (bool) env('ADMIN_SKIP_OTP', false),
+
     /*
     |--------------------------------------------------------------------------
     | Reschedule and cancel notice (business rule 3)
