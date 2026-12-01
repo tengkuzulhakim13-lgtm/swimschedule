@@ -8,7 +8,7 @@
                     <span class="block text-xs text-warning">Public holiday: {{ $holidays[$session->session_date->toDateString()] }}</span>
                 @endif
             </x-table.cell>
-            <x-table.cell muted class="whitespace-nowrap">{{ substr($session->start_time, 0, 5) }} - {{ substr($session->end_time, 0, 5) }}</x-table.cell>
+            <x-table.cell muted class="whitespace-nowrap">{{ Carbon\Carbon::parse($session->start_time)->format('g:i A') }} - {{ Carbon\Carbon::parse($session->end_time)->format('g:i A') }}</x-table.cell>
             <x-table.cell>{{ $session->skillLevel->name }}</x-table.cell>
             <x-table.cell muted>{{ $session->pool->name }}</x-table.cell>
             <x-table.cell muted>{{ $session->bookings_count }} / {{ $session->capacity }}</x-table.cell>

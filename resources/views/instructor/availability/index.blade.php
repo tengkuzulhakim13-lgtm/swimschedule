@@ -1,6 +1,6 @@
 {{-- Set availability (Figma 03): own month calendar (slots and public holidays) on the left; add or edit form and the day's slots on the right. --}}
 <x-layouts::app title="Set availability" subtitle="Choose the days and time slots you can teach" current-path="instructor/availability">
-    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <x-card data-calendar>
             <x-calendar.month
                 :month="$month"

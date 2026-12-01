@@ -23,7 +23,7 @@
         </div>
         <x-form.input name="quota" label="Quota (swimmers)" type="number" min="1" max="50" :value="$slot?->quota ?? 6" required />
 
-        <x-button class="w-full">{{ $slot ? 'Save time slot' : 'Save availability' }}</x-button>
+        <x-button class="w-full" busy-label="Saving…">{{ $slot ? 'Save time slot' : 'Save availability' }}</x-button>
         @if ($slot)
             <x-button variant="secondary" :href="route('instructor.availability.index', ['date' => $day->toDateString()])" class="w-full">Cancel</x-button>
         @endif

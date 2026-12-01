@@ -5,7 +5,7 @@
 <x-card :title="'Swimmers ('.count($rows).' / '.$session->capacity.')'" :padded="false" data-roster="{{ $session->id }}">
     @if ($canMark && count($rows) > 0)
         <x-slot:actions>
-            <x-button form="attendance-form" data-save-attendance>Save attendance</x-button>
+            <x-button form="attendance-form" busy-label="Saving…" data-save-attendance>Save attendance</x-button>
         </x-slot>
     @endif
 

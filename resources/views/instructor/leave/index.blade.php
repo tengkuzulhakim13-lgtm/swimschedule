@@ -12,7 +12,7 @@
                 </div>
                 <x-form.input name="reason" label="Reason" placeholder="Enter reason" maxlength="255" />
                 <div class="flex justify-end">
-                    <x-button>Submit request</x-button>
+                    <x-button busy-label="Sending…">Submit request</x-button>
                 </div>
             </form>
         </x-card>
@@ -22,7 +22,7 @@
                 @foreach ($history as $leave)
                     <tr data-leave="{{ $leave->id }}">
                         <x-table.cell class="whitespace-nowrap">{{ App\Services\Instructor\LeaveService::dates($leave) }}</x-table.cell>
-                        <x-table.cell muted>{{ $leave->reason ?? '-' }}</x-table.cell>
+                        <x-table.cell muted>{{ $leave->reason ?? 'No reason given' }}</x-table.cell>
                         <x-table.cell><x-badge :status="$leave->status->value" /></x-table.cell>
                         <x-table.actions>
                             @can('cancel', $leave)
