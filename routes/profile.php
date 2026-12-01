@@ -3,6 +3,7 @@
 use App\Http\Controllers\Profile\PasswordController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileTelegramController;
+use App\Http\Controllers\Profile\ProfileTelegramUnlinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,4 +16,5 @@ Route::middleware(['auth', 'active'])->prefix('profile')->name('profile.')->grou
     Route::put('/', [ProfileController::class, 'update'])->name('update');
     Route::put('/password', PasswordController::class)->middleware('throttle:6,1')->name('password');
     Route::post('/telegram', ProfileTelegramController::class)->middleware('throttle:6,1')->name('telegram');
+    Route::post('/telegram/unlink', ProfileTelegramUnlinkController::class)->middleware('throttle:6,1')->name('telegram.unlink');
 });

@@ -47,7 +47,7 @@ final class RouteRules
         ],
         'signed-in' => [
             'dashboard', 'notifications.index', 'notifications.read-all', 'payment-qr', 'profile.show', 'profile.update',
-            'profile.password', 'profile.telegram',
+            'profile.password', 'profile.telegram', 'profile.telegram.unlink',
         ],
         'any-account' => ['logout'],
         'pending-only' => ['account.pending'],

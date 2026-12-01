@@ -25,7 +25,7 @@ class ProfileTelegramTest extends TestCase
         $html = $this->actingAs($user)->get(route('profile.show'))->getContent();
 
         $this->assertStringContainsString('Linked', $html);
-        $this->assertStringNotContainsString(route('profile.telegram'), $html);
+        $this->assertStringNotContainsString('action="'.route('profile.telegram').'"', $html, 'no Link Telegram form (Unlink has its own route)');
     }
 
     public function test_an_unlinked_account_can_ask_for_a_telegram_link(): void

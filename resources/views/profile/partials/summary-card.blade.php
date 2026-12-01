@@ -28,6 +28,17 @@
         </div>
     </dl>
 
+    @if ($user->telegram_linked_at)
+        {{-- Unlink Telegram (approved addition): the current password, sent only from the shared confirmation dialog. --}}
+        <form method="POST" action="{{ route('profile.telegram.unlink') }}" class="mt-4 space-y-3 text-sm" data-telegram-unlink novalidate>
+            @csrf
+            <x-form.input name="unlink_password" type="password" label="Current password" autocomplete="current-password" required />
+            <x-confirm-action trigger="button" variant="danger" label="Unlink Telegram" title="Unlink Telegram?" confirm="Unlink" trigger-class="w-full">
+                Login codes and class reminders will stop. You will need to link Telegram again before you can log in.
+            </x-confirm-action>
+        </form>
+    @endif
+
     @unless ($user->telegram_linked_at)
         <div class="mt-4 space-y-3 text-sm">
             <p class="text-muted">Link Telegram to receive your login codes and class reminders.</p>

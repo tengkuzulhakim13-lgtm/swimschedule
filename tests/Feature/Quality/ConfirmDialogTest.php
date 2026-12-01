@@ -29,7 +29,7 @@ class ConfirmDialogTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const DESTRUCTIVE = '#/(cancel|reject|deactivate)$#';
+    private const DESTRUCTIVE = '#/(cancel|reject|deactivate|unlink)$#';
 
     protected function setUp(): void
     {
@@ -87,6 +87,20 @@ class ConfirmDialogTest extends TestCase
         $booking = Booking::factory()->create(['class_session_id' => $session->id]);
 
         $this->assertConfirmed($booking->swimmer->member->user, route('member.bookings.cancel', $booking), 1);
+    }
+
+    public function test_unlinking_telegram_asks_first_for_every_role(): void
+    {
+        $users = [
+            Admin::factory()->create()->user,
+            Instructor::factory()->create()->user,
+            User::factory()->create(),
+        ];
+
+        foreach ($users as $user) {
+            $user->forceFill(['telegram_chat_id' => '55'.$user->id, 'telegram_linked_at' => now()])->save();
+            $this->assertConfirmed($user, route('profile.show'), 1);
+        }
     }
 
     public function test_the_dialog_is_accessible_and_its_cancel_button_sends_nothing(): void
