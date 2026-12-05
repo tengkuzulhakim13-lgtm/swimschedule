@@ -25,6 +25,7 @@
         "VIEW_COMPILED_PATH": "/tmp",
         "CACHE_STORE": "database",
         "LOG_CHANNEL": "stderr",
+        "LOG_STDERR_FORMATTER": "Monolog\\Formatter\\JsonFormatter",
         "SESSION_DRIVER": "database"
     }
 }
