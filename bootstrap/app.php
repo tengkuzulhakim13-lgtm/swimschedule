@@ -23,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'telegram.secret' => VerifyTelegramSecret::class,
         ]);
 
+        // Vercel ends HTTPS at its edge and forwards plain HTTP with X-Forwarded-* headers (which it
+        // overwrites, so clients cannot spoof them). Trust them so URLs and assets come out as https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
